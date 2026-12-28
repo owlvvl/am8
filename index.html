@@ -504,6 +504,30 @@ header,header.small{background:rgba(12,11,10,.78);border-color:var(--line)}
  .cat .arrow{top:10px;inset-inline-end:10px;width:24px;height:24px;font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.cat,.cat img{transition:none}}
+
+/* ===== AM8 fixes (Instinct) — keep this block last so it wins ===== */
+/* 1. category cards: a long name pushed the count pill outside the card */
+.cat .catmeta{min-width:0;gap:6px}
+.cat .catmeta b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat .catmeta small{flex:0 0 auto;white-space:nowrap;padding:3px 8px;font-size:10.5px}
+@media(max-width:360px){
+  .cat .catmeta{display:block;text-align:right}
+  .cat .catmeta b{display:block;font-size:14px}
+  .cat .catmeta small{display:inline-block;margin-top:4px}
+}
+/* 2. try-on pieces: the native scrollbar painted a white bar across the dark panel */
+.trypieces{scrollbar-width:none;-ms-overflow-style:none}
+.trypieces::-webkit-scrollbar{width:0;height:0;display:none}
+/* 3. outfit summary actions: three labels in one row overflowed on a 320px phone */
+.fsactions button{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;padding:10px 4px}
+@media(max-width:360px){
+  .fsactions{gap:6px}
+  .fsactions button{font-size:11.5px;padding:9px 2px}
+  .fsactions button i{margin-inline-end:3px}
+  /* 4. bottom bar: «ركّب طقمك» wrapped onto two lines on a 320px phone */
+  .mbar a,.mbar button{font-size:10.5px;padding:6px 1px}
+  .mbar .mic{font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -949,7 +973,7 @@ function renderCats() {
 /* ============ cart ============ */
 /* رقم واتساب المحل بصيغة دولية من غير + أو مسافات — مثال: 201012345678
    سيبه فاضي لحد ما صاحب المحل يأكد الرقم: الزر هينسخ الطلب بدل ما يبعت لرقم غلط */
-const AM8_WHATSAPP = '';
+const AM8_WHATSAPP = '201008130140';
 const CART_KEY = 'am8-cart-v1';
 let cart = [];
 try {
