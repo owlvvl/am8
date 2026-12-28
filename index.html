@@ -598,7 +598,7 @@ header,header.small{background:rgba(12,11,10,.78);border-color:var(--line)}
 
 /* 6. ready outfits: three tall cards pushed the model off screen on a phone while he picked */
 @media(max-width:800px){
-  .readyoutfits{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;margin:0 0 10px;flex-wrap:nowrap}
+  .readyoutfits{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:0 0 10px;flex-wrap:nowrap}
   .readyoutfits button{min-width:0;padding:7px 6px;border-radius:13px;text-align:center}
   .readyoutfits button:hover{transform:none}
   .readyoutfits b{display:block;font:800 13px/1.25 Alexandria,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
