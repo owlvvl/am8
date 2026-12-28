@@ -615,6 +615,12 @@ header,.mbar{max-width:100vw}
   .readyoutfits small{display:none}
   .readyoutfits .rprice{display:block;margin:3px 0 0;font:800 11.5px/1.2 Archivo,sans-serif;white-space:nowrap}
 }
+
+/* 7. cart indicators: a middle dot and a cart emoji can land as a tofu box when the loaded font has no glyph */
+.am8dot{display:inline-block;width:4px;height:4px;border-radius:50%;background:currentColor;margin:0 6px;vertical-align:middle}
+.mbar #mbarCart .mic svg{width:17px;height:17px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mbar #mbarCart .mic svg circle{fill:currentColor;stroke:none}
+@media(max-width:360px){.mbar #mbarCart .mic svg{width:15px;height:15px}}
 </style>
 </head>
 <body>
@@ -1781,6 +1787,39 @@ addToCart = function (i, size) {
     var b = document.querySelector('#dbar [data-sizefinder]');
     if (b) b.click();
   };
+})();
+
+/* ===== cart buttons: never depend on a glyph the loaded font may not have ===== */
+(function () {
+  if (window.__am8CartGlyphs) return;
+  window.__am8CartGlyphs = 1;
+
+  /* header cart: «السلة · 4» -> «السلة» + a drawn dot + the count */
+  var btn = document.getElementById('cartBtn');
+  if (btn && btn.textContent.indexOf('\u00B7') > -1) {
+    var w = document.createTreeWalker(btn, NodeFilter.SHOW_TEXT, null);
+    var hits = [], n;
+    while ((n = w.nextNode())) if (n.nodeValue.indexOf('\u00B7') > -1) hits.push(n);
+    for (var k = 0; k < hits.length; k++) {
+      var t = hits[k];
+      t.nodeValue = t.nodeValue.replace(/\s*\u00B7\s*/g, ' ');
+      var dot = document.createElement('i');
+      dot.className = 'am8dot';
+      dot.setAttribute('aria-hidden', 'true');
+      t.parentNode.insertBefore(dot, t.nextSibling);
+    }
+  }
+
+  /* bottom bar cart: the emoji becomes a small svg so it cannot render as a box */
+  var mic = document.querySelector('#mbarCart .mic');
+  if (mic) {
+    var raw = (mic.textContent || '').trim();
+    if (raw && (raw === '\uD83D\uDED2' || raw.charCodeAt(0) >= 0xD800)) {
+      mic.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+        '<circle cx="9.5" cy="20" r="1.7"/><circle cx="18" cy="20" r="1.7"/>' +
+        '<path d="M2.5 3.5h2.6l2.4 11.1a1.9 1.9 0 0 0 1.9 1.5h8.4a1.9 1.9 0 0 0 1.9-1.5L21.5 7H6"/></svg>';
+    }
+  }
 })();
 </script>
 </body>
