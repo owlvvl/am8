@@ -595,6 +595,16 @@ header,header.small{background:rgba(12,11,10,.78);border-color:var(--line)}
 .am8gd-actions{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
 .am8gd-add{padding:11px 8px;border-radius:13px;background:var(--acc);color:#0c0b0a;font:800 13.5px Alexandria,sans-serif;border:0;cursor:pointer}
 .am8gd-find{padding:11px 8px;border-radius:13px;background:none;border:1px solid rgba(246,242,234,.25);color:#f6f2ea;font:700 12.5px Alexandria,sans-serif;cursor:pointer}
+
+/* 6. ready outfits: three tall cards pushed the model off screen on a phone while he picked */
+@media(max-width:800px){
+  .readyoutfits{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;margin:0 0 10px;flex-wrap:nowrap}
+  .readyoutfits button{min-width:0;padding:7px 6px;border-radius:13px;text-align:center}
+  .readyoutfits button:hover{transform:none}
+  .readyoutfits b{display:block;font:800 13px/1.25 Alexandria,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .readyoutfits small{display:none}
+  .readyoutfits .rprice{display:block;margin:3px 0 0;font:800 11.5px/1.2 Archivo,sans-serif;white-space:nowrap}
+}
 </style>
 </head>
 <body>
