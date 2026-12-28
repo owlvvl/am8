@@ -575,6 +575,26 @@ header,header.small{background:rgba(12,11,10,.78);border-color:var(--line)}
   .mbar a,.mbar button{font-size:10.5px;padding:6px 1px}
   .mbar .mic{font-size:15px}
 }
+/* 5. product photos + details: a piece in the rail gave no obvious way in */
+.hanger .am8gal{position:absolute;z-index:6;inset-inline-start:8px;bottom:8px;display:inline-flex;align-items:center;gap:5px;
+  padding:5px 9px;border-radius:99px;background:rgba(12,11,10,.78);border:1px solid rgba(255,88,0,.7);color:#ffb27a;
+  font:800 11.5px Alexandria,sans-serif;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.hanger .am8gal b{font:800 10.5px Archivo,sans-serif;background:var(--acc);color:#0c0b0a;border-radius:99px;padding:0 5px;min-width:15px;text-align:center}
+.hanger .am8gal:active{transform:scale(.96)}
+@media(max-width:640px){
+  #dbar .gallerybtn{background:var(--acc);border-color:var(--acc);color:#0c0b0a;font-weight:800;padding:9px 15px;font-size:13px}
+}
+.am8gd{display:flex;flex-direction:column;gap:9px;padding:12px 14px calc(14px + env(safe-area-inset-bottom));border-top:1px solid rgba(246,242,234,.12);background:#141110}
+.am8gd-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font:700 13px Alexandria,sans-serif;color:#f6f2ea}
+.am8gd-price{font:800 16px Archivo,sans-serif;color:var(--acc)}
+.am8gd-col{font:600 12px Alexandria,sans-serif;color:#a39b90}
+.am8gd-sizes{display:flex;flex-wrap:wrap;gap:6px}
+.am8gd-size{min-width:42px;padding:7px 10px;border-radius:11px;border:1px solid rgba(246,242,234,.2);background:none;color:#e8e1d6;font:700 12.5px Archivo,sans-serif;cursor:pointer}
+.am8gd-size.pick{background:var(--acc);border-color:var(--acc);color:#0c0b0a}
+.am8gd-note{font:600 12px Alexandria,sans-serif;color:#ffb27a}
+.am8gd-actions{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
+.am8gd-add{padding:11px 8px;border-radius:13px;background:var(--acc);color:#0c0b0a;font:800 13.5px Alexandria,sans-serif;border:0;cursor:pointer}
+.am8gd-find{padding:11px 8px;border-radius:13px;background:none;border:1px solid rgba(246,242,234,.25);color:#f6f2ea;font:700 12.5px Alexandria,sans-serif;cursor:pointer}
 </style>
 </head>
 <body>
@@ -1578,6 +1598,135 @@ addToCart = function (i, size) {
     { left: to.left + 'px', top: to.top + 'px', transform: 'scale(.15) rotate(20deg)' }],
     { duration: 700, easing: 'cubic-bezier(.5,-.2,.3,1)', fill: 'forwards' }).onfinish = () => im.remove();
 };
+</script>
+<script>
+/* ===== AM8 fixes (Instinct) — product photos + details are one clear tap away ===== */
+(function () {
+  if (window.__am8ProductSheet) return;
+  window.__am8ProductSheet = 1;
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var fmt = function (n) { return (n || 0).toLocaleString('en-US'); };
+  var near = function (el, sel) { return el && el.closest ? el.closest(sel) : null; };
+
+  /* ---------- 1. a photo pill on the front of every piece in the rail ---------- */
+  function addPills() {
+    if (typeof PRODUCTS === 'undefined') return;
+    var cards = document.querySelectorAll('.hanger');
+    for (var k = 0; k < cards.length; k++) {
+      var card = cards[k];
+      var face = card.querySelector('.face.front');
+      if (!face || face.querySelector('.am8gal')) continue;
+      var p = PRODUCTS[+card.dataset.i];
+      if (!p) continue;
+      var n = (p.gallery && p.gallery.length) ? p.gallery.length : 1;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'am8gal';
+      b.setAttribute('aria-label', 'صور القطعة: ' + p.name);
+      b.innerHTML = '<span aria-hidden="true">▣</span> صور <b>' + n + '</b>';
+      face.appendChild(b);
+    }
+  }
+
+  var strip = $('#strip');
+  if (strip && window.MutationObserver) {
+    new MutationObserver(addPills).observe(strip, { childList: true });
+  }
+  addPills();
+  setTimeout(addPills, 600);
+
+  /* the pill must not flip the hanger, it must open the piece */
+  document.addEventListener('pointerdown', function (e) {
+    if (near(e.target, '.am8gal')) e.stopPropagation();
+  }, true);
+  document.addEventListener('pointerup', function (e) {
+    var b = near(e.target, '.am8gal');
+    if (!b) return;
+    e.stopPropagation();
+    e.preventDefault();
+    var card = near(b, '.hanger');
+    var p = card && typeof PRODUCTS !== 'undefined' ? PRODUCTS[+card.dataset.i] : null;
+    if (p && typeof openGallery === 'function') openGallery(p);
+  }, true);
+  document.addEventListener('click', function (e) {
+    if (near(e.target, '.am8gal')) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
+
+  /* ---------- 2. the photo sheet carries the details too ---------- */
+  var box = $('.gallerybox');
+  if (box && !$('#am8gd')) {
+    var d = document.createElement('div');
+    d.className = 'am8gd';
+    d.id = 'am8gd';
+    d.innerHTML =
+      '<div class="am8gd-top"><span class="am8gd-price" id="am8gdPrice"></span>' +
+      '<span class="am8gd-col" id="am8gdCol"></span></div>' +
+      '<div class="am8gd-sizes" id="am8gdSizes"></div>' +
+      '<div class="am8gd-actions">' +
+      '<button type="button" class="am8gd-add" id="am8gdAdd">ضيف للسلة</button>' +
+      '<button type="button" class="am8gd-find" id="am8gdFind">اعرف مقاسك</button>' +
+      '</div>';
+    box.appendChild(d);
+  }
+
+  function renderFooter() {
+    var p = (typeof galleryProduct !== 'undefined') ? galleryProduct : null;
+    if (!p) return;
+    var price = $('#am8gdPrice'), col = $('#am8gdCol'), sizes = $('#am8gdSizes');
+    if (price) price.textContent = fmt(p.price) + ' ج.م';
+    if (col) col.textContent = 'اللون: ' + (typeof colourFor === 'function' ? colourFor(p) : 'زي الصورة');
+    if (!sizes) return;
+    sizes.innerHTML = '';
+    var opts = (typeof sizesFor === 'function') ? sizesFor(p) : (p.sizes || []);
+    if (!opts.length) {
+      var note = document.createElement('span');
+      note.className = 'am8gd-note';
+      note.textContent = 'المقاس يتأكد عند الطلب — أكّده على واتساب';
+      sizes.appendChild(note);
+      return;
+    }
+    for (var k = 0; k < opts.length; k++) {
+      (function (s) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'am8gd-size' + (typeof sizePick !== 'undefined' && sizePick[p.i] === s ? ' pick' : '');
+        b.textContent = s;
+        b.onclick = function () {
+          try {
+            if (typeof sizePick !== 'undefined') sizePick[p.i] = s;
+            if (typeof paint === 'function') paint();
+          } catch (err) {}
+          var all = sizes.querySelectorAll('.am8gd-size');
+          for (var j = 0; j < all.length; j++) all[j].classList.toggle('pick', all[j] === b);
+        };
+        sizes.appendChild(b);
+      })(opts[k]);
+    }
+  }
+
+  var modal = $('#galleryModal');
+  if (modal && window.MutationObserver) {
+    new MutationObserver(function () {
+      if (modal.classList.contains('on')) renderFooter();
+    }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  var add = $('#am8gdAdd');
+  if (add) add.onclick = function () {
+    try {
+      var p = galleryProduct;
+      var sz = (typeof sizePick !== 'undefined' && sizePick[p.i]) ? sizePick[p.i] : undefined;
+      addToCart(p.i, sz);
+    } catch (err) {}
+  };
+
+  var find = $('#am8gdFind');
+  if (find) find.onclick = function () {
+    var b = document.querySelector('#dbar [data-sizefinder]');
+    if (b) b.click();
+  };
+})();
 </script>
 </body>
 </html>
