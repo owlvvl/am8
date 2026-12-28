@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AM8 — ملابس رجالي</title>
+<meta name="description" content="AM8 — جواكت، هوديز، شروالات وبناطيل رجالي. شوف القطعة، قرّب منها، واطلبها.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#f4f0e8;--paper:#fffdf8;--ink:#171310;--mut:#7a7166;--line:#e3dacb;--acc:#e85d04;--dark:#14100d;--dark2:#211a14}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;font-size:16px;line-height:1.6;overflow-x:hidden}
+::selection{background:var(--acc);color:#fff}
+button{font-family:inherit;cursor:pointer}
+img{display:block;max-width:100%}
+header{position:fixed;inset:0 0 auto 0;z-index:80;display:flex;align-items:center;justify-content:space-between;padding:14px clamp(16px,4vw,44px);background:rgba(244,240,232,.86);backdrop-filter:blur(14px);border-bottom:1px solid rgba(23,19,16,.07)}
+.logo{font-family:Archivo,sans-serif;font-weight:800;font-size:26px;letter-spacing:.14em;line-height:1}
+.logo span{color:var(--acc)}
+nav{display:flex;gap:26px;font-size:14.5px;font-weight:500}
+nav a{color:var(--ink);text-decoration:none;opacity:.75;transition:.25s}
+nav a:hover{opacity:1;color:var(--acc)}
+.cart{background:var(--ink);color:#fff;border:0;border-radius:999px;padding:9px 18px;font-weight:600;font-size:14px;transition:transform .35s cubic-bezier(.2,1.6,.3,1)}
+.cart b{color:#ffb703;font-family:Archivo}
+.cart.pop{transform:scale(1.14)}
+.hero{padding:118px clamp(16px,4vw,44px) 26px;max-width:1240px;margin:auto}
+.kicker{font-size:13px;font-weight:600;letter-spacing:.08em;color:var(--acc)}
+h1{margin:8px 0 10px;font-size:clamp(32px,4.6vw,54px);font-weight:700;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+h1 em{font-style:normal;color:var(--acc)}
+.sub{margin:0;color:var(--mut);font-size:clamp(15px,1.6vw,17.5px);max-width:560px}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:22px 0 4px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filters button{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:7px 18px;font-weight:500;font-size:14.5px;transition:.3s cubic-bezier(.2,1.4,.3,1)}
+.filters button:hover{border-color:var(--ink);transform:translateY(-1px)}
+.filters button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* ---- rail ---- */
+.railwrap{max-width:1240px;margin:14px auto 0;padding:0 clamp(16px,4vw,44px)}
+.railpanel{position:relative;background:radial-gradient(90% 120% at 50% -10%,var(--dark2),var(--dark) 70%);border-radius:26px;overflow:hidden;padding:26px 0 0}
+.railpanel .ghost{position:absolute;top:6px;left:50%;transform:translateX(-50%);font-family:Archivo;font-weight:800;font-size:clamp(90px,17vw,220px);letter-spacing:.06em;line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(244,240,232,.09);pointer-events:none;user-select:none;white-space:nowrap}
+.railhead{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:0 clamp(18px,3vw,34px);color:#f4f0e8}
+.railhead h2{margin:0;font-size:19px;font-weight:600}
+.railhead span{font-size:13.5px;color:#b9ac99}
+.rail{position:relative;z-index:2;display:flex;gap:clamp(14px,2.4vw,30px);overflow-x:auto;padding:64px clamp(18px,3vw,34px) 8px;scrollbar-width:none;scroll-snap-type:x proximity}
+.rail::-webkit-scrollbar{display:none}
+.rail::before{content:"";position:absolute;top:38px;right:0;left:0;height:5px;background:linear-gradient(180deg,#8a7a63,#574a38);border-radius:99px;box-shadow:0 6px 14px rgba(0,0,0,.5)}
+.hang{flex:0 0 auto;width:clamp(168px,20vw,228px);scroll-snap-align:center;transform-origin:50% -26px;transition:transform .55s cubic-bezier(.2,1.35,.3,1);position:relative;cursor:pointer;animation:sway 5.5s ease-in-out infinite}
+.hang:nth-child(odd){animation-delay:-2.4s}
+@keyframes sway{0%,100%{rotate:.7deg}50%{rotate:-.7deg}}
+.hang::before{content:"";position:absolute;top:-30px;right:50%;width:22px;height:30px;border:3px solid #a08b6d;border-bottom:0;border-radius:22px 22px 0 0;transform:translateX(50%)}
+.hang .ph{position:relative;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 18px 34px rgba(0,0,0,.45);transition:box-shadow .4s}
+.hang img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top center}
+.hang .tag{position:absolute;bottom:10px;inset-inline-start:10px;background:var(--acc);color:#fff;font-weight:600;font-size:13.5px;padding:3px 12px;border-radius:999px;opacity:0;transform:translateY(8px) rotate(-3deg);transition:.4s cubic-bezier(.2,1.5,.3,1)}
+.hang.hot{transform:translateY(-14px) scale(1.055);z-index:4}
+.hang.hot .ph{box-shadow:0 30px 54px rgba(0,0,0,.6),0 0 0 2px var(--acc)}
+.hang.hot .tag{opacity:1;transform:none}
+.hang.dim{opacity:.55}
+.detail{position:relative;z-index:3;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:18px clamp(18px,3vw,34px) 24px;color:#f4f0e8}
+.detail .dcat{font-size:13px;color:#ffb703;font-weight:600}
+.detail .dname{font-size:clamp(19px,2.4vw,25px);font-weight:700;line-height:1.35}
+.detail .dmeta{font-size:13.5px;color:#b9ac99;font-family:Archivo}
+.dside{display:flex;align-items:center;gap:16px}
+.dprice{font-size:24px;font-weight:700}
+.dprice small{font-size:13px;color:#b9ac99;font-weight:500}
+.add{background:var(--acc);color:#fff;border:0;border-radius:999px;padding:12px 26px;font-weight:600;font-size:15px;transition:.3s cubic-bezier(.2,1.5,.3,1)}
+.add:hover{transform:translateY(-2px);background:#f26d12}
+.add:active{transform:scale(.96)}
+/* ---- sections ---- */
+section{max-width:1240px;margin:auto;padding:56px clamp(16px,4vw,44px) 8px}
+.shead{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:20px}
+.shead h2{margin:0;font-size:clamp(22px,3vw,30px);font-weight:700}
+.shead p{margin:0;color:var(--mut);font-size:14.5px}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.cat{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:4/3.4;cursor:pointer;border:0;padding:0;text-align:right}
+.cat img{width:100%;height:100%;object-fit:cover;object-position:top center;transition:transform .8s cubic-bezier(.2,1,.3,1)}
+.cat:hover img{transform:scale(1.07)}
+.cat span{position:absolute;inset:auto 0 0 0;padding:34px 16px 13px;background:linear-gradient(transparent,rgba(10,8,6,.78));color:#fff;font-weight:600;font-size:16.5px}
+.cat small{display:block;font-weight:400;font-size:12.5px;color:#e8dcc8}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:.45s cubic-bezier(.2,1.3,.3,1)}
+.card:hover{transform:translateY(-5px);box-shadow:0 20px 38px rgba(60,45,25,.14)}
+.card .ph{overflow:hidden;background:#fff}
+.card img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top center;transition:transform .8s cubic-bezier(.2,1,.3,1)}
+.card:hover img{transform:scale(1.06)}
+.card .bd{padding:13px 15px 15px}
+.card .cc{font-size:12.5px;color:var(--acc);font-weight:600}
+.card .nm{font-weight:600;font-size:15.5px;line-height:1.45;min-height:44px}
+.card .row{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.card .pr{font-weight:700;font-size:17px}
+.card .pr small{color:var(--mut);font-weight:500;font-size:12px}
+.mini{background:var(--ink);color:#fff;border:0;border-radius:999px;padding:7px 16px;font-weight:600;font-size:13.5px;transition:.3s}
+.mini:hover{background:var(--acc)}
+.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.trust div{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px}
+.trust b{display:block;font-size:16px;margin-bottom:4px}
+.trust p{margin:0;color:var(--mut);font-size:14px}
+footer{margin-top:60px;background:var(--dark);color:#cfc3b0;padding:38px clamp(16px,4vw,44px)}
+.fin{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:center}
+footer .logo{color:#f4f0e8}
+footer p{margin:0;font-size:14px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,80px);background:var(--ink);color:#fff;padding:12px 24px;border-radius:999px;font-weight:600;font-size:14.5px;z-index:99;transition:.5s cubic-bezier(.2,1.4,.3,1);box-shadow:0 16px 34px rgba(0,0,0,.3)}
+.toast.show{transform:translate(-50%,0)}
+.reveal{opacity:1;transform:none;transition:.8s cubic-bezier(.2,1,.3,1)}
+.reveal.in{opacity:1;transform:none}
+@media(max-width:900px){.cats,.grid{grid-template-columns:repeat(2,1fr)}nav{display:none}.trust{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.hang{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">AM<span>8</span></div>
+  <nav><a href="#rail">الريل</a><a href="#cats">الأقسام</a><a href="#shop">كل القطع</a></nav>
+  <button class="cart" id="cartBtn">السلة · <b id="cartN">0</b></button>
+</header>
+
+<div class="hero">
+  <div class="kicker">ملابس رجالي · شتاء 2027</div>
+  <h1>قرّب من القطعة،<br>وشوفها <em>على طبيعتها</em></h1>
+  <p class="sub">جواكت وهوديز وشروالات وبناطيل بصورها الحقيقية من المتجر. مرّر على الريل، وكل قطعة هتقرب منك ببياناتها.</p>
+  <div class="filters" id="filters"></div>
+</div>
+
+<div class="railwrap" id="rail">
+  <div class="railpanel">
+    <div class="ghost">AM8</div>
+    <div class="railhead"><h2>ريل الشماعات</h2><span id="railHint">قرّب بالماوس أو اسحب</span></div>
+    <div class="rail" id="railEl"></div>
+    <div class="detail">
+      <div>
+        <div class="dcat" id="dCat"></div>
+        <div class="dname" id="dName"></div>
+        <div class="dmeta" id="dMeta"></div>
+      </div>
+      <div class="dside">
+        <div class="dprice"><span id="dPrice"></span> <small>ج.م</small></div>
+        <button class="add" id="dAdd">ضيف للسلة</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="cats" class="reveal">
+  <div class="shead"><h2>الأقسام</h2><p>8 أقسام · 26 قطعة</p></div>
+  <div class="cats" id="catGrid"></div>
+</section>
+
+<section id="shop" class="reveal">
+  <div class="shead"><h2>كل القطع</h2><p id="shopCount"></p></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section class="reveal">
+  <div class="trust">
+    <div><b>توصيل سريع</b><p>من يوم لـ3 أيام بمندوب المتجر، أو 3 لـ7 أيام مع أمانة.</p></div>
+    <div><b>استبدال واسترجاع</b><p>حسب سياسة المتجر، القطعة بحالتها الأصلية وبالتغليف.</p></div>
+    <div><b>اطلب وانت مطمن</b><p>صور حقيقية للمنتجات وأسعار واضحة من غير مفاجآت.</p></div>
+  </div>
+</section>
+
+<footer>
+  <div class="fin">
+    <div class="logo">AM<span>8</span></div>
+    <p>شوف الأقسام وشرّفنا بطلبك · am8shop.myeasyorders.com</p>
+  </div>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const PRODUCTS=[{"name": "جاكت جلد", "price": 1500, "slug": "Jacket", "img": "assets/products/p15.jpg", "cat": "JACKET", "w": 720, "h": 720, "catname": "جواكت"}, {"name": "جاكت جينز فرو", "price": 1500, "slug": "JACKET", "img": "assets/products/p17.jpg", "cat": "JACKET", "w": 720, "h": 720, "catname": "جواكت"}, {"name": "جاكت جينز", "price": 1200, "slug": "JACKETT", "img": "assets/products/p18.jpg", "cat": "JACKET", "w": 720, "h": 1080, "catname": "جواكت"}, {"name": "جاكت بافر - بامب - منفوخ", "price": 1150, "slug": "JACKETTT", "img": "assets/products/p21.jpg", "cat": "JACKET", "w": 720, "h": 960, "catname": "جواكت"}, {"name": "جاكت جلد مستورد", "price": 2400, "slug": "JACKETTTTT", "img": "assets/products/p22.jpg", "cat": "JACKET", "w": 720, "h": 900, "catname": "جواكت"}, {"name": "جاكت جبردين سوفت", "price": 1500, "slug": "JAKETTTT", "img": "assets/products/p24.jpg", "cat": "JACKET", "w": 720, "h": 824, "catname": "جواكت"}, {"name": "هودي ربع سوسته قطن", "price": 800, "slug": "hoodiee", "img": "assets/products/p01.jpg", "cat": "HOOSIE", "w": 720, "h": 720, "catname": "هوديز وسويت شيرت"}, {"name": "كرونيك - راوند HOODIE", "price": 750, "slug": "HOODDIE", "img": "assets/products/p20.jpg", "cat": "HOOSIE", "w": 720, "h": 815, "catname": "هوديز وسويت شيرت"}, {"name": "هودي سوسته كامله", "price": 850, "slug": "HOODIE", "img": "assets/products/p23.jpg", "cat": "HOOSIE", "w": 720, "h": 480, "catname": "هوديز وسويت شيرت"}, {"name": "شروال رقم 3", "price": 720, "slug": "333", "img": "assets/products/p00.jpg", "cat": "SWEAT----PANTS", "w": 720, "h": 864, "catname": "شروالات"}, {"name": "شروال لاين ريفلكت", "price": 720, "slug": "REF", "img": "assets/products/p02.jpg", "cat": "SWEAT----PANTS", "w": 720, "h": 1280, "catname": "شروالات"}, {"name": "شروال STWD", "price": 720, "slug": "STWD", "img": "assets/products/p03.jpg", "cat": "SWEAT----PANTS", "w": 720, "h": 960, "catname": "شروالات"}, {"name": "SWEAT  PANTS  Wide-Leg Cotton", "price": 720, "slug": "Sweat-pants", "img": "assets/products/p07.jpg", "cat": "SWEAT----PANTS", "w": 720, "h": 857, "catname": "شروالات"}, {"name": "SWEAT  PANTS  Wide-Leg Cotton", "price": 720, "slug": "SWEAT----PANTS", "img": "assets/products/p13.jpg", "cat": "SWEAT----PANTS", "w": 720, "h": 857, "catname": "شروالات"}, {"name": "بنطلون جبردين جينز", "price": 950, "slug": "p", "img": "assets/products/p04.jpg", "cat": "PANTS", "w": 720, "h": 949, "catname": "بناطيل"}, {"name": "OLD MONEY PANTS", "price": 940, "slug": "old-money-pants", "img": "assets/products/p06.jpg", "cat": "PANTS", "w": 720, "h": 720, "catname": "بناطيل"}, {"name": "بنطلون جينز وايد ليج شبابي", "price": 940, "slug": "WIDELEG", "img": "assets/products/p08.jpg", "cat": "PANTS", "w": 720, "h": 960, "catname": "بناطيل"}, {"name": "WIDE LEG FIT OLD MONEY", "price": 720, "slug": "WID--LEG-FIT-OLD-MONEY", "img": "assets/products/p09.jpg", "cat": "PANTS", "w": 720, "h": 1080, "catname": "بناطيل"}, {"name": "قميص جبردين", "price": 720, "slug": "shirt", "img": "assets/products/p05.jpg", "cat": "Shirts", "w": 720, "h": 720, "catname": "قمصان"}, {"name": "قميص قطيفه مضلع", "price": 720, "slug": "SHIIRT", "img": "assets/products/p19.jpg", "cat": "Shirts", "w": 720, "h": 937, "catname": "قمصان"}, {"name": "سوت قطيفه جينز", "price": 2250, "slug": "suit-jeans", "img": "assets/products/p16.jpg", "cat": "SUIT", "w": 720, "h": 720, "catname": "سوت وترنجات"}, {"name": "سوت قطن", "price": 1500, "slug": "SUIT", "img": "assets/products/p25.jpg", "cat": "SUIT", "w": 720, "h": 1280, "catname": "سوت وترنجات"}, {"name": "كوتشي NIKE AIRFORCE اسود", "price": 550, "slug": "Black-NIKE-AIRFORCE-Shoes", "img": "assets/products/p10.jpg", "cat": "shoes", "w": 720, "h": 720, "catname": "كوتشيات"}, {"name": "كوتشي ألكسندر  اسود", "price": 550, "slug": "Alexander-Black-Shoes", "img": "assets/products/p11.jpg", "cat": "shoes", "w": 720, "h": 720, "catname": "كوتشيات"}, {"name": "كوتشي  NIKE AIRFORCE ابيض", "price": 550, "slug": "White-NIKE-AIRFORCE-Shoes", "img": "assets/products/p12.jpg", "cat": "shoes", "w": 720, "h": 720, "catname": "كوتشيات"}, {"name": "TANK TOP", "price": 250, "slug": "Tank-Top", "img": "assets/products/p14.jpg", "cat": "HOME", "w": 720, "h": 923, "catname": "داخلي"}];
+const CATS=[{"name": "جاكت - JACKET", "slug": "JACKET", "img": "assets/products/cat-JACKET.jpg", "label": "جواكت"}, {"name": "سويت شيرت - هودي HOODIES", "slug": "HOOSIE", "img": "assets/products/cat-HOOSIE.jpg", "label": "هوديز وسويت شيرت"}, {"name": "شروال SWEATPANTS", "slug": "SWEAT----PANTS", "img": "assets/products/cat-SWEAT----PANTS.jpg", "label": "شروالات"}, {"name": "بنطلون PANTS", "slug": "PANTS", "img": "assets/products/cat-PANTS.jpg", "label": "بناطيل"}, {"name": "قميص Shirt", "slug": "Shirts", "img": "assets/products/cat-Shirts.jpg", "label": "قمصان"}, {"name": "سوت  -  ترنج    - بدله", "slug": "SUIT", "img": "assets/products/cat-SUIT.jpg", "label": "سوت وترنجات"}, {"name": "shoes كوتشي", "slug": "shoes", "img": "assets/products/cat-shoes.jpg", "label": "كوتشيات"}, {"name": "داخلي", "slug": "HOME", "img": "assets/products/cat-HOME.jpg", "label": "داخلي"}];
+const fmt=n=>n.toLocaleString("en-US");
+let filter="all", cart=0, current=0;
+const railEl=document.getElementById("railEl"), grid=document.getElementById("grid"),
+filtersEl=document.getElementById("filters"), catGrid=document.getElementById("catGrid");
+
+function visible(){return PRODUCTS.map((p,i)=>({...p,i})).filter(p=>filter==="all"||p.cat===filter)}
+
+function renderFilters(){
+  const all=[{slug:"all",label:"الكل"},...CATS];
+  filtersEl.innerHTML=all.map(c=>`<button data-f="${c.slug}" class="${filter===c.slug?"on":""}">${c.label}</button>`).join("");
+  filtersEl.querySelectorAll("button").forEach(b=>b.onclick=()=>setFilter(b.dataset.f));
+}
+function renderRail(){
+  const list=visible();
+  railEl.innerHTML=list.map(p=>`
+   <div class="hang" data-i="${p.i}">
+     <div class="ph"><img src="${p.img}" alt="${p.name}" loading="lazy"><span class="tag">${fmt(p.price)} ج.م</span></div>
+   </div>`).join("");
+  railEl.querySelectorAll(".hang").forEach(el=>{
+    el.addEventListener("pointerenter",()=>setCurrent(+el.dataset.i));
+    el.addEventListener("click",()=>setCurrent(+el.dataset.i));
+  });
+  if(list.length) setCurrent(list[0].i);
+}
+function setCurrent(i){
+  current=i; const p=PRODUCTS[i];
+  railEl.querySelectorAll(".hang").forEach(el=>{
+    const on=+el.dataset.i===i;
+    el.classList.toggle("hot",on); el.classList.toggle("dim",!on);
+  });
+  const list=visible(), pos=list.findIndex(x=>x.i===i)+1;
+  document.getElementById("dCat").textContent=p.catname;
+  document.getElementById("dName").textContent=p.name;
+  document.getElementById("dMeta").textContent=pos+" / "+list.length;
+  document.getElementById("dPrice").textContent=fmt(p.price);
+}
+let ticking=false;
+railEl.addEventListener("scroll",()=>{
+  if(ticking) return; ticking=true;
+  requestAnimationFrame(()=>{
+    ticking=false;
+    const mid=railEl.getBoundingClientRect().left+railEl.clientWidth/2;
+    let best=null,bd=1e9;
+    railEl.querySelectorAll(".hang").forEach(el=>{
+      const r=el.getBoundingClientRect(), d=Math.abs(r.left+r.width/2-mid);
+      if(d<bd){bd=d;best=el}
+    });
+    if(best && +best.dataset.i!==current && matchMedia("(hover:none)").matches) setCurrent(+best.dataset.i);
+  });
+},{passive:true});
+
+function renderGrid(){
+  const list=visible();
+  document.getElementById("shopCount").textContent=list.length+" قطعة";
+  grid.innerHTML=list.map(p=>`
+   <article class="card">
+     <div class="ph"><img src="${p.img}" alt="${p.name}" loading="lazy"></div>
+     <div class="bd">
+       <div class="cc">${p.catname}</div>
+       <div class="nm">${p.name}</div>
+       <div class="row"><div class="pr">${fmt(p.price)} <small>ج.م</small></div>
+       <button class="mini" data-add="${p.i}">ضيف</button></div>
+     </div>
+   </article>`).join("");
+  grid.querySelectorAll("[data-add]").forEach(b=>b.onclick=e=>addToCart(+b.dataset.add,e.currentTarget));
+}
+function renderCats(){
+  catGrid.innerHTML=CATS.map(c=>{
+    const n=PRODUCTS.filter(p=>p.cat===c.slug).length;
+    return `<button class="cat" data-c="${c.slug}"><img src="${c.img}" alt="${c.label}" loading="lazy"><span>${c.label}<small>${n} ${n===1?"قطعة":"قطع"}</small></span></button>`;
+  }).join("");
+  catGrid.querySelectorAll(".cat").forEach(el=>el.onclick=()=>{
+    setFilter(el.dataset.c);
+    document.getElementById("rail").scrollIntoView({behavior:"smooth"});
+  });
+}
+function setFilter(f){filter=f;renderFilters();renderRail();renderGrid();railEl.scrollTo({left:0})}
+
+const toast=document.getElementById("toast"); let toastT;
+function addToCart(i,fromEl){
+  cart++; const n=document.getElementById("cartN"); n.textContent=cart;
+  const btn=document.getElementById("cartBtn"); btn.classList.add("pop");
+  setTimeout(()=>btn.classList.remove("pop"),380);
+  toast.textContent="اتضافت للسلة: "+PRODUCTS[i].name;
+  toast.classList.add("show"); clearTimeout(toastT);
+  toastT=setTimeout(()=>toast.classList.remove("show"),2200);
+}
+document.getElementById("dAdd").onclick=e=>addToCart(current,e.currentTarget);
+
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("in")}),{threshold:.08});
+document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+
+renderFilters(); renderRail(); renderCats(); renderGrid();
+</script>
+</body>
+</html>
