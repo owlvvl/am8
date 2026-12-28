@@ -1640,17 +1640,28 @@ addToCart = function (i, size) {
   document.addEventListener('pointerdown', function (e) {
     if (near(e.target, '.am8gal')) e.stopPropagation();
   }, true);
+  var lastOpen = 0;
+  function openFromPill(b) {
+    var card = near(b, '.hanger');
+    var p = card && typeof PRODUCTS !== 'undefined' ? PRODUCTS[+card.dataset.i] : null;
+    if (!p || typeof openGallery !== 'function') return;
+    lastOpen = Date.now();
+    openGallery(p);
+  }
   document.addEventListener('pointerup', function (e) {
     var b = near(e.target, '.am8gal');
     if (!b) return;
     e.stopPropagation();
     e.preventDefault();
-    var card = near(b, '.hanger');
-    var p = card && typeof PRODUCTS !== 'undefined' ? PRODUCTS[+card.dataset.i] : null;
-    if (p && typeof openGallery === 'function') openGallery(p);
+    openFromPill(b);
   }, true);
+  /* keyboard / assistive click lands here instead of a pointer gesture */
   document.addEventListener('click', function (e) {
-    if (near(e.target, '.am8gal')) { e.stopPropagation(); e.preventDefault(); }
+    var b = near(e.target, '.am8gal');
+    if (!b) return;
+    e.stopPropagation();
+    e.preventDefault();
+    if (Date.now() - lastOpen > 400) openFromPill(b);
   }, true);
 
   /* ---------- 2. the photo sheet carries the details too ---------- */
