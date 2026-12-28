@@ -558,16 +558,20 @@ header,header.small{background:rgba(12,11,10,.78);border-color:var(--line)}
 .sizetable tr:last-child td{border-bottom:0}
 @media(max-width:800px){.trust{grid-template-columns:1fr}.gallerymodal{align-items:flex-end;padding:0}.gallerybox{border-radius:24px 24px 0 0;padding:14px}.gallerystage{height:58svh}.gallerythumbs button{flex-basis:64px;height:78px}}
 /* ===== AM8 fixes (Instinct) — keep this block last so it wins ===== */
-/* 1. try-on pieces: the native scrollbar paints a white bar across the dark panel */
+/* 1. category cards: a long name pushed the count pill out past the card edge */
+.cat .catmeta{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:4px;min-width:0}
+.cat .catmeta b{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.cat .catmeta small{align-self:flex-start;max-width:100%}
+/* 2. try-on pieces: the native scrollbar paints a white bar across the dark panel */
 .trypieces{scrollbar-width:none;-ms-overflow-style:none}
 .trypieces::-webkit-scrollbar{width:0;height:0;display:none}
-/* 2. outfit summary actions: three labels in one row overflow on a 320px phone */
+/* 3. outfit summary actions: three labels in one row overflow on a 320px phone */
 .fsactions button{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;padding:10px 4px}
 @media(max-width:360px){
   .fsactions{gap:5px}
   .fsactions button{font-size:10.5px;padding:9px 2px;letter-spacing:-.2px}
   .fsactions button i{margin-inline-end:2px;font-size:11px}
-  /* 3. bottom bar: «ركّب طقمك» wraps onto two lines on a 320px phone */
+  /* 4. bottom bar: «ركّب طقمك» wraps onto two lines on a 320px phone */
   .mbar a,.mbar button{font-size:10.5px;padding:6px 1px}
   .mbar .mic{font-size:15px}
 }
