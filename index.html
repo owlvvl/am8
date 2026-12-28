@@ -406,6 +406,104 @@ header,header.small{background:rgba(12,11,10,.78);border-color:var(--line)}
  .mbar .mbadge{position:absolute;top:2px;inset-inline-end:calc(50% - 22px);background:var(--acc);color:#0c0b0a;font:800 10px Archivo,sans-serif;min-width:17px;height:17px;border-radius:99px;display:grid;place-items:center;padding:0 4px}
  .mbar button.on .mbadge{background:#0c0b0a;color:var(--acc)}
 }
+
+/* ===== outfit summary + categories redesign (mobile-first) ===== */
+.fitsummary{margin-top:18px;background:linear-gradient(165deg,#1d1915,#141210);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 24px 50px -30px rgba(0,0,0,.85)}
+.fshead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.fshead h3{margin:0;font:900 19px Alexandria,sans-serif}
+.fshead p{margin:2px 0 0;color:var(--mut);font-size:12.5px}
+.fsbadge{flex:0 0 auto;font:700 11px Alexandria,sans-serif;color:var(--acc);border:1px solid rgba(255,88,0,.45);background:rgba(255,88,0,.1);border-radius:99px;padding:5px 10px}
+.fitsummary .wornlist{margin-top:8px;border-top:0;display:grid;gap:8px}
+.wornrow{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:9px;align-items:center;background:rgba(246,242,234,.035);border:1px solid rgba(246,242,234,.07);border-radius:15px;padding:9px 10px}
+.wornthumb{width:42px;height:52px;object-fit:cover;object-position:top;border-radius:10px;background:#efe9dd;display:block}
+.wornmain{min-width:0}
+.wornmain b{display:block;font-size:13.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wornmain .fitsizes{justify-content:flex-start;padding:6px 0 0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.wornmain .fitsizes::-webkit-scrollbar{display:none}
+.wornmain .fitsizes button{flex:0 0 auto;min-width:27px;padding:4px 5px;font-size:10.5px;border-radius:8px;background:rgba(12,11,10,.55);color:var(--mut)}
+.wornmain .fitsizes button.pick{color:#fff}
+.wornmain .sizenote{white-space:nowrap}
+.wornside{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.wornside .wp{margin:0;color:var(--ink);font:800 13.5px Archivo,sans-serif;white-space:nowrap}
+.wornside .wp small{font:700 10.5px Alexandria,sans-serif;color:var(--mut)}
+.wornrm{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--mut);font-size:15px;line-height:1;cursor:pointer;display:grid;place-items:center;transition:.2s}
+.wornrm:hover{border-color:var(--acc);color:var(--acc)}
+.wornempty{text-align:center;padding:20px 10px;border:1px dashed var(--line);border-radius:15px;font-size:13.5px}
+.fstotal{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:14px 2px 12px}
+.fstotal span{color:var(--mut);font-size:13.5px;font-weight:700}
+.fstotal strong{font:900 27px Alexandria,sans-serif;color:var(--ink);white-space:nowrap}
+.fstotal strong small{font-size:13px;color:var(--acc)}
+.fsadd{width:100%;text-align:center;padding:15px 20px;font-size:16px;font-weight:900;cursor:pointer}
+.fsactions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:9px}
+.fsactions button{background:none;border:1px solid var(--line);color:var(--ink);border-radius:13px;padding:10px 4px;font:700 13px Alexandria,sans-serif;cursor:pointer;transition:.2s;white-space:nowrap}
+.fsactions button:hover{border-color:var(--acc);color:var(--acc)}
+.fsactions button i{font-style:normal;color:var(--acc);margin-inline-end:5px}
+.fitsummary.is-empty .fsadd,.fitsummary.is-empty #shareFit,.fitsummary.is-empty #stripAll{opacity:.45}
+@media(max-width:800px){
+ .fitsummary{padding:14px;border-radius:20px}
+ .fstotal strong{font-size:24px}
+ /* toast sits fully above the bottom bar, never over its icons */
+ .toast{top:calc(72px + env(safe-area-inset-top));bottom:auto;transform:translate(-50%,-16px);opacity:0;max-width:calc(100vw - 36px);width:max-content;pointer-events:none;z-index:84}
+ .toast.show{transform:translate(-50%,0);opacity:1}
+ #fit,#cats{scroll-margin-top:74px}
+}
+/* categories: uniform editorial grid */
+.cats{grid-template-columns:repeat(4,1fr);gap:12px}
+.cat{aspect-ratio:4/5;border-radius:18px;border-color:rgba(246,242,234,.09);background:#171513}
+.cat:first-child,.cat:nth-child(6){grid-column:auto;aspect-ratio:4/5}
+.cat img{object-position:center 18%}
+.cat[data-c="HOOSIE"] img{object-position:center 30%}
+.cat[data-c="SWEAT----PANTS"] img{object-position:center 38%}
+.cat[data-c="PANTS"] img{object-position:center 28%}
+.cat[data-c="shoes"] img{object-position:62% center}
+.cat[data-c="HOME"] img{object-fit:contain;background:#e9e4da;padding:8%}
+.cat::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,11,10,.04) 42%,rgba(12,11,10,.88) 100%);pointer-events:none}
+.cat .catmeta{inset:auto 0 0 0;z-index:2;display:block;padding:14px;background:none;text-align:right}
+.cat .catmeta b{display:block;font:900 17px Alexandria,sans-serif;line-height:1.3}
+.cat .catmeta small{display:inline-block;margin-top:5px;font:700 11px Alexandria,sans-serif;color:#0c0b0a;background:var(--acc);border-radius:99px;padding:3px 9px}
+.cat .arrow{z-index:2;inset-inline-start:auto;inset-inline-end:10px;top:10px;background:rgba(12,11,10,.55);color:#fff;backdrop-filter:blur(6px);opacity:1;transform:none}
+.cat:hover{transform:translateY(-4px);border-color:rgba(255,88,0,.55);box-shadow:0 22px 40px -22px rgba(0,0,0,.9)}
+@media(max-width:900px){.cats{grid-template-columns:repeat(2,1fr);gap:10px}}
+@media(max-width:480px){
+ .cat{aspect-ratio:3/4;border-radius:16px}
+ .cat:first-child,.cat:nth-child(6){aspect-ratio:3/4}
+ .cat .catmeta{padding:11px}
+ .cat .catmeta b{font-size:15px}
+}
+/* categories: compact glass cards */
+.cats{gap:10px}
+.cat,.cat:first-child,.cat:nth-child(6){aspect-ratio:5/4;border-radius:20px;padding:6px;
+ background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.035) 46%,rgba(255,88,0,.07));
+ border:1px solid rgba(255,255,255,.18);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -18px 30px rgba(0,0,0,.16),0 16px 34px -24px rgba(0,0,0,.9);
+ backdrop-filter:blur(14px) saturate(1.35);-webkit-backdrop-filter:blur(14px) saturate(1.35)}
+.cat img{border-radius:15px;filter:saturate(1.04)}
+.cat::after{inset:6px;border-radius:15px;background:
+ linear-gradient(115deg,rgba(255,255,255,.2),rgba(255,255,255,0) 34%),
+ linear-gradient(180deg,rgba(12,11,10,0) 46%,rgba(12,11,10,.58) 100%)}
+.cat .catmeta{inset:auto 12px 12px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+ padding:8px 10px;border-radius:14px;text-align:right;
+ background:rgba(18,15,13,.42);border:1px solid rgba(255,255,255,.2);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 10px 24px rgba(0,0,0,.22);
+ backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5)}
+.cat .catmeta b{font-size:15px;line-height:1.25;white-space:nowrap}
+.cat .catmeta small{margin:0;flex:0 0 auto;font-size:10.5px;padding:3px 8px;background:rgba(255,88,0,.9)}
+.cat .arrow{top:13px;inset-inline-end:13px;width:27px;height:27px;
+ background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.25);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5)}
+.cat:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 22px 38px -24px rgba(0,0,0,.95)}
+.cat:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+@media(max-width:900px){.cats{gap:9px}}
+@media(max-width:480px){
+ .cat,.cat:first-child,.cat:nth-child(6){aspect-ratio:1/1;border-radius:18px;padding:5px}
+ .cat img,.cat::after{border-radius:14px}
+ .cat::after{inset:5px}
+ .cat .catmeta{inset:auto 9px 9px 9px;padding:7px 8px;border-radius:12px}
+ .cat .catmeta b{font-size:13.5px}
+ .cat .catmeta small{font-size:9.5px;padding:2px 6px}
+ .cat .arrow{top:10px;inset-inline-end:10px;width:24px;height:24px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.cat,.cat img{transition:none}}
 </style>
 </head>
 <body>
@@ -480,8 +578,17 @@ header,header.small{background:rgba(12,11,10,.78);border-color:var(--line)}
         <button type="button" class="sizebtn" data-sizefinder style="margin-bottom:14px">اعرف مقاسك</button>
         <div class="trytabs" id="tryTabs" role="tablist" aria-label="أنواع القطع"></div>
         <div class="trypieces" id="tryPieces"></div>
-        <div class="wornlist" id="wornList"></div>
-        <div class="trybar"><strong id="fitSum"></strong><button class="go ghostbtn" id="shuffle">لخبطلي طقم</button><button class="go ghostbtn" id="stripAll">اقلع الكل</button><button class="go ghostbtn" id="shareFit">شارك طقمك</button><button class="go" id="fitAdd">ضيف الطقم للسلة</button></div>
+        <div class="fitsummary" id="fitSummary" aria-label="ملخص الطقم">
+          <div class="fshead"><div><h3>طقمك</h3><p id="fitCount"></p></div><span class="fsbadge">جاهز للطلب</span></div>
+          <div class="wornlist" id="wornList"></div>
+          <div class="fstotal"><span>الإجمالي</span><strong id="fitSum"></strong></div>
+          <button type="button" class="go fsadd" id="fitAdd">ضيف الطقم للسلة</button>
+          <div class="fsactions">
+            <button type="button" id="shuffle"><i aria-hidden="true">↻</i>لخبطلي</button>
+            <button type="button" id="shareFit"><i aria-hidden="true">⤴</i>شارك طقمك</button>
+            <button type="button" id="stripAll"><i aria-hidden="true">×</i>اقلع الكل</button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -831,7 +938,7 @@ function renderCats() {
     return '<button class="cat" data-c="' + c.slug + '">' +
       '<img src="' + c.img + '" alt="' + esc(c.label) + '" decoding="async" loading="lazy">' +
       '<span class="arrow" aria-hidden="true">↖</span>' +
-      '<span class="catmeta"><b>' + c.label + '</b><small>' + k + ' قطع</small></span></button>';
+      '<span class="catmeta"><b>' + (c.slug === 'HOOSIE' ? 'هوديز' : c.label) + '</b><small>' + (k === 1 ? 'قطعة واحدة' : k === 2 ? 'قطعتين' : k <= 10 ? k + ' قطع' : k + ' قطعة') + '</small></span></button>';
   }).join('');
   $('#catGrid').querySelectorAll('.cat').forEach(el => el.onclick = () => {
     setFilter(el.dataset.c);
@@ -1077,17 +1184,22 @@ function renderTryon() {
   $('#wornList').innerHTML = listW.length ? listW.map(i => {
     const p = PRODUCTS[i], sz = sizesFor(p);
     if (sz.length && sizePick[p.i] == null) sizePick[p.i] = sz[Math.min(1, sz.length - 1)];
-    return '<div class="wornrow"><b>' + esc(p.name) + '</b>' +
-      '<span class="fitsizes" style="padding:0">' + (sz.length ? sz.map(x =>
+    return '<div class="wornrow"><img class="wornthumb" src="' + p.img + '" alt="" loading="lazy">' +
+      '<div class="wornmain"><b title="' + esc(p.name) + '">' + esc(p.name) + '</b>' +
+      '<span class="fitsizes">' + (sz.length ? sz.map(x =>
         '<button type="button" data-wornsize="' + x + '" data-i="' + p.i + '" class="' + (sizePick[p.i] === x ? 'pick' : '') +
-        '" aria-pressed="' + (sizePick[p.i] === x) + '">' + x + '</button>').join('')
-        : '<span class="sizenote">المقاس يتأكد عند الطلب</span>') + '</span>' +
-      '<span class="wp">' + fmt(p.price) + ' ج.م</span></div>';
+        '" aria-pressed="' + (sizePick[p.i] === x) + '" aria-label="مقاس ' + x + '">' + x + '</button>').join('')
+        : '<span class="sizenote">المقاس يتأكد عند الطلب</span>') + '</span></div>' +
+      '<div class="wornside"><span class="wp">' + fmt(p.price) + ' <small>ج.م</small></span>' +
+      '<button type="button" class="wornrm" data-wornrm="' + p.i + '" aria-label="اقلع ' + esc(p.name) + '">×</button></div></div>';
   }).join('') : '<div class="wornempty">الموديل من غير قطع — اختار قطعة تلبّسها له</div>';
   $('#wornList').querySelectorAll('[data-wornsize]').forEach(b => b.onclick = () => {
     sizePick[+b.dataset.i] = b.dataset.wornsize; renderTryon(); paint();
   });
-  $('#fitSum').textContent = fmt(listW.reduce((sum, i) => sum + PRODUCTS[i].price, 0)) + ' ج.م';
+  $('#wornList').querySelectorAll('[data-wornrm]').forEach(b => b.onclick = () => toggleWear(+b.dataset.wornrm));
+  $('#fitCount').textContent = listW.length ? listW.length + ' قطع مختارة' : 'لسه ما اخترتش قطع';
+  $('#fitSummary').classList.toggle('is-empty', !listW.length);
+  $('#fitSum').innerHTML = fmt(listW.reduce((sum, i) => sum + PRODUCTS[i].price, 0)) + ' <small>ج.م</small>';
 }
 function toggleWear(i) {
   const type = TRYON[i].type;
