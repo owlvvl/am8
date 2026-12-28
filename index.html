@@ -41,8 +41,9 @@
   --cardh:calc(var(--cardw) * 1.2);
   --viewh:calc(var(--railY) + var(--cardh) + 24px);
 }
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;font-size:16px;line-height:1.6;overflow-x:hidden}
+html{scroll-behavior:smooth;width:100%;max-width:100%;overflow-x:hidden;overflow-x:clip}
+body{margin:0;width:100%;max-width:100%;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;font-size:16px;line-height:1.6;overflow-x:hidden;overflow-x:clip;overscroll-behavior-x:none;position:relative}
+section,.drop,.stage,.ticker,.tapes,footer{max-width:100%}
 ::selection{background:var(--acc);color:#fff}
 button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
 a{color:inherit}
@@ -245,11 +246,11 @@ footer a.shoplink{color:var(--acc);text-decoration:none;font-weight:600;border-b
 /* ---------- cart ---------- */
 .scrim{position:fixed;inset:0;background:rgba(20,16,13,.42);opacity:0;pointer-events:none;transition:.35s;z-index:230}
 .scrim.on{opacity:1;pointer-events:auto}
-.cartpanel{position:fixed;top:0;bottom:0;inset-inline-start:0;width:min(360px,88vw);background:var(--paper);z-index:240;
-  transform:translateX(-102%);transition:transform .42s cubic-bezier(.2,1,.3,1);display:flex;flex-direction:column;
+.cartpanel{position:fixed;top:0;bottom:0;inset-inline-start:0;width:min(360px,88vw);max-width:100vw;background:var(--paper);z-index:240;
+  transform:translateX(-102%);visibility:hidden;pointer-events:none;transition:transform .42s cubic-bezier(.2,1,.3,1),visibility 0s linear .42s;display:flex;flex-direction:column;
   box-shadow:0 0 50px rgba(0,0,0,.3)}
 [dir="rtl"] .cartpanel{transform:translateX(102%)}
-.cartpanel.on{transform:none!important}
+.cartpanel.on{transform:none!important;visibility:visible;pointer-events:auto;transition:transform .42s cubic-bezier(.2,1,.3,1),visibility 0s}
 .cartpanel h3{margin:0;padding:18px 18px 12px;font-size:17px;display:flex;justify-content:space-between;align-items:center;
   border-bottom:1px solid var(--line)}
 .cartpanel h3 button{font-size:20px;line-height:1;color:var(--mut)}
@@ -557,6 +558,15 @@ header,header.small{background:rgba(12,11,10,.78);border-color:var(--line)}
 .sizetable th{background:rgba(255,88,0,.12);color:#ffb27a;font-family:Archivo}
 .sizetable tr:last-child td{border-bottom:0}
 @media(max-width:800px){.trust{grid-template-columns:1fr}.gallerymodal{align-items:flex-end;padding:0}.gallerybox{border-radius:24px 24px 0 0;padding:14px}.gallerystage{height:58svh}.gallerythumbs button{flex-basis:64px;height:78px}}
+/* ===== iPhone horizontal-pan lock: nothing may widen the page ===== */
+.cats{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.cats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cat,.fitsummary,.wornrow,.tryctl,.dmain{min-width:0;max-width:100%}
+.fsactions{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gallerymodal,.sizemodal{width:100%;max-width:100vw;overflow:hidden}
+.gallerybox,.sizebox{max-width:100%;overflow-x:hidden}
+.ticker,.tapes{width:100%;max-width:100vw;overflow:hidden}
+header,.mbar{max-width:100vw}
 /* ===== AM8 fixes (Instinct) — keep this block last so it wins ===== */
 /* 1. category cards: a long name pushed the count pill out past the card edge */
 .cat .catmeta{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:4px;min-width:0}
