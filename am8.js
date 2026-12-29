@@ -707,7 +707,7 @@ $('#fitAdd').onclick = () => {
 
 /* ===== شارك طقمك: صورة الموديل بالطقم المختار ===== */
 function loadImg(src) {
-  return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
+  return new Promise((res, rej) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = rej; im.src = src; });
 }
 let shareDataPromise = null;
 function loadShareData() {
@@ -734,7 +734,11 @@ async function outfitImageBlob() {
   const base = await loadImg(SD.base);
   const layers = wornIdx().sort((a, b) => TRYON[a].z - TRYON[b].z);
   const imgs = [];
-  for (const i of layers) imgs.push({ i, im: await loadImg(SD[shareKey(layerSrc(i))]) });
+  for (const i of layers) {
+    const k = shareKey(layerSrc(i));
+    /* قطع جديدة من المزامنة التلقائية مش في share-data: حمّل طبقتها مباشرة */
+    imgs.push({ i, im: SD[k] ? await loadImg(SD[k]) : await loadImg(layerSrc(i)) });
+  }
   /* الموديل في الجزء العلوي، والبيانات تحت */
   const boxH = 1020, scale = Math.min(W / base.width, boxH / base.height);
   const dw = base.width * scale, dh = base.height * scale, dx = (W - dw) / 2, dy = 0;
