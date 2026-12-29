@@ -8,7 +8,7 @@ const SIZE_TABLE = {
   tallFrom: 185, maxBump: 1
 };
 /* ============ data ============ */
-const PRODUCTS = [{"name": "جاكت جلد", "price": 1500, "slug": "Jacket", "img": "assets/products/p15.webp", "cat": "JACKET", "w": 720, "h": 720, "catname": "جواكت", "i": 0, "cut": false, "sizes": null, "gallery": ["assets/products/p15.webp", "assets/gallery/p00-2.webp", "assets/gallery/p00-detail.webp"]}, {"name": "جاكت جينز فرو", "price": 1500, "slug": "JACKET", "img": "assets/products/p17.webp", "cat": "JACKET", "w": 720, "h": 720, "catname": "جواكت", "i": 1, "cut": false, "sizes": null, "gallery": ["assets/products/p17.webp", "assets/gallery/p01-2.webp", "assets/gallery/p01-detail.webp"]}, {"name": "جاكت جينز", "price": 1200, "slug": "JACKETT", "img": "assets/products/p18.webp", "cat": "JACKET", "w": 720, "h": 1080, "catname": "جواكت", "i": 2, "cut": false, "sizes": null, "gallery": ["assets/products/p18.webp", "assets/gallery/p02-2.webp", "assets/gallery/p02-detail.webp"]}, {"name": "جاكت بافر - بامب - منفوخ", "price": 1150, "slug": "JACKETTT", "img": "assets/products/p21.webp", "cat": "JACKET", "w": 720, "h": 960, "catname": "جواكت", "i": 3, "cut": true, "sizes": null, "gallery": ["assets/products/p21.webp", "assets/gallery/p03-2.webp", "assets/gallery/p03-detail.webp"]}, {"name": "جاكت جلد مستورد", "price": 2400, "slug": "JACKETTTTT", "img": "assets/products/p22.webp", "cat": "JACKET", "w": 720, "h": 900, "catname": "جواكت", "i": 4, "cut": true, "sizes": null, "gallery": ["assets/products/p22.webp", "assets/gallery/p04-2.webp", "assets/gallery/p04-4.webp", "assets/gallery/p04-detail.webp"]}, {"name": "جاكت جبردين سوفت", "price": 1500, "slug": "JAKETTTT", "img": "assets/products/p24.webp", "cat": "JACKET", "w": 720, "h": 824, "catname": "جواكت", "i": 5, "cut": true, "sizes": ["M", "L", "XL", "2XL"], "gallery": ["assets/products/p24.webp", "assets/gallery/p05-2.webp", "assets/gallery/p05-detail.webp"]}, {"name": "هودي ربع سوسته قطن", "price": 800, "slug": "hoodiee", "img": "assets/products/p01.webp", "cat": "HOODIE", "w": 720, "h": 720, "catname": "هوديز وسويت شيرت", "i": 6, "cut": true, "sizes": ["M", "L", "XL", "2XL"], "gallery": ["assets/products/p01.webp", "assets/gallery/p06-styled.webp", "assets/gallery/p06-detail.webp"]}, {"name": "كرونيك - راوند HOODIE", "price": 750, "slug": "HOODDIE", "img": "assets/products/p20.webp", "cat": "HOODIE", "w": 720, "h": 815, "catname": "هوديز وسويت شيرت", "i": 7, "cut": true, "sizes": ["M", "L", "XL", "2XL"], "gallery": ["assets/products/p20.webp", "assets/gallery/p07-styled.webp", "assets/gallery/p07-detail.webp"]}, {"name": "هودي سوسته كامله", "price": 850, "slug": "HOODIE", "img": "assets/products/p23.webp", "cat": "HOODIE", "w": 720, "h": 480, "catname": "هوديز وسويت شيرت", "i": 8, "cut": false, "sizes": ["M", "L", "XL", "2XL"], "gallery": ["assets/products/p23.webp", "assets/gallery/p08-styled.webp", "assets/gallery/p08-detail.webp"]}, {"name": "شروال رقم 3", "price": 720, "slug": "333", "img": "assets/products/p00.webp", "cat": "SWEAT----PANTS", "w": 720, "h": 864, "catname": "شروالات", "i": 9, "cut": true, "sizes": null, "gallery": ["assets/products/p00.webp", "assets/gallery/p09-2.webp", "assets/gallery/p09-detail.webp"]}, {"name": "شروال لاين ريفلكت", "price": 720, "slug": "REF", "img": "assets/products/p02.webp", "cat": "SWEAT----PANTS", "w": 720, "h": 1280, "catname": "شروالات", "i": 10, "cut": true, "sizes": ["M", "L", "XL", "2XL"], "gallery": ["assets/products/p02.webp", "assets/gallery/p10-2.webp", "assets/gallery/p10-detail.webp"]}, {"name": "شروال STWD", "price": 720, "slug": "STWD", "img": "assets/products/p03.webp", "cat": "SWEAT----PANTS", "w": 720, "h": 960, "catname": "شروالات", "i": 11, "cut": true, "sizes": ["M", "L", "XL", "2XL"], "gallery": ["assets/products/p03.webp", "assets/gallery/p11-2.webp", "assets/gallery/p11-detail.webp"]}, {"name": "SWEAT PANTS Wide-Leg Cotton — رمادي", "price": 720, "slug": "Sweat-pants", "img": "assets/products/p07.webp", "cat": "SWEAT----PANTS", "w": 720, "h": 857, "catname": "شروالات", "i": 12, "cut": true, "sizes": ["M", "L", "XL", "2XL"], "gallery": ["assets/products/p07.webp", "assets/gallery/p12-2.webp", "assets/gallery/p12-detail.webp"]}, {"name": "SWEAT PANTS Wide-Leg Cotton — كحلي", "price": 720, "slug": "SWEAT----PANTS", "img": "assets/products/p13.webp", "cat": "SWEAT----PANTS", "w": 720, "h": 857, "catname": "شروالات", "i": 13, "cut": true, "sizes": ["M", "L", "XL", "2XL"], "gallery": ["assets/products/p13.webp", "assets/gallery/p13-2.webp", "assets/gallery/p13-detail.webp"]}, {"name": "بنطلون جبردين جينز", "price": 950, "slug": "p", "img": "assets/products/p04.webp", "cat": "PANTS", "w": 720, "h": 949, "catname": "بناطيل", "i": 14, "cut": true, "sizes": ["30", "32", "34", "36", "38", "40"], "gallery": ["assets/products/p04.webp", "assets/gallery/p14-2.webp", "assets/gallery/p14-detail.webp"]}, {"name": "OLD MONEY PANTS", "price": 940, "slug": "old-money-pants", "img": "assets/products/p06.webp", "cat": "PANTS", "w": 720, "h": 720, "catname": "بناطيل", "i": 15, "cut": false, "sizes": null, "gallery": ["assets/products/p06.webp", "assets/gallery/p15-2.webp", "assets/gallery/p15-detail.webp"]}, {"name": "بنطلون جينز وايد ليج شبابي", "price": 940, "slug": "WIDELEG", "img": "assets/products/p08.webp", "cat": "PANTS", "w": 720, "h": 960, "catname": "بناطيل", "i": 16, "cut": true, "sizes": null, "gallery": ["assets/products/p08.webp", "assets/gallery/p16-2.webp", "assets/gallery/p16-detail.webp"]}, {"name": "WIDE LEG FIT OLD MONEY", "price": 720, "slug": "WID--LEG-FIT-OLD-MONEY", "img": "assets/products/p09.webp", "cat": "PANTS", "w": 720, "h": 1080, "catname": "بناطيل", "i": 17, "cut": false, "sizes": ["M", "L", "XL", "2XL", "3XL"], "gallery": ["assets/products/p09.webp", "assets/gallery/p17-2.webp", "assets/gallery/p17-detail.webp"]}, {"name": "قميص جبردين", "price": 720, "slug": "shirt", "img": "assets/products/p05.webp", "cat": "Shirts", "w": 720, "h": 720, "catname": "قمصان", "i": 18, "cut": true, "sizes": ["M", "L", "XL", "2XL", "3XL"], "gallery": ["assets/products/p05.webp", "assets/gallery/p18-2.webp", "assets/gallery/p18-detail.webp"]}, {"name": "قميص قطيفه مضلع", "price": 720, "slug": "SHIIRT", "img": "assets/products/p19.webp", "cat": "Shirts", "w": 720, "h": 937, "catname": "قمصان", "i": 19, "cut": true, "sizes": ["M", "L", "XL", "2XL"], "gallery": ["assets/products/p19.webp", "assets/gallery/p19-2.webp", "assets/gallery/p19-detail.webp"]}, {"name": "سوت قطيفه جينز", "price": 2250, "slug": "suit-jeans", "img": "assets/products/p16.webp", "cat": "SUIT", "w": 720, "h": 720, "catname": "سوت وترنجات", "i": 20, "cut": false, "sizes": null, "gallery": ["assets/products/p16.webp", "assets/gallery/p20-2.webp", "assets/gallery/p20-detail.webp"]}, {"name": "سوت قطن", "price": 1500, "slug": "SUIT", "img": "assets/products/p25.webp", "cat": "SUIT", "w": 720, "h": 1280, "catname": "سوت وترنجات", "i": 21, "cut": true, "sizes": ["M", "L", "XL", "2XL"], "gallery": ["assets/products/p25.webp", "assets/gallery/p21-2.webp", "assets/gallery/p21-detail.webp"]}, {"name": "كوتشي NIKE AIRFORCE اسود", "price": 550, "slug": "Black-NIKE-AIRFORCE-Shoes", "img": "assets/products/p10.webp", "cat": "shoes", "w": 720, "h": 720, "catname": "كوتشيات", "i": 22, "cut": false, "sizes": ["41", "42", "43", "44", "45", "46"], "gallery": ["assets/products/p10.webp", "assets/gallery/p22-2.webp", "assets/gallery/p22-detail.webp"]}, {"name": "كوتشي ألكسندر  اسود", "price": 550, "slug": "Alexander-Black-Shoes", "img": "assets/products/p11.webp", "cat": "shoes", "w": 720, "h": 720, "catname": "كوتشيات", "i": 23, "cut": false, "sizes": ["41", "42", "43", "44", "45", "46"], "gallery": ["assets/products/p11.webp", "assets/gallery/p23-2.webp", "assets/gallery/p23-detail.webp"]}, {"name": "كوتشي  NIKE AIRFORCE ابيض", "price": 550, "slug": "White-NIKE-AIRFORCE-Shoes", "img": "assets/products/p12.webp", "cat": "shoes", "w": 720, "h": 720, "catname": "كوتشيات", "i": 24, "cut": false, "sizes": ["41", "42", "43", "44", "45", "46"], "gallery": ["assets/products/p12.webp", "assets/gallery/p24-2.webp", "assets/gallery/p24-3.webp", "assets/gallery/p24-back.webp"]}, {"name": "TANK TOP", "price": 250, "slug": "Tank-Top", "img": "assets/products/p14.webp", "cat": "HOME", "w": 720, "h": 923, "catname": "داخلي", "i": 25, "cut": false, "sizes": null, "gallery": ["assets/products/p14.webp", "assets/gallery/p25-2.webp", "assets/gallery/p25-detail.webp"]}];
+const PRODUCTS = [{"name": "جاكت جلد", "price": 1500, "slug": "Jacket", "img": "assets/products/p15.webp", "cat": "JACKET", "w": 720, "h": 864, "catname": "جواكت", "i": 0, "cut": false, "sizes": null, "gallery": ["assets/products/p15.webp", "assets/gallery/p00-2.webp", "assets/gallery/p00-detail.webp"]}, {"name": "جاكت جينز فرو", "price": 1500, "slug": "JACKET", "img": "assets/products/p17.webp", "cat": "JACKET", "w": 720, "h": 864, "catname": "جواكت", "i": 1, "cut": false, "sizes": null, "gallery": ["assets/products/p17.webp", "assets/gallery/p01-2.webp", "assets/gallery/p01-detail.webp"]}, {"name": "جاكت جينز", "price": 1200, "slug": "JACKETT", "img": "assets/products/p18.webp", "cat": "JACKET", "w": 720, "h": 864, "catname": "جواكت", "i": 2, "cut": false, "sizes": null, "gallery": ["assets/products/p18.webp", "assets/gallery/p02-2.webp", "assets/gallery/p02-detail.webp"]}, {"name": "جاكت بافر - بامب - منفوخ", "price": 1150, "slug": "JACKETTT", "img": "assets/products/p21.webp", "cat": "JACKET", "w": 720, "h": 864, "catname": "جواكت", "i": 3, "cut": true, "sizes": null, "gallery": ["assets/products/p21.webp", "assets/gallery/p03-2.webp", "assets/gallery/p03-detail.webp"]}, {"name": "جاكت جلد مستورد", "price": 2400, "slug": "JACKETTTTT", "img": "assets/products/p22.webp", "cat": "JACKET", "w": 720, "h": 864, "catname": "جواكت", "i": 4, "cut": true, "sizes": null, "gallery": ["assets/products/p22.webp", "assets/gallery/p04-2.webp", "assets/gallery/p04-4.webp", "assets/gallery/p04-detail.webp"]}, {"name": "جاكت جبردين سوفت", "price": 1500, "slug": "JAKETTTT", "img": "assets/products/p24.webp", "cat": "JACKET", "w": 720, "h": 864, "catname": "جواكت", "i": 5, "cut": true, "sizes": ["M", "L", "XL", "2XL"], "gallery": ["assets/products/p24.webp", "assets/gallery/p05-2.webp", "assets/gallery/p05-detail.webp"]}, {"name": "هودي ربع سوسته قطن", "price": 800, "slug": "hoodiee", "img": "assets/products/p01.webp", "cat": "HOODIE", "w": 720, "h": 864, "catname": "هوديز وسويت شيرت", "i": 6, "cut": true, "sizes": ["M", "L", "XL", "2XL"], "gallery": ["assets/products/p01.webp", "assets/gallery/p06-styled.webp", "assets/gallery/p06-detail.webp"]}, {"name": "كرونيك - راوند HOODIE", "price": 750, "slug": "HOODDIE", "img": "assets/products/p20.webp", "cat": "HOODIE", "w": 720, "h": 864, "catname": "هوديز وسويت شيرت", "i": 7, "cut": true, "sizes": ["M", "L", "XL", "2XL"], "gallery": ["assets/products/p20.webp", "assets/gallery/p07-styled.webp", "assets/gallery/p07-detail.webp"]}, {"name": "هودي سوسته كامله", "price": 850, "slug": "HOODIE", "img": "assets/products/p23.webp", "cat": "HOODIE", "w": 720, "h": 864, "catname": "هوديز وسويت شيرت", "i": 8, "cut": false, "sizes": ["M", "L", "XL", "2XL"], "gallery": ["assets/products/p23.webp", "assets/gallery/p08-styled.webp", "assets/gallery/p08-detail.webp"]}, {"name": "شروال رقم 3", "price": 720, "slug": "333", "img": "assets/products/p00.webp", "cat": "SWEAT----PANTS", "w": 720, "h": 864, "catname": "شروالات", "i": 9, "cut": true, "sizes": null, "gallery": ["assets/products/p00.webp", "assets/gallery/p09-2.webp", "assets/gallery/p09-detail.webp"]}, {"name": "شروال لاين ريفلكت", "price": 720, "slug": "REF", "img": "assets/products/p02.webp", "cat": "SWEAT----PANTS", "w": 720, "h": 864, "catname": "شروالات", "i": 10, "cut": true, "sizes": ["M", "L", "XL", "2XL"], "gallery": ["assets/products/p02.webp", "assets/gallery/p10-2.webp", "assets/gallery/p10-detail.webp"]}, {"name": "شروال STWD", "price": 720, "slug": "STWD", "img": "assets/products/p03.webp", "cat": "SWEAT----PANTS", "w": 720, "h": 864, "catname": "شروالات", "i": 11, "cut": true, "sizes": ["M", "L", "XL", "2XL"], "gallery": ["assets/products/p03.webp", "assets/gallery/p11-2.webp", "assets/gallery/p11-detail.webp"]}, {"name": "SWEAT PANTS Wide-Leg Cotton — رمادي", "price": 720, "slug": "Sweat-pants", "img": "assets/products/p07.webp", "cat": "SWEAT----PANTS", "w": 720, "h": 864, "catname": "شروالات", "i": 12, "cut": true, "sizes": ["M", "L", "XL", "2XL"], "gallery": ["assets/products/p07.webp", "assets/gallery/p12-2.webp", "assets/gallery/p12-detail.webp"]}, {"name": "SWEAT PANTS Wide-Leg Cotton — كحلي", "price": 720, "slug": "SWEAT----PANTS", "img": "assets/products/p13.webp", "cat": "SWEAT----PANTS", "w": 720, "h": 864, "catname": "شروالات", "i": 13, "cut": true, "sizes": ["M", "L", "XL", "2XL"], "gallery": ["assets/products/p13.webp", "assets/gallery/p13-2.webp", "assets/gallery/p13-detail.webp"]}, {"name": "بنطلون جبردين جينز", "price": 950, "slug": "p", "img": "assets/products/p04.webp", "cat": "PANTS", "w": 720, "h": 864, "catname": "بناطيل", "i": 14, "cut": true, "sizes": ["30", "32", "34", "36", "38", "40"], "gallery": ["assets/products/p04.webp", "assets/gallery/p14-2.webp", "assets/gallery/p14-detail.webp"]}, {"name": "OLD MONEY PANTS", "price": 940, "slug": "old-money-pants", "img": "assets/products/p06.webp", "cat": "PANTS", "w": 720, "h": 864, "catname": "بناطيل", "i": 15, "cut": false, "sizes": null, "gallery": ["assets/products/p06.webp", "assets/gallery/p15-2.webp", "assets/gallery/p15-detail.webp"]}, {"name": "بنطلون جينز وايد ليج شبابي", "price": 940, "slug": "WIDELEG", "img": "assets/products/p08.webp", "cat": "PANTS", "w": 720, "h": 864, "catname": "بناطيل", "i": 16, "cut": true, "sizes": null, "gallery": ["assets/products/p08.webp", "assets/gallery/p16-2.webp", "assets/gallery/p16-detail.webp"]}, {"name": "WIDE LEG FIT OLD MONEY", "price": 720, "slug": "WID--LEG-FIT-OLD-MONEY", "img": "assets/products/p09.webp", "cat": "PANTS", "w": 720, "h": 864, "catname": "بناطيل", "i": 17, "cut": false, "sizes": ["M", "L", "XL", "2XL", "3XL"], "gallery": ["assets/products/p09.webp", "assets/gallery/p17-2.webp", "assets/gallery/p17-detail.webp"]}, {"name": "قميص جبردين", "price": 720, "slug": "shirt", "img": "assets/products/p05.webp", "cat": "Shirts", "w": 720, "h": 864, "catname": "قمصان", "i": 18, "cut": true, "sizes": ["M", "L", "XL", "2XL", "3XL"], "gallery": ["assets/products/p05.webp", "assets/gallery/p18-2.webp", "assets/gallery/p18-detail.webp"]}, {"name": "قميص قطيفه مضلع", "price": 720, "slug": "SHIIRT", "img": "assets/products/p19.webp", "cat": "Shirts", "w": 720, "h": 864, "catname": "قمصان", "i": 19, "cut": true, "sizes": ["M", "L", "XL", "2XL"], "gallery": ["assets/products/p19.webp", "assets/gallery/p19-2.webp", "assets/gallery/p19-detail.webp"]}, {"name": "سوت قطيفه جينز", "price": 2250, "slug": "suit-jeans", "img": "assets/products/p16.webp", "cat": "SUIT", "w": 720, "h": 864, "catname": "سوت وترنجات", "i": 20, "cut": false, "sizes": null, "gallery": ["assets/products/p16.webp", "assets/gallery/p20-2.webp", "assets/gallery/p20-detail.webp"]}, {"name": "سوت قطن", "price": 1500, "slug": "SUIT", "img": "assets/products/p25.webp", "cat": "SUIT", "w": 720, "h": 864, "catname": "سوت وترنجات", "i": 21, "cut": true, "sizes": ["M", "L", "XL", "2XL"], "gallery": ["assets/products/p25.webp", "assets/gallery/p21-2.webp", "assets/gallery/p21-detail.webp"]}, {"name": "كوتشي NIKE AIRFORCE اسود", "price": 550, "slug": "Black-NIKE-AIRFORCE-Shoes", "img": "assets/products/p10.webp", "cat": "shoes", "w": 720, "h": 864, "catname": "كوتشيات", "i": 22, "cut": false, "sizes": ["41", "42", "43", "44", "45", "46"], "gallery": ["assets/products/p10.webp", "assets/gallery/p22-2.webp", "assets/gallery/p22-detail.webp"]}, {"name": "كوتشي ألكسندر  اسود", "price": 550, "slug": "Alexander-Black-Shoes", "img": "assets/products/p11.webp", "cat": "shoes", "w": 720, "h": 864, "catname": "كوتشيات", "i": 23, "cut": false, "sizes": ["41", "42", "43", "44", "45", "46"], "gallery": ["assets/products/p11.webp", "assets/gallery/p23-2.webp", "assets/gallery/p23-detail.webp"]}, {"name": "كوتشي  NIKE AIRFORCE ابيض", "price": 550, "slug": "White-NIKE-AIRFORCE-Shoes", "img": "assets/products/p12.webp", "cat": "shoes", "w": 720, "h": 864, "catname": "كوتشيات", "i": 24, "cut": false, "sizes": ["41", "42", "43", "44", "45", "46"], "gallery": ["assets/products/p12.webp", "assets/gallery/p24-2.webp", "assets/gallery/p24-3.webp", "assets/gallery/p24-back.webp"]}, {"name": "TANK TOP", "price": 250, "slug": "Tank-Top", "img": "assets/products/p14.webp", "cat": "HOME", "w": 720, "h": 864, "catname": "داخلي", "i": 25, "cut": false, "sizes": null, "gallery": ["assets/products/p14.webp", "assets/gallery/p25-2.webp", "assets/gallery/p25-detail.webp"]}];
 const CATS = [{"name": "جاكت - JACKET", "slug": "JACKET", "img": "assets/products/cat-JACKET.webp", "label": "جواكت"}, {"name": "سويت شيرت - هودي HOODIES", "slug": "HOODIE", "img": "assets/products/cat-HOODIE.webp", "label": "هوديز وسويت شيرت"}, {"name": "شروال SWEATPANTS", "slug": "SWEAT----PANTS", "img": "assets/products/cat-SWEAT----PANTS.webp", "label": "شروالات"}, {"name": "بنطلون PANTS", "slug": "PANTS", "img": "assets/products/cat-PANTS.webp", "label": "بناطيل"}, {"name": "قميص Shirt", "slug": "Shirts", "img": "assets/products/cat-Shirts.webp", "label": "قمصان"}, {"name": "سوت  -  ترنج    - بدله", "slug": "SUIT", "img": "assets/products/cat-SUIT.webp", "label": "سوت وترنجات"}, {"name": "shoes كوتشي", "slug": "shoes", "img": "assets/products/cat-shoes.webp", "label": "كوتشيات"}, {"name": "داخلي", "slug": "HOME", "img": "assets/products/cat-HOME.webp", "label": "داخلي"}];
 
 /* مسارات الصور نسبية وتتحل من مكان تحميل am8.js نفسه — تشتغل على أي دومين/مسار */
@@ -46,7 +46,7 @@ function hangerHTML(p, k) {
       '<span class="tag">' + fmt(p.price) + '</span>' +
       '<div class="card">' +
         '<div class="face front ' + fitFor(p) + '">' +
-          '<img src="' + p.img + '" alt="' + esc(p.name) + '" draggable="false" decoding="async"' + (k < 3 ? '' : ' loading="lazy"') + '>' +
+          '<img src="' + p.img + '" alt="' + esc(p.name) + '" draggable="false" decoding="async" loading="lazy">' +
         '</div>' +
         '<div class="face back">' +
           '<div class="bk-cat">' + esc(p.cat) + '</div>' +
@@ -192,6 +192,8 @@ function paint() {
   $('#dSizes').innerHTML = sz.length ? sz.map(s =>
     '<button type="button" class="' + (sizePick[p.i] === s ? 'pick' : '') + '" data-size="' + s + '" aria-pressed="' + (sizePick[p.i] === s) + '">' + s + '</button>').join('')
     : '<span class="sizenote">المقاس يتأكد عند الطلب</span>';
+  strip.querySelectorAll('[data-bksize]').forEach(b =>
+    b.classList.toggle('pick', sizePick[+b.dataset.i] === b.dataset.bksize));
   dbar.classList.remove('swap'); void dbar.offsetWidth; dbar.classList.add('swap');
 }
 
@@ -303,8 +305,15 @@ const CART_KEY = 'am8-cart-v1';
 let cart = [];
 try {
   const savedCart = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
-  if (Array.isArray(savedCart)) cart = savedCart.filter(c => c && PRODUCTS[c.i] && typeof c.size === 'string' && c.q > 0)
-    .map(c => ({ i: c.i, size: c.size, q: Math.min(99, Math.floor(c.q)) }));
+  if (Array.isArray(savedCart)) savedCart.forEach(c => {
+    if (!c || !Number.isInteger(c.i) || !PRODUCTS[c.i]) return;
+    const opts = sizesFor(PRODUCTS[c.i]);
+    const size = opts.length ? (opts.includes(c.size) ? c.size : null) : 'يتأكد عند الطلب';
+    const q = Math.min(99, Math.floor(c.q));
+    if (!size || !(q >= 1)) return;
+    const hit = cart.find(x => x.i === c.i && x.size === size);
+    if (hit) hit.q = Math.min(99, hit.q + q); else cart.push({ i: c.i, size, q });
+  });
 } catch (err) { cart = []; }
 function saveCart() { try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (err) {} }
 function syncCartCount() {
@@ -320,9 +329,10 @@ function toast(msg) {
 }
 function addToCart(i, size) {
   const p = PRODUCTS[i]; if (!p) return;
-  const sz = size || sizePick[i] || sizesFor(p)[0] || 'يتأكد عند الطلب';
+  const opts = sizesFor(p);
+  const sz = size || sizePick[i] || opts[Math.min(1, opts.length - 1)] || 'يتأكد عند الطلب';
   const hit = cart.find(c => c.i === i && c.size === sz);
-  if (hit) hit.q++; else cart.push({ i, size: sz, q: 1 });
+  if (hit) hit.q = Math.min(99, hit.q + 1); else cart.push({ i, size: sz, q: 1 });
   renderCart(); syncCartCount(); openCart(true);
   $('#cartBtn').classList.add('pop'); setTimeout(() => $('#cartBtn').classList.remove('pop'), 380);
   toast('اتضافت للسلة: ' + p.name + ' · ' + sizeLabel(sz));
@@ -333,7 +343,7 @@ function renderCart() {
   else {
     box.innerHTML = cart.map((c, n) => {
       const p = PRODUCTS[c.i];
-      return '<div class="citem"><img src="' + p.img + '" alt=""><div class="cn">' + esc(p.name) +
+      return '<div class="citem"><img src="' + p.img + '" alt="" loading="lazy" decoding="async"><div class="cn">' + esc(p.name) +
         '<div style="font-size:11px;color:#a39b90;font-weight:500">' + sizeLabel(c.size) + '</div>' +
         '<div class="qty"><button type="button" data-dec="' + n + '" aria-label="قلل الكمية">−</button><b>' + c.q + '</b>' +
         '<button type="button" data-inc="' + n + '" aria-label="زود الكمية">+</button></div></div>' +
@@ -355,10 +365,17 @@ function renderCart() {
   $('#cartTotal').textContent = fmt(cart.reduce((s, c) => s + PRODUCTS[c.i].price * c.q, 0));
   saveCart();
 }
+let prevOverflow = null;
 function lockScroll() {
   const any = $('#cartPanel').classList.contains('on') ||
     $('#galleryModal').classList.contains('on') || $('#sizeModal').classList.contains('on');
-  document.body.style.overflow = any ? 'hidden' : '';
+  if (any) {
+    if (prevOverflow === null) prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+  } else {
+    document.body.style.overflow = prevOverflow || '';
+    prevOverflow = null;
+  }
 }
 function openCart(on) {
   $('#cartPanel').classList.toggle('on', on);
@@ -402,10 +419,11 @@ const mbarIO = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) mbarLinks.forEach(a => a.classList.toggle('on', a.dataset.mnav === e.target.id));
 }), { rootMargin: '-35% 0px -55% 0px' });
 ['rail','fit','cats'].forEach(id => { const el = root.getElementById(id); if (el) mbarIO.observe(el); });
+const mbarEl=$('#mbar'); if(mbarEl&&root.host){new IntersectionObserver(es=>es.forEach(e=>{mbarEl.style.visibility=e.isIntersecting?'':'hidden';mbarEl.style.pointerEvents=e.isIntersecting?'':'none';}),{threshold:0}).observe(root.host);}
 $('#cartBtn').onclick = () => openCart(true);
 $('#cartClose').onclick = () => openCart(false);
 $('#scrim').onclick = () => openCart(false);
-document.addEventListener('keydown', e => { if (e.key === 'Escape') openCart(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#cartPanel').classList.contains('on')) openCart(false); });
 
 
 /* ============ product gallery ============ */
@@ -606,7 +624,7 @@ function renderTryon() {
   $('#tryPieces').innerHTML = pieces.map(i => {
     const p = PRODUCTS[i], on = worn[TRYON[i].type] === i;
     return '<button type="button" class="trypiece' + (on ? ' on' : '') + '" data-try="' + i + '" aria-pressed="' + on + '">' +
-      '<img src="' + p.img + '" alt="' + esc(p.name) + '" loading="lazy"><b>' + esc(p.name) + '</b>' +
+      '<img src="' + p.img + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async"><b>' + esc(p.name) + '</b>' +
       '<small>' + fmt(p.price) + ' ج.م</small><span class="wear">' + (on ? 'ملبوسة · دوس تقلعها' : 'دوس تلبّسها') + '</span></button>';
   }).join('');
   $('#tryPieces').querySelectorAll('[data-try]').forEach(b => b.onclick = () => toggleWear(+b.dataset.try));
@@ -614,7 +632,7 @@ function renderTryon() {
   $('#wornList').innerHTML = listW.length ? listW.map(i => {
     const p = PRODUCTS[i], sz = sizesFor(p);
     if (sz.length && sizePick[p.i] == null) sizePick[p.i] = sz[Math.min(1, sz.length - 1)];
-    return '<div class="wornrow"><img class="wornthumb" src="' + p.img + '" alt="" loading="lazy">' +
+    return '<div class="wornrow"><img class="wornthumb" src="' + p.img + '" alt="" loading="lazy" decoding="async">' +
       '<div class="wornmain"><b title="' + esc(p.name) + '">' + esc(p.name) + '</b>' +
       '<span class="fitsizes">' + (sz.length ? sz.map(x =>
         '<button type="button" data-wornsize="' + x + '" data-i="' + p.i + '" class="' + (sizePick[p.i] === x ? 'pick' : '') +
@@ -627,7 +645,7 @@ function renderTryon() {
     sizePick[+b.dataset.i] = b.dataset.wornsize; renderTryon(); paint();
   });
   $('#wornList').querySelectorAll('[data-wornrm]').forEach(b => b.onclick = () => toggleWear(+b.dataset.wornrm));
-  $('#fitCount').textContent = listW.length ? listW.length + ' قطع مختارة' : 'لسه ما اخترتش قطع';
+  $('#fitCount').textContent = listW.length ? listW.length===1?'قطعة واحدة مختارة':listW.length===2?'قطعتين مختارين':listW.length + ' قطع مختارة' : 'لسه ما اخترتش قطع';
   $('#fitSummary').classList.toggle('is-empty', !listW.length);
   $('#fitSum').innerHTML = fmt(listW.reduce((sum, i) => sum + PRODUCTS[i].price, 0)) + ' <small>ج.م</small>';
 }
@@ -677,9 +695,10 @@ $('#fitAdd').onclick = () => {
   let unknown = false;
   listW.forEach(i => {
     if (!sizesFor(PRODUCTS[i]).length) unknown = true;
-    const sz = sizePick[i] || sizesFor(PRODUCTS[i])[0] || 'يتأكد عند الطلب';
+    const opts = sizesFor(PRODUCTS[i]);
+    const sz = sizePick[i] || opts[Math.min(1, opts.length - 1)] || 'يتأكد عند الطلب';
     const hit = cart.find(c => c.i === i && c.size === sz);
-    if (hit) hit.q++; else cart.push({ i, size: sz, q: 1 });
+    if (hit) hit.q = Math.min(99, hit.q + 1); else cart.push({ i, size: sz, q: 1 });
   });
   renderCart(); syncCartCount(); openCart(true);
   toast(unknown ? 'الطقم في السلة — مقاس قطعة هيتأكد عند الطلب' : 'الطقم كله في السلة بالمقاسات المختارة');
@@ -696,8 +715,11 @@ function loadShareData() {
   if (!shareDataPromise) shareDataPromise = new Promise((res, rej) => {
     const sc = document.createElement('script');
     sc.src = abs('assets/share-data.js');
-    sc.onload = () => res(window.AM8_SHARE_DATA);
-    sc.onerror = rej;
+    sc.onload = () => {
+      if (window.AM8_SHARE_DATA) res(window.AM8_SHARE_DATA);
+      else { shareDataPromise = null; rej(new Error('share data missing')); }
+    };
+    sc.onerror = () => { shareDataPromise = null; rej(new Error('share data load failed')); };
     document.head.append(sc);
   });
   return shareDataPromise;
@@ -741,15 +763,27 @@ async function outfitImageBlob() {
   ctx.textAlign = 'left'; ctx.fillText('am8shop.myeasyorders.com', 48, H - 26);
   return new Promise(res => cv.toBlob(res, 'image/jpeg', 0.88));
 }
+/* سخّن بيانات الشير (2MB) عند نية الاستخدام بس — مش مع تحميل الصفحة */
+['pointerenter', 'focus'].forEach(ev =>
+  $('#shareFit').addEventListener(ev, () => { loadShareData().catch(() => {}); }, { once: true }));
 $('#shareFit').onclick = async () => {
   if (!wornIdx().length) { toast('لبّس الموديل قطعة الأول'); return; }
   toast('بنجهز صورة طقمك…');
   try {
     const blob = await outfitImageBlob();
+    if (!blob) throw new Error('no image blob');
     const file = new File([blob], 'am8-outfit.jpg', { type: 'image/jpeg' });
+    let shared = false;
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: 'طقمي من AM8', text: 'إيه رأيك في الطقم ده من AM8؟' });
-    } else {
+      try {
+        await navigator.share({ files: [file], title: 'طقمي من AM8', text: 'إيه رأيك في الطقم ده من AM8؟' });
+        shared = true;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        /* الشير اترفض (مثلاً انتهت صلاحية الدوسة): نزّل الصورة بدل ما تضيع */
+      }
+    }
+    if (!shared) {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob); a.download = 'am8-outfit.jpg'; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -764,7 +798,7 @@ $('#shareFit').onclick = async () => {
 /* ===== اعرف مقاسك ===== */
 let sizePref = 'fit';
 function recommendSize(height, weight, pref) {
-  const row = SIZE_TABLE.byWeight.find(r => weight >= r[0] && weight <= r[1]);
+  const row = SIZE_TABLE.byWeight.find(r => weight <= r[1]); /* أوزان عشرية زي 62.5 ما تقعش بين الصفوف */
   if (!row) return null;
   let idx = SIZE_TABLE.order.indexOf(row[2]);
   const bump = (height >= SIZE_TABLE.tallFrom || pref === 'loose') ? SIZE_TABLE.maxBump : 0;
@@ -797,7 +831,7 @@ function openSizeFinder(on) {
 root.querySelectorAll('[data-sizefinder]').forEach(b => b.onclick = () => { sizeContext = b.dataset.sizefinder || 'rail'; openSizeFinder(true); });
 $('#sizeClose').onclick = () => openSizeFinder(false);
 $('#sizeModal').addEventListener('click', e => { if (e.target === $('#sizeModal')) openSizeFinder(false); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') openSizeFinder(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#sizeModal').classList.contains('on')) openSizeFinder(false); });
 $('#fitPref').querySelectorAll('[data-pref]').forEach(b => b.onclick = () => {
   sizePref = b.dataset.pref;
   $('#fitPref').querySelectorAll('[data-pref]').forEach(x => {

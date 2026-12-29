@@ -1,4 +1,4 @@
-
+/* الخطوط بتتحمّل من اللودر (EasyOrders) أو من <head> صفحة الاختبار — مفيش @import مكرر هنا */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :host{
   --bg:#f4f0e8;--paper:#fffdf8;--ink:#171310;--mut:#7a7166;--line:#e3dacb;
@@ -601,3 +601,57 @@ section,.tryon,.tryctl,.trust,.readyoutfits,.trytabs,.cats{width:100%;min-width:
  .trust .shipnote{font-size:12px;line-height:1.5;margin-top:6px}
  footer{margin-top:30px;padding:22px 14px calc(26px + 72px)}
 }
+
+/* ===== EasyOrders embed hardening (2026-12-29h) =====
+   التصميم بيشتغل جوه Shadow DOM بس. أي حقن من غير عزل بيكسر
+   متغيرات :host والخطوط وبيخلّي CSS المنصة يقصّ النص والصور. */
+:host{
+  display:block;width:100%;max-width:100%;min-width:0;margin:0;padding:0;
+  direction:rtl;text-align:right;background:#0c0b0a;color:#f6f2ea;
+  font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;font-size:16px;
+  font-weight:400;line-height:1.6;letter-spacing:0;text-transform:none;
+  overflow-x:clip;isolation:isolate;-webkit-text-size-adjust:100%;
+}
+:host *,:host *::before,:host *::after{box-sizing:border-box}
+h1,h2,h3,h4,p,figure{margin-top:0}
+button,input,select,textarea{font-family:inherit}
+img{max-width:100%}
+.drop,.stage,section,footer,.panel,.railview,.tryon,.tryctl,.fitsummary{min-width:0;max-width:100%}
+.drop>div{min-width:0;max-width:100%}
+.drop h1,.drop p,.shead h2,.shead p,.dname,.fshead h3{overflow-wrap:break-word}
+.hanger img,.face.front img{width:100%;height:100%;object-fit:cover;object-position:top center}
+@media(max-width:800px){
+  .drop{min-height:auto;padding:36px 16px 10px;gap:20px}
+  .drop h1{font-size:clamp(54px,16.5vw,76px);line-height:1.14}
+  .drop p{font-size:15.5px;line-height:1.75;max-width:100%}
+  .pile{height:340px;max-width:100%}
+  .stage{padding:0 12px}
+  .tapes{padding:30px 0}
+  header{padding-inline:14px}
+}
+@media(max-width:420px){
+  .drop{padding-inline:14px}
+  .go{padding:13px 20px;font-size:15px}
+  .go.ghostbtn{margin-inline-start:6px}
+  .railhead,.dbar{padding-inline:14px}
+  .fitsummary{padding:12px}
+  .fsactions button{font-size:11.5px;padding-inline:2px}
+}
+
+/* ===== speed (2026-12-29j): أقسام تحت الشاشة ما تترسمش إلا لما تقرّب =====
+   contain-intrinsic-size تقريبي من القياس الفعلي (موبايل/ديسكتوب) عشان
+   ارتفاع الصفحة والسكرول ما ينطّوش. الريل (#rail) برّه القاعدة دي عمداً:
+   قياساته بالجافاسكربت ومحتاج يفضل مرسوم. */
+#fit{content-visibility:auto;contain-intrinsic-size:auto 1205px}
+#cats{content-visibility:auto;contain-intrinsic-size:auto 615px}
+#info{content-visibility:auto;contain-intrinsic-size:auto 362px}
+@media(max-width:800px){
+  #fit{contain-intrinsic-size:auto 1519px}
+  #cats{contain-intrinsic-size:auto 600px}
+  #info{contain-intrinsic-size:auto 352px}
+}
+
+/* audit-final: category meta must never spill off-card on narrow phones */
+.cat .catmeta{min-width:0}
+.cat .catmeta b{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.cat .catmeta small{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
