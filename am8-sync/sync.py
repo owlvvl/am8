@@ -80,6 +80,7 @@ def images_of(p):
 def cat_slug_of(p, known):
     for c in (p.get("categories") or []):
         s = c if isinstance(c, str) else (c.get("slug") or c.get("name"))
+      s = "HOODIE" if s in ("HOOSIE", "HOODIES") else s
         if s in known:
             return s
     return None
