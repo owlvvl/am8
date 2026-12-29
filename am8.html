@@ -18,13 +18,6 @@
     <h1><span>البس</span><span>تقيل.</span></h1>
     <p>دروب شتا ٢٠٢٧ من AM8. جواكت وهوديز ووايد ليج، والتوصيل من يوم لـ3 أيام بمندوب المتجر.</p>
     <a class="go" href="#rail">قلّب في الريل</a><a class="go ghostbtn" href="#fit">ركّب طقمك</a>
-    <div class="moodticket" role="group" aria-label="اختار خروحتك واحنا نركّب الطقم">
-      <span class="mt-label">رايح فين؟<small>دوسة واحدة تلبّس الموديل</small></span>
-      <button type="button" data-mood="coffee">قهوة بعد الشغل</button>
-      <button type="button" data-mood="lecture">محاضرة بدري</button>
-      <button type="button" data-mood="night">سهرة</button>
-      <button type="button" data-mood="errand">مشوار خفيف</button>
-    </div>
   </div>
   <div class="pile" id="pile">
     <figure style="--r:7deg;--d:18px;top:0;right:4%"><img src="https://owlvvl.github.io/am8/assets/products/p22.webp" alt="جاكت جلد مستورد" width="720" height="900" fetchpriority="high" decoding="async"></figure>
@@ -46,14 +39,6 @@
         </div>
       </div>
       <div class="filters" id="filters" role="tablist" aria-label="الأقسام"></div>
-      <div class="pricelens" id="priceLens" role="group" aria-label="عدسة السعر">
-        <span>على قد جيبك:</span>
-        <button type="button" data-price="all" class="on" aria-pressed="true">كل الأسعار</button>
-        <button type="button" data-price="750" aria-pressed="false">حتى 750</button>
-        <button type="button" data-price="1000" aria-pressed="false">حتى 1,000</button>
-        <button type="button" data-price="1500" aria-pressed="false">حتى 1,500</button>
-        <button type="button" data-price="heavy" aria-pressed="false">القطع التقيلة +1,500</button>
-      </div>
       <div class="railview" id="railview" tabindex="0" role="group" aria-label="ريل الشماعات — اسحب أفقيًا">
         <div class="railbar" aria-hidden="true"></div>
         <div class="strip" id="strip"></div>
@@ -62,7 +47,7 @@
         <div class="dmain">
           <div class="dcat" id="dCat">جواكت</div>
           <div class="dname" id="dName">جاكت جلد</div>
-          <div class="dmeta"><span class="chips" id="dSizes"></span><button type="button" class="sizebtn" data-sizefinder="rail">اعرف مقاسك</button><span class="dcol" id="dCol"></span><button type="button" class="gallerybtn" id="dGallery">صور القطعة</button><button type="button" class="favbtn" id="dFav" aria-pressed="false">♡ علّمها</button></div>
+          <div class="dmeta"><span class="chips" id="dSizes"></span><button type="button" class="sizebtn" data-sizefinder="rail">اعرف مقاسك</button><span class="dcol" id="dCol"></span><button type="button" class="gallerybtn" id="dGallery">صور القطعة</button></div>
         </div>
         <div class="dside">
           <div class="dprice"><span id="dPrice">1,500</span><small>ج.م</small></div>
@@ -80,23 +65,13 @@
         <span class="modelnote">الصورة توضيحية</span>
       </div>
       <div class="tryctl">
-        <div class="budgetbox" role="group" aria-label="طقم على قد ميزانيتك">
-          <div class="bb-head"><b>طقم على قد جيبك</b><small>اختار الرقم، ونركّب أكتر طقم كامل جواه · دوس تاني يبدّل</small></div>
-          <div class="bb-chips" id="budgetChips">
-            <button type="button" data-budget="1600" aria-pressed="false">1,600</button>
-            <button type="button" data-budget="2200" aria-pressed="false">2,200</button>
-            <button type="button" data-budget="3000" aria-pressed="false">3,000</button>
-            <button type="button" data-budget="4000" aria-pressed="false">4,000</button>
-          </div>
-        </div>
         <div class="readyoutfits" id="readyOutfits" aria-label="أطقم جاهزة"></div>
         <button type="button" class="sizebtn" data-sizefinder="fit" style="margin-bottom:14px">اعرف مقاسك</button>
         <div class="trytabs" id="tryTabs" role="tablist" aria-label="أنواع القطع"></div>
         <div class="trypieces" id="tryPieces"></div>
         <div class="fitsummary" id="fitSummary" aria-label="ملخص الطقم">
           <div class="fshead"><div><h3>طقمك</h3><p id="fitCount"></p></div><span class="fsbadge">جاهز للطلب</span></div>
-          <div class="wornlist" id="wornList"></div>
-          <div class="budgetmeter" id="budgetMeter" hidden><div class="bm-track"><i id="bmFill"></i></div><span id="bmText"></span></div>
+          <div class="wornlist" id="wornList"></div><span id="bmText"></span></div>
           <div class="fstotal"><span>الإجمالي</span><strong id="fitSum"></strong></div>
           <button type="button" class="go fsadd" id="fitAdd">ضيف الطقم للسلة</button>
           <div class="fsactions">

@@ -29,10 +29,6 @@ let list = [], sel = 0, off = 0, vel = 0, offMax = 0;
 let viewW = 0, cw = 190, step = 214, PAD = 24;
 let dragging = false, moved = 0, lastX = 0, downEl = null, downAdd = null, downSize = null, downT = 0;
 let hangs = [], sizePick = {}, inView = true, raf = null, lastT = 0, prevOff = 0, prevVel = 0;
-let priceMode = 'all';
-const favs = new Set((() => { try { const a = JSON.parse(localStorage.getItem('am8-favs-v1') || '[]'); return Array.isArray(a) ? a.filter(i => PRODUCTS[i]) : []; } catch (e) { return []; } })());
-const saveFavs = () => { try { localStorage.setItem('am8-favs-v1', JSON.stringify([...favs])); } catch (e) {} };
-const priceOK = p => priceMode === 'all' ? true : priceMode === 'heavy' ? p.price > 1500 : p.price <= +priceMode;
 let tug = null, glide = null, settle = false;
 
 /* ============ build ============ */
@@ -185,9 +181,7 @@ function paint() {
   $('#dName').textContent = p.name;
   $('#dPrice').textContent = fmt(p.price);
   $('#dCol').textContent = 'اللون: ' + colourFor(p);
-  $('#dGallery').textContent = 'صور القطعة (' + ((p.gallery && p.gallery.length) || 1) + ')';
-  const fb = $('#dFav'); if (fb) { const on = favs.has(p.i); fb.textContent = on ? '♥ متعلّمة' : '♡ علّمها'; fb.classList.toggle('on', on); fb.setAttribute('aria-pressed', on); }
-  const sz = sizesFor(p);
+  $('#dGallery').textContent = 'صور القطعة (' + ((p.gallery && p.gallery.length) || 1) + ')';  const sz = sizesFor(p);
   if (sz.length && sizePick[p.i] == null) sizePick[p.i] = sz[Math.min(1, sz.length - 1)];
   $('#dSizes').innerHTML = sz.length ? sz.map(s =>
     '<button type="button" class="' + (sizePick[p.i] === s ? 'pick' : '') + '" data-size="' + s + '" aria-pressed="' + (sizePick[p.i] === s) + '">' + s + '</button>').join('')
@@ -267,31 +261,14 @@ $('#prevBtn').onclick = () => go(sel - 1);
 /* ============ filters ============ */
 let filter = 'all';
 function renderFilters() {
-  const all = [{ slug: 'all', label: 'الكل' }].concat(CATS.map(c => ({ slug: c.slug, label: c.label })))
-    .concat([{ slug: 'fav', label: '♥ المعلّمة' + (favs.size ? ' · ' + favs.size : '') }]);
+  const all = [{ slug: 'all', label: 'الكل' }].concat(CATS.map(c => ({ slug: c.slug, label: c.label })));
   $('#filters').innerHTML = all.map(c =>
     '<button role="tab" data-f="' + c.slug + '" class="' + (filter === c.slug ? 'on' : '') + '" aria-selected="' +
     (filter === c.slug) + '">' + c.label + '</button>').join('');
   $('#filters').querySelectorAll('button').forEach(b => b.onclick = () => setFilter(b.dataset.f));
 }
-function renderPriceLens() {
-  root.querySelectorAll('#priceLens [data-price]').forEach(b => {
-    const on = b.dataset.price === priceMode;
-    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
-  });
-}
 function applyList() {
-  const pick = () => PRODUCTS.filter(p =>
-    (filter === 'all' || (filter === 'fav' ? favs.has(p.i) : p.cat === filter)) && priceOK(p));
-  list = pick();
-  if (!list.length && priceMode !== 'all') {
-    priceMode = 'all'; renderPriceLens(); list = pick();
-    toast('مفيش قطع في شريحة السعر دي هنا — رجّعنا كل الأسعار');
-  }
-  if (!list.length) {
-    filter = 'all'; list = PRODUCTS.slice();
-    toast('علّم قطعة بـ♡ الأول عشان تظهر هنا');
-  }
+  list = PRODUCTS.filter(p => filter === 'all' || p.cat === filter);
   renderFilters();
   build();
 }
@@ -869,86 +846,6 @@ addToCart = function (i, size) {
     { duration: 700, easing: 'cubic-bezier(.5,-.2,.3,1)', fill: 'forwards' }).onfinish = () => im.remove();
 };
 
-
-/* ===== الخروجة على قدّك: mood tickets + budget composer + price lens + favourites ===== */
-const MOODS = {
-  coffee:  { name: 'قهوة بعد الشغل', pieces: { bottom: 15, top: 18, jacket: 5, shoes: 23, suit: null } },
-  lecture: { name: 'محاضرة بدري',    pieces: { bottom: 11, top: 7,  jacket: null, shoes: 22, suit: null } },
-  night:   { name: 'سهرة',           pieces: { bottom: null, top: null, jacket: null, shoes: 22, suit: 20 } },
-  errand:  { name: 'مشوار خفيف',     pieces: { bottom: 12, top: 25, jacket: null, shoes: 24, suit: null } }
-};
-function wearPieces(pieces, label) {
-  Object.keys(worn).forEach(t => { worn[t] = pieces[t] != null ? pieces[t] : null; });
-  activeOutfit = null;
-  syncLayers(); renderTryon();
-  const total = wornIdx().reduce((s, i) => s + PRODUCTS[i].price, 0);
-  toast(label + ' — الطقم ' + fmt(total) + ' ج.م');
-  $('#fit').scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' });
-}
-root.querySelectorAll('[data-mood]').forEach(b => b.onclick = () => {
-  const m = MOODS[b.dataset.mood]; if (m) wearPieces(m.pieces, 'طقم «' + m.name + '» على الموديل');
-});
-
-let budget = 0; const budgetTurn = {};
-function budgetCandidates(cap) {
-  const by = t => Object.keys(TRYON).map(Number).filter(i => TRYON[i].type === t);
-  const out = [];
-  const add = pieces => {
-    const idx = Object.values(pieces).filter(i => i != null);
-    const total = idx.reduce((s, i) => s + PRODUCTS[i].price, 0);
-    if (total <= cap) out.push({ pieces, total, n: idx.length });
-  };
-  by('bottom').forEach(b => by('top').forEach(t => {
-    add({ bottom: b, top: t, jacket: null, shoes: null, suit: null });
-    by('shoes').forEach(s => add({ bottom: b, top: t, jacket: null, shoes: s, suit: null }));
-    by('jacket').forEach(j => {
-      add({ bottom: b, top: t, jacket: j, shoes: null, suit: null });
-      by('shoes').forEach(s => add({ bottom: b, top: t, jacket: j, shoes: s, suit: null }));
-    });
-  }));
-  by('suit').forEach(su => { add({ bottom: null, top: null, jacket: null, shoes: null, suit: su });
-    by('shoes').forEach(s => add({ bottom: null, top: null, jacket: null, shoes: s, suit: su })); });
-  /* أكتر قطع الأول، وبعدين الأقرب للميزانية */
-  return out.sort((a, b) => b.n - a.n || b.total - a.total).slice(0, 14);
-}
-function updateBudgetMeter() {
-  const box = $('#budgetMeter'); if (!box) return;
-  if (!budget) { box.hidden = true; return; }
-  const total = wornIdx().reduce((s, i) => s + PRODUCTS[i].price, 0);
-  box.hidden = false;
-  $('#bmFill').style.width = Math.min(100, Math.round(total / budget * 100)) + '%';
-  box.classList.toggle('over', total > budget);
-  $('#bmText').textContent = total <= budget
-    ? 'جوّه ميزانية ' + fmt(budget) + ' · فاضل ' + fmt(budget - total) + ' ج.م'
-    : 'عدّيت ميزانية ' + fmt(budget) + ' بـ' + fmt(total - budget) + ' ج.م';
-}
-const baseRenderTryon = renderTryon;
-renderTryon = function () { baseRenderTryon(); updateBudgetMeter(); };
-root.querySelectorAll('#budgetChips [data-budget]').forEach(b => b.onclick = () => {
-  budget = +b.dataset.budget;
-  root.querySelectorAll('#budgetChips [data-budget]').forEach(x => {
-    const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on);
-  });
-  const cands = budgetCandidates(budget);
-  if (!cands.length) { toast('الميزانية دي ما تركّبش طقم كامل'); return; }
-  const turn = (budgetTurn[budget] = ((budgetTurn[budget] || 0) + 1) % cands.length);
-  wearPieces(cands[turn].pieces, 'طقم جوّه ' + fmt(budget) + ' · فاضل ' + fmt(budget - cands[turn].total) + ' ج.م');
-});
-updateBudgetMeter();
-
-root.querySelectorAll('#priceLens [data-price]').forEach(b => b.onclick = () => {
-  priceMode = b.dataset.price; renderPriceLens(); applyList();
-  if (list.length) toast(list.length + (list.length === 1 ? ' قطعة' : ' قطع') + ' في الشريحة دي');
-});
-renderPriceLens();
-const favBtn = $('#dFav');
-if (favBtn) favBtn.onclick = () => {
-  const p = list[sel]; if (!p) return;
-  if (favs.has(p.i)) { favs.delete(p.i); toast('شيلنا «' + p.name + '» من المعلّمة'); }
-  else { favs.add(p.i); toast('علّمنا «' + p.name + '» ♥ تلاقيها في فلتر المعلّمة'); }
-  saveFavs(); paint();
-  if (filter === 'fav') applyList(); else renderFilters();
-};
 
 // in-page anchors inside shadow DOM
 root.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const t=root.querySelector(a.getAttribute('href'));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'});}});
