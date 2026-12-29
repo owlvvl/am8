@@ -550,3 +550,54 @@ header,.mbar{max-width:100vw}
 
 .citem .cn{min-width:0;overflow-wrap:anywhere}
 .citem .cp{flex:0 0 auto}
+
+/* ===== mobile compact + no-clip guards (2026-12-29f) ===== */
+section,.tryon,.tryctl,.trust,.readyoutfits,.trytabs,.cats{width:100%;min-width:0;max-width:100%}
+.trust>div,.readyoutfits button,.trytabs button,.cat{min-width:0;max-width:100%}
+.trust b,.trust p,.readyoutfits b,.readyoutfits small{overflow-wrap:break-word}
+@media(max-width:800px){.tryon{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+ section{padding:28px 12px 0}
+ .shead{margin-bottom:10px;gap:10px}
+ .shead h2{font-size:23px!important;line-height:1.25;white-space:nowrap;flex:0 0 auto}
+ .shead p{max-width:60%}
+ .shead p{font-size:12px;line-height:1.45}
+ /* outfit / try-on: compact */
+ .tryon{gap:12px}
+ .modelbox{height:min(44svh,380px);border-radius:16px}
+ .readyoutfits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:10px}
+ .readyoutfits button{flex:none;padding:9px 10px;border-radius:13px}
+ .readyoutfits button:last-child{grid-column:span 2}
+ .readyoutfits b{font-size:15px}
+ .readyoutfits small{font-size:11px;line-height:1.4}
+ .readyoutfits .rprice{font-size:12.5px;margin-top:4px}
+ .sizebtn{padding:5px 12px;font-size:12px}
+ .trytabs{gap:6px;margin-bottom:10px}
+ .trytabs button{padding:7px 12px;font-size:12.5px}
+ .trypieces{gap:8px}
+ .trypiece{flex-basis:112px;border-radius:13px}
+ .trypiece b{font-size:12px;padding:6px 4px 1px}
+ .trypiece small{font-size:11px;padding-bottom:6px}
+ .trypiece .wear{font-size:11px;padding-bottom:8px}
+ .fitsummary{margin-top:12px;padding:12px;border-radius:16px}
+ .fshead h3{font-size:16px}
+ .fstotal{margin:10px 2px 9px}
+ .fstotal strong{font-size:21px}
+ .fsadd{padding:12px 16px;font-size:14.5px}
+ .fsactions{gap:6px;margin-top:7px}
+ .fsactions button{padding:8px 2px;font-size:12px;border-radius:11px}
+ .wornempty{padding:13px 8px;font-size:12.5px}
+ /* categories: compact */
+ .cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .cat,.cat:first-child,.cat:nth-child(6){aspect-ratio:4/3;border-radius:15px}
+ .cat .catmeta{inset:auto 8px 8px 8px;padding:6px 8px;border-radius:11px}
+ .cat .catmeta b{font-size:13px}
+ .cat .catmeta small{font-size:9px;padding:2px 6px}
+ /* info / trust: 2x2 compact cards, text never clipped */
+ .trust{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .trust div{padding:12px;border-radius:14px}
+ .trust b{font-size:13px;line-height:1.4;margin-bottom:3px}
+ .trust p{font-size:12px;line-height:1.55}
+ .trust .shipnote{font-size:12px;line-height:1.5;margin-top:6px}
+ footer{margin-top:30px;padding:22px 14px calc(26px + 72px)}
+}
