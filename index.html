@@ -1,8 +1,33 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AM8 — اختبار التحميل</title></head><body style="margin:0">
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AM8 — البس تقيل</title>
+<meta name="description" content="AM8 — جواكت وهوديز وشروالات وبناطيل رجالي. اسحب ريل الشماعات، القطعة تلف في إيدك، وسعرها ومقاساتها تطلع في مكانها.">
+<meta name="theme-color" content="#0c0b0a">
+<link rel="canonical" href="https://owlvvl.github.io/am8/">
+<link rel="apple-touch-icon" href="https://owlvvl.github.io/am8/assets/logo.png">
+<meta name="robots" content="index,follow">
+<link rel="icon" href="https://owlvvl.github.io/am8/assets/logo.png" type="image/png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:site_name" content="AM8">
+<meta property="og:title" content="AM8 — البس تقيل">
+<meta property="og:description" content="جواكت وهوديز ووايد ليج. ركّب طقمك على الموديل واطلب على واتساب.">
+<meta property="og:url" content="https://owlvvl.github.io/am8/">
+<meta property="og:image" content="https://owlvvl.github.io/am8/og-image.jpg">
+<meta property="og:image:secure_url" content="https://owlvvl.github.io/am8/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AM8 — ملابس رجالي">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AM8 — البس تقيل">
+<meta name="twitter:description" content="جواكت وهوديز ووايد ليج. ركّب طقمك على الموديل واطلب على واتساب.">
+<meta name="twitter:image" content="https://owlvvl.github.io/am8/og-image.jpg">
+<meta name="twitter:image:alt" content="AM8 — ملابس رجالي"></head><body style="margin:0">
 <div id="am8-root"></div>
 <script>
 (function(){
   var BASE="https://owlvvl.github.io/am8/";
+  var V="?v=20261229e";
   if(!document.querySelector('link[data-am8-fonts]')){
     ['https://fonts.googleapis.com','https://fonts.gstatic.com'].forEach(function(h){var pc=document.createElement('link');pc.rel='preconnect';pc.href=h;if(h.indexOf('gstatic')>-1)pc.crossOrigin='anonymous';document.head.appendChild(pc);});
     var f=document.createElement('link');f.rel='stylesheet';f.dataset.am8Fonts='1';
@@ -13,15 +38,27 @@
   var root=host.attachShadow({mode:'open'});
   window.__am8Root=root;
   root.innerHTML='<div style="padding:48px 16px;text-align:center;font-family:sans-serif">جاري تحميل AM8…</div>';
-  Promise.all([
-    fetch(BASE+'am8.css?v=20261229b').then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}),
-    fetch(BASE+'am8.html?v=20261229b').then(function(r){if(!r.ok)throw new Error(r.status);return r.text();})
-  ]).then(function(parts){
-    root.innerHTML='<style>'+parts[0]+'</style>'+parts[1];
-    var sc=document.createElement('script');sc.src=BASE+'am8.js?v=20261229b';document.body.appendChild(sc);
-  }).catch(function(e){
-    root.innerHTML='<div style="padding:48px 16px;text-align:center;font-family:sans-serif">تعذر تحميل التصميم، حدّث الصفحة.</div>';
-  });
+  function fallback(){
+    root.innerHTML='<div style="padding:56px 20px;text-align:center;font-family:sans-serif;background:#0c0b0a;color:#f6f2ea">'
+      +'<div style="font-size:22px;font-weight:800;margin-bottom:8px">AM8 — البس تقيل</div>'
+      +'<p style="color:#a39b90;margin:0 0 20px">حصلت مشكلة في تحميل التصميم. جرّب تحدّث الصفحة، أو اطلب على واتساب على طول.</p>'
+      +'<a href="https://wa.me/201008130140" target="_blank" rel="noopener" style="display:inline-block;background:#FF5800;color:#0c0b0a;font-weight:800;text-decoration:none;border-radius:99px;padding:13px 28px">اطلب على واتساب</a> '
+      +'<button onclick="location.reload()" style="background:none;border:1px solid #2e2a26;color:#f6f2ea;font-weight:700;border-radius:99px;padding:12px 24px;cursor:pointer">حدّث الصفحة</button></div>';
+  }
+  function load(tries){
+    Promise.all([
+      fetch(BASE+'am8.css'+V).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();}),
+      fetch(BASE+'am8.html'+V).then(function(r){if(!r.ok)throw new Error(r.status);return r.text();})
+    ]).then(function(parts){
+      /* مسارات الصور في am8.html نسبية، تتحل على BASE */
+      var html=parts[1].split('src="assets/').join('src="'+BASE+'assets/');
+      root.innerHTML='<style>'+parts[0]+'</style>'+html;
+      var sc=document.createElement('script');sc.src=BASE+'am8.js'+V;
+      sc.onerror=function(){ if(tries>0) load(tries-1); else fallback(); };
+      document.body.appendChild(sc);
+    }).catch(function(){ if(tries>0) setTimeout(function(){load(tries-1);},800); else fallback(); });
+  }
+  load(1);
 })();
 </script>
 </body></html>
