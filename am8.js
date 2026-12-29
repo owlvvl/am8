@@ -542,6 +542,7 @@ document.addEventListener('error', e => { if (e.target.tagName === 'IMG') miss(e
 root.querySelectorAll('img').forEach(im => { if (im.complete && !im.naturalWidth) miss(im); });
 /* ===== try-on outfit builder (all 26 pieces) ===== */
 const TRYON = {
+  26: { file: abs('assets/tryon/auto-owlvvl-test-hoodie.webp'), type: 'top', z: 3 },
   9:  { file: abs('assets/tryon/p00.webp'), type: 'bottom', z: 2 },
   10: { file: abs('assets/tryon/p02.webp'), type: 'bottom', z: 2 },
   11: { file: abs('assets/tryon/p03.webp'), type: 'bottom', z: 2 },
