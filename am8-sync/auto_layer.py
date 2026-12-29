@@ -18,10 +18,20 @@ ANCHORS = {  # x0,y0,x1,y1 on 1024x1536, median of existing layers
 def remove_plain_bg(im, tol=42):
     a = np.asarray(im.convert('RGB')).astype(int)
     h,w,_ = a.shape
-    corners = np.array([a[2,2],a[2,w-3],a[h-3,2],a[h-3,w-3]])
-    bg = np.median(corners,axis=0)
+    # Background model: interpolate the four corner colours across the frame, so a
+    # softly graded backdrop (cream at the top, grey at the bottom) still counts as
+    # background instead of being cut off at one median colour.
+    tl,tr,bl,br = (a[2,2],a[2,w-3],a[h-3,2],a[h-3,w-3])
+    ys = np.linspace(0.0,1.0,h)[:,None,None]
+    xs = np.linspace(0.0,1.0,w)[None,:,None]
+    bg = (tl*(1-xs)+tr*xs)*(1-ys) + (bl*(1-xs)+br*xs)*ys
     dist = np.abs(a-bg).max(axis=2)
-    cand = dist < tol
+    # Tolerance follows the local variation along the border: a noisy or graded
+    # backdrop needs a little more room than a flat one, and a garment edge on the
+    # border still sits far outside it.
+    border = np.concatenate([dist[0,:],dist[-1,:],dist[:,0],dist[:,-1]])
+    tol_eff = tol + min(24.0, 2.0*float(np.median(border)))
+    cand = dist < tol_eff
     # flood fill from borders through candidate pixels only (keeps white garment parts inside)
     seen = np.zeros((h,w),bool); dq=deque()
     for x in range(w):
