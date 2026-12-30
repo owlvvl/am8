@@ -689,28 +689,28 @@ function renderBoard() {
     if (!board.isConnected || board.__sbTok !== tok) return;
     const W = Math.round(board.clientWidth) || 320;
     const ins = Math.round(W * 0.032), contentW = W - 2 * ins;
-    const TW = Math.max(132, Math.round(W * 0.34)), TH = 46, TG = 7, footH = 42;
+    const TW = Math.min(138, Math.round(W * 0.40)), TH = 32, TG = 4, footH = 44;
     const RG = Math.round(W * 0.022), HEAD = Math.round(W * 0.105), FOOTG = Math.round(W * 0.030);
     /* a piece is sized by its rendered BODY HEIGHT within its category, and a shoe by its width,
        so differently framed products read as one system on the board */
-    const SB_H = { jacket: 0.44, suit: 0.62, top: 0.36, bottom: 0.48 };
-    const SB_WMAX = { jacket: 0.58, suit: 0.64, top: 0.52, bottom: 0.44 };
+    const SB_H = { jacket: 0.44, suit: 0.62, top: 0.38, bottom: 0.46 };
+    const SB_WMAX = { jacket: 0.58, suit: 0.64, top: 0.54, bottom: 0.46 };
     const items = list.map((o, k) => {
       const c = cuts[k], p = PRODUCTS[o.i];
       const ar = c ? c.w / c.h : 0.8;
       let w, h;
       if (o.zone === 'shoes') {
-        w = 0.28 * W; h = w / ar;
-        if (h > 0.19 * W) { h = 0.19 * W; w = h * ar; }
+        w = 0.32 * W; h = w / ar;
+        if (h > 0.20 * W) { h = 0.20 * W; w = h * ar; }
       } else {
         h = (SB_H[o.zone] || 0.40) * W; w = h * ar;
         const wmax = (SB_WMAX[o.zone] || 0.47) * W;
         if (w > wmax) { w = wmax; h = w / ar; }
       }
-      return { p: p, c: c, url: c ? c.url : sbSrc(o.i), zone: o.zone, w: w, h: h };
+      return { p: p, c: c, url: c ? c.url : sbSrc(o.i), zone: o.zone, w: w, h: h, ar: ar };
     });
     const n = items.length;
-    const rows = []; /* collage: jacket/top overlap, bottom centred, shoes underneath, suit centred */ items.forEach(it => { const hasJacket = items.some(x => x.zone === 'jacket'); let cx, top; if (it.zone === 'suit') { cx = W * 0.5; top = HEAD; } else if (it.zone === 'jacket') { cx = W * 0.34; top = HEAD; } else if (it.zone === 'top') { cx = hasJacket ? W * 0.68 : W * 0.5; top = HEAD + W * 0.03; } else if (it.zone === 'bottom') { cx = W * 0.44; top = HEAD + W * 0.42; } else { cx = items.some(x => x.zone === 'suit') ? W * 0.5 : W * 0.62; top = HEAD + (items.some(x => x.zone === 'suit') ? W * 0.64 : W * 0.84); } it.cx = cx; it.x = Math.round(cx - it.w / 2); it.y = Math.round(top); it.tagY = Math.round(top + it.h + TG); });
+    const rows = []; /* collage: jacket/top overlap, bottom centred, shoes underneath, suit centred */ items.forEach(it => { const hasJacket = items.some(x => x.zone === 'jacket'); let cx, top; if (it.zone === 'suit') { cx = W * 0.5; top = HEAD; } else if (it.zone === 'jacket') { cx = W * 0.34; top = HEAD; } else if (it.zone === 'top') { cx = hasJacket ? W * 0.68 : W * 0.5; top = HEAD + W * 0.03; } else if (it.zone === 'bottom') { cx = W * 0.44; top = HEAD + W * 0.36; } else { cx = items.some(x => x.zone === 'suit') ? W * 0.5 : W * 0.64; top = HEAD + (items.some(x => x.zone === 'suit') ? W * 0.66 : W * 0.72); } it.cx = cx; it.x = Math.round(cx - it.w / 2); it.y = Math.round(top); it.tagSide = it.zone === 'top' ? 'right' : it.zone === 'shoes' ? 'center' : 'left'; it.tagY = Math.round(it.zone === 'shoes' ? top + it.h + TG : it.zone === 'bottom' ? top + it.h - TH - 2 : top + 6); });
     const colC = [ins + contentW * 0.25, ins + contentW * 0.75];
     let y = HEAD;
     y = Math.max.apply(null, items.map(it => it.tagY + TH)); rows.forEach((row, ri) => {
@@ -737,10 +737,10 @@ function renderBoard() {
       '<span class="sb-title" dir="rtl">لوحة الستايلينج<span class="sb-season">شتاء 2027</span></span></div>' +
       items.map(it =>
       '<img class="sb-piece" src="' + it.url + '" alt="' + esc(it.p.name) + '" decoding="async" style="left:' +
-      (it.x + dx) + 'px;top:' + it.y + 'px;width:' + it.w.toFixed(1) + 'px;height:' + it.h.toFixed(1) + 'px">'
+      (it.x + dx) + 'px;top:' + it.y + 'px;width:' + it.w.toFixed(1) + 'px;height:auto;aspect-ratio:' + it.ar.toFixed(4) + '">'
     ).join('') + items.map(it =>
       '<span class="sb-tag" dir="rtl" style="width:' + TW + 'px;left:' +
-      Math.round(Math.max(ins, Math.min(it.cx - TW / 2 + dx, W - ins - TW))) + 'px;top:' + it.tagY + 'px">' +
+      (it.tagSide === 'left' ? ins : it.tagSide === 'right' ? W - ins - TW : Math.round(Math.max(ins, Math.min(it.cx - TW / 2 + dx, W - ins - TW)))) + 'px;top:' + it.tagY + 'px">' +
       '<span class="nm">' + esc(it.p.name) + '</span>' +
       '<span class="pr" dir="rtl" style="unicode-bidi:isolate">' + fmt(it.p.price) + ' ج.م</span></span>'
     ).join('') +
