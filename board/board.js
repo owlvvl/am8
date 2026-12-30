@@ -123,7 +123,9 @@
       total += p.price;
       const b = boxes[i], bw = p.bbox[2], bh = p.bbox[3];
       const cw = b.w * W, ch = b.h * H;
-      const k = K;
+      /* keep the true relative scale, but let a roomy piece grow at most 1.35x the most
+         constrained one, so a lone tall garment doesn't dwarf its neighbour */
+      const k = Math.min(Math.min(cw * 0.90 / bw, ch * 0.90 / bh), K * 1.35);
       const gx = b.x * W + (cw - bw * k) / 2;          // garment box inside the board
       const gy = b.y * H + (ch - bh * k) / 2;
       const cv = document.createElement('canvas');
