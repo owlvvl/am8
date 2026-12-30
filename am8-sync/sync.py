@@ -20,14 +20,14 @@ Rules:
 import json, os, re, sys, tempfile, urllib.error, urllib.request
 
 API = "https://api.easy-orders.net/api/v1/external-apps/products"
-CATS_API = "https://api.easy-orders.net/api/v1/external-apps/categories"
+CATS_API = "https://api.easy-orders.net/api/v1/external-apps/categories"; EXCLUDED_SLUGS = {"owlvvl-test2-jacket", "owlvvl-test2-hoodie", "owlvvl-test2-pants"}  # test products: kept in EasyOrders, never synced to site
 ROOT = os.environ.get("AM8_DIR", "am8")          # folder containing am8.js
 JS = os.path.join(ROOT, "am8.js")
 TRYON_DIR = os.path.join(ROOT, "assets", "tryon"); exec(chr(10).join(["def make_hem(layer,slug):","    # Transparent hem-band asset: garment alpha clipped to the hem band,","    # so the overlay can never paint background outside the silhouette.","    try:","        from PIL import Image,ImageDraw,ImageChops,ImageFilter","        safe=re.sub(r'[^a-z0-9-]','-',slug.lower())","        rel='assets/tryon/hem-%s.webp'%safe","        src=os.path.join(ROOT,layer)","        if not os.path.exists(src): return None","        im=Image.open(src).convert('RGBA');W,H=im.size","        band=Image.new('L',(W,H),0)","        ImageDraw.Draw(band).polygon([(0.26*W,0.387*H),(0.74*W,0.387*H),(0.74*W,0.52*H),(0.5*W,0.545*H),(0.26*W,0.52*H)],fill=255)","        base=Image.open(os.path.join(ROOT,'assets/tryon/base.webp')).convert('RGB').resize(im.size)","        diff=ImageChops.difference(im.convert('RGB'),base).convert('L').point(lambda p:255 if p>28 else 0).filter(ImageFilter.GaussianBlur(1))","        im.putalpha(ImageChops.multiply(ImageChops.multiply(im.getchannel('A'),band),diff))","        im.save(os.path.join(ROOT,rel),'WEBP',quality=90,method=6)","        return rel","    except Exception as e:","        print('hem %s skipped %s'%(slug,e));return None"]))
 
 CAT_TYPE = {  # category slug -> try-on slot type
     "JACKET": "jacket", "HOODIE": "top", "Shirts": "top", "HOME": "top",
-    "PANTS": "bottom", "SWEAT----PANTS": "bottom", "shoes": "shoes", "SUIT": "suit",
+    "PANTS": "bottom", "SWEAT----PANTS": "bottom", "SWEATPANTS": "bottom", "shoes": "shoes", "SUIT": "suit",
 }
 Z = {"shoes": 1, "bottom": 2, "top": 3, "suit": 3, "jacket": 4}
 # FASHN VTO 1.5 renders garments on a person in these three classes. Everything
@@ -305,7 +305,7 @@ def main():
         if not key:
             print("EASYORDERS_API_KEY secret is missing - nothing synced."); return 0
         remote = fetch_products(key)
-    print(f"store products fetched: {len(remote)}")
+    remote = [rp for rp in remote if rp.get("slug") not in EXCLUDED_SLUGS]; print(f"store products fetched: {len(remote)}")
     report_worn_support()
     # Surface the categories endpoint state on every run, even when no product is
     # new: a refusal here is informational, never a reason to drop a product.
@@ -314,7 +314,7 @@ def main():
     src = open(JS, encoding="utf-8").read()
     m = re.search(r"const PRODUCTS = (\[.*?\]);", src, re.S)
     c = re.search(r"const CATS = (\[.*?\]);", src, re.S)
-    products = json.loads(m.group(1)); cats = json.loads(c.group(1))
+    products = json.loads(m.group(1)); cats = json.loads(c.group(1)); products = [p for p in products if p.get("slug") not in EXCLUDED_SLUGS]
     known_cats = {x["slug"]: x["label"] for x in cats}
     by_slug = {p["slug"]: p for p in products}
     tryon_keys = {int(k) for k in re.findall(r"^\s*(\d+):\s*\{\s*file:", src, re.M)}
