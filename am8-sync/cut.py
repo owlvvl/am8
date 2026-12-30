@@ -66,19 +66,13 @@ def gates(img, zone):
     m = al > 128
     if m.sum() < 0.004 * m.size:
         return None
-    from scipy import ndimage as ndi
-    lab, n = ndi.label(m)
-    sz = np.bincount(lab.ravel())
-    sz[0] = 0
-    big = int(sz.max())
-    m = np.isin(lab, np.where(sz >= 0.12 * big)[0])
     ys, xs = np.where(m)
     bw, bh = int(xs.max() - xs.min() + 1), int(ys.max() - ys.min() + 1)
     sub = m[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
     edge = np.concatenate([sub[0], sub[-1], sub[:, 0], sub[:, -1]])
     ar, fill, bord = bw / bh, float(sub.mean()), float(edge.mean())
     lo, hi = ASPECT.get(zone, (0.25, 3.5))
-    ok = bord < 0.55 and 0.28 <= fill <= 0.94 and lo <= ar <= hi and big / m.sum() >= 0.80
+    ok = bord < 0.55 and 0.28 <= fill <= 0.94 and lo <= ar <= hi
     return {'ok': ok, 'ar': round(ar, 2), 'fill': round(fill, 2), 'skin': round(band_skin(img), 3)}
 
 
