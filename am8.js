@@ -13,7 +13,7 @@ const CATS = [{"name": "جاكت - JACKET", "slug": "JACKET", "img": "assets/pro
 
 /* مسارات الصور نسبية وتتحل من مكان تحميل am8.js نفسه — تشتغل على أي دومين/مسار */
 const EXCLUDED_SLUGS=new Set(['owlvvl-test2-jacket','owlvvl-test2-hoodie','owlvvl-test2-pants']);for(let _i=PRODUCTS.length-1;_i>=0;_i--){if(EXCLUDED_SLUGS.has(PRODUCTS[_i].slug))PRODUCTS.splice(_i,1);}PRODUCTS.forEach(p=>{if(p.cat)p.cat=String(p.cat).replace(/-+/g,'');});CATS.forEach(c=>{if(c.slug)c.slug=String(c.slug).replace(/-+/g,'');});   const ASSET_BASE = (() => { try { return new URL('.', document.currentScript.src).href; } catch (e) { return ''; } })();
-const abs = p => /^https?:|^data:/.test(p) ? p : ASSET_BASE + p;
+PRODUCTS.forEach(p=>{const n=(p.name+' '+p.slug).toLowerCase();if(/sweat[- ]*pants|شروال/.test(n)){p.cat='SWEATPANTS';p.catname='شروالات';}});PRODUCTS.sort((a,b)=>(a.i??999)-(b.i??999));const abs = p => /^https?:|^data:/.test(p) ? p : ASSET_BASE + p;
 PRODUCTS.forEach(p => { p.img = abs(p.img); p.gallery = (p.gallery || []).map(abs); });
 CATS.forEach(c => { c.img = abs(c.img); const p = PRODUCTS.find(x => x.cat === c.slug); if (p && p.img) c.img = p.img; });
 
@@ -574,7 +574,7 @@ const TRYON = {
   20: { file: abs('assets/tryon/p16.webp'), type: 'suit',   z: 3 },
   21: { file: abs('assets/tryon/p25.webp'), type: 'suit',   z: 3 }
 };
-Object.keys(TRYON).forEach(k=>{if(!PRODUCTS[+k]||EXCLUDED_SLUGS.has(PRODUCTS[+k].slug))delete TRYON[k];});  const TRY_TABS = [
+Object.keys(TRYON).forEach(k=>{if(!PRODUCTS[+k]||EXCLUDED_SLUGS.has(PRODUCTS[+k].slug))delete TRYON[k];});  PRODUCTS.forEach(p=>{const n=(p.name+' '+p.slug).toLowerCase();if(/sweat[- ]*pants|شروال/.test(n)){p.cat='SWEATPANTS';p.catname='شروالات';}});PRODUCTS.sort((a,b)=>(a.i??999)-(b.i??999));const CAT_TYPE={JACKETS:'jacket',HOODIES:'top',SWEATPANTS:'bottom',PANTS:'bottom',Shirts:'top',SUIT:'suit',shoes:'shoes',HOME:'top'};Object.keys(TRYON).forEach(k=>{const p=PRODUCTS[+k];if(p&&CAT_TYPE[p.cat])TRYON[k].type=CAT_TYPE[p.cat];}); const TRY_TABS = [
   { type: 'bottom', label: 'بناطيل وشروالات' },
   { type: 'top',    label: 'قمصان وهوديز وتوب' },
   { type: 'jacket', label: 'جواكت' },
