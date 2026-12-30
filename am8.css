@@ -754,3 +754,55 @@ img{max-width:100%}
 .sb-mark{font-weight:900;letter-spacing:.16em}
 .sb-title{font-weight:700;display:inline-flex;align-items:center;gap:8px}
 .sb-season{opacity:.5;font-weight:500}
+
+/* ===== AM8 documented review fixes (2026-12-30) ===== */
+/* desktop max width + hero cards inside viewport */
+.wrap,.hero{max-width:1280px}
+section,footer{max-width:1280px;margin-inline:auto}
+.drop{overflow:hidden;padding-inline:clamp(16px,4vw,44px);box-sizing:border-box}
+.pile{max-width:100%;overflow:visible}
+.pile figure{max-width:48%}
+.pile img{object-fit:contain}
+/* card rows: no visible scrollbar, no clipped first card */
+#tryPieces,.trypieces,.filters,.railview,#readyOutfits,.readyoutfits{scrollbar-width:none;-ms-overflow-style:none;scroll-padding-inline:14px}
+#tryPieces::-webkit-scrollbar,.trypieces::-webkit-scrollbar,.filters::-webkit-scrollbar,.railview::-webkit-scrollbar,#readyOutfits::-webkit-scrollbar,.readyoutfits::-webkit-scrollbar{display:none;width:0;height:0}
+.trypieces{padding-inline:10px;box-sizing:border-box}
+.filters{padding-inline:10px;box-sizing:border-box}
+/* unified product image, never cropped */
+.trypiece img,.wornthumb,.citem img,.cat img,.cats img{object-fit:contain!important;background:#efe9dd}
+.cat img,.cats img{padding:10px;box-sizing:border-box}
+/* ready outfits smaller on desktop */
+@media(min-width:900px){#readyOutfits{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,180px));gap:10px}#readyOutfits>*{max-width:180px;font-size:13px;padding:10px 12px}.tryon{grid-template-columns:minmax(360px,540px) minmax(320px,1fr);align-items:start}.tryctl{display:flex;flex-direction:column;gap:10px}#fitSummary{order:2}.trytabs{order:3}.trypieces{order:4}}
+/* board: dark AM8 identity so white and black pieces both read */
+.styleboard,#styleBoard{background:radial-gradient(120% 90% at 50% 0%,#3a2c20 0%,#241c15 55%,#14100d 100%)!important;color:#f4f0e8;border:1px solid rgba(255,88,0,.35);box-shadow:0 18px 44px rgba(20,16,13,.35)}
+.sb-head{color:#f4f0e8!important}
+.sb-mark{color:#ff8a3d}
+.sb-season{color:#d8cbb8;opacity:1}
+.sb-piece img{filter:drop-shadow(0 10px 14px rgba(0,0,0,.55)) drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.sb-empty{color:#d8cbb8!important;font-size:14px}
+.sb-lbl{color:#d8cbb8!important;font-size:12px}
+.sb-tot{color:#fff!important}
+.sb-cnt{color:#ffb37a!important;font-size:14px;font-weight:800}
+/* badges: 12px+, full name over up to two lines, never truncated */
+.styleboard .sb-tag{font-size:12.5px!important;white-space:normal!important;max-width:46%;text-align:center;line-height:1.35;padding:5px 9px;border-radius:10px;flex-wrap:wrap;row-gap:1px}
+.styleboard .sb-tag .nm{font-size:12.5px;white-space:normal;overflow:visible;text-overflow:clip;display:block;flex-basis:100%}
+.styleboard .sb-tag .pr{font-size:12.5px;font-weight:800}
+/* empty state */
+.fitsummary.is-empty .fsbadge{display:none!important}
+#fitAdd:disabled,#fitAdd.is-disabled{opacity:.42;filter:grayscale(.5);cursor:not-allowed;pointer-events:none}
+/* default-size warning */
+.sizenote.warn{display:block;margin-top:6px;padding:6px 9px;border:1px solid rgba(255,88,0,.55);border-radius:8px;background:rgba(255,88,0,.13);color:#c2410c;font-size:12.5px;font-weight:700;line-height:1.5}
+/* expandable trust texts */
+.trustitem{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--paper)}
+.trustitem summary{cursor:pointer;list-style:none;font-weight:800}
+.trustitem summary::-webkit-details-marker{display:none}
+.trustitem summary::after{content:'＋';float:left;color:var(--acc);font-weight:900}
+.trustitem[open] summary::after{content:'－'}
+.trustitem p{margin-top:8px}
+/* fuller footer using only data already on the page */
+.footlinks{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center;margin:14px 0;font-size:14px}
+.footlinks a{text-decoration:none;opacity:.85}
+.footlinks a:hover{opacity:1;color:var(--acc)}
+.footnote{opacity:.75;font-size:13px;text-align:center;margin:6px 0 0}
+/* speed: skip offscreen section rendering */
+#cats,#info{content-visibility:auto;contain-intrinsic-size:auto 720px}
