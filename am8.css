@@ -321,15 +321,39 @@ header,header.small{background:rgba(12,11,10,.78);border-color:var(--line)}
 .sizebtn:hover{background:var(--acc);color:#0c0b0a}
 .dmeta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .tryon{display:grid;grid-template-columns:minmax(300px,460px) 1fr;gap:26px;align-items:start}
-/* لوحة ستايلينج 2×2 على خلفية غامقة بهوية الموقع */
-.styleboard{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#0c0b0a;border:1px solid var(--line);border-radius:20px;padding:10px;align-content:start}
-.board-slot{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:4/5;background:#161310}
-.board-slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
-.board-slot.empty{display:grid;place-items:center;border:1.5px dashed rgba(246,242,234,.22);background:transparent}
-.board-empty{color:rgba(246,242,234,.38);font:700 15px Alexandria,sans-serif;text-align:center;padding:8px}
-.board-badge{position:absolute;inset-inline:8px;bottom:8px;display:flex;align-items:center;gap:8px;justify-content:space-between;background:rgba(12,11,10,.78);color:#f6f2ea;border-radius:10px;padding:6px 10px;backdrop-filter:blur(4px)}
-.board-badge b{font-size:12.5px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.board-badge i{font-style:normal;font-weight:800;font-size:12.5px;color:#FF5800;white-space:nowrap}
+/* لوحة ستايلينج واحدة بخلفية قماش غامقة موحدة — القطع المقصوصة كولاج عليها، مش كروت منفصلة */
+.styleboard{position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:22px;border:1px solid #2a241d;
+  background:
+    radial-gradient(120% 70% at 85% -10%,rgba(255,88,0,.20),transparent 55%),
+    radial-gradient(90% 60% at 0% 110%,rgba(246,242,234,.08),transparent 55%),
+    repeating-linear-gradient(45deg,rgba(246,242,234,.025) 0 2px,transparent 2px 7px),
+    repeating-linear-gradient(-45deg,rgba(0,0,0,.25) 0 2px,transparent 2px 7px),
+    linear-gradient(160deg,#171310,#0c0b0a 55%,#100d0b)}
+.styleboard::before{content:"";position:absolute;inset:10px;border:1.5px dashed rgba(246,242,234,.16);border-radius:16px;pointer-events:none;z-index:6}
+.styleboard::after{content:"AM8";position:absolute;top:14px;inset-inline-end:18px;font:800 13px Archivo,Alexandria,sans-serif;letter-spacing:.35em;color:rgba(246,242,234,.35);z-index:6;pointer-events:none}
+.board-piece{position:absolute;overflow:hidden}
+.board-piece img{position:absolute;max-width:none;filter:drop-shadow(0 16px 16px rgba(0,0,0,.55));pointer-events:none}
+.board-piece img.fallback{inset:0;width:100%;height:100%;object-fit:cover;border-radius:14px;filter:none}
+/* أماكن القطع + قصّ الكانفس الشفاف (1024×1536) حوالين كل قطعة */
+.piece-top{left:2%;top:6%;width:52%;aspect-ratio:.79;z-index:2;transform:rotate(2deg)}
+.piece-top img{width:227%;left:-64%;top:-43%}
+.piece-jacket{right:2%;top:3%;width:56%;aspect-ratio:.86;z-index:3;transform:rotate(-2deg)}
+.piece-jacket img{width:208%;left:-54%;top:-43%}
+.piece-suit{right:26%;top:2%;width:48%;aspect-ratio:.41;z-index:3}
+.piece-suit img{width:208%;left:-54%;top:-19%}
+.piece-bottom{left:30%;bottom:1%;width:34%;aspect-ratio:.47;z-index:4;transform:rotate(-1deg)}
+.piece-bottom img{width:294%;left:-94%;top:-92%}
+.piece-shoes{left:3%;bottom:4%;width:36%;aspect-ratio:2.66;z-index:5;transform:rotate(3deg)}
+.piece-shoes img{width:250%;left:-75%;top:-870%}
+.board-piece.empty{display:grid;place-items:center;transform:none}
+.board-empty{color:rgba(246,242,234,.34);font:700 14px Alexandria,sans-serif;text-align:center;padding:6px 10px;border-bottom:1.5px dashed rgba(246,242,234,.22)}
+.board-badge{position:absolute;bottom:3%;inset-inline-start:4%;z-index:7;display:flex;align-items:center;gap:7px;max-width:92%;background:rgba(12,11,10,.82);color:#f6f2ea;border:1px solid rgba(246,242,234,.18);border-radius:999px;padding:4px 10px;backdrop-filter:blur(4px)}
+.board-badge b{font-size:11.5px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board-badge i{font-style:normal;font-weight:800;font-size:11.5px;color:#FF5800;white-space:nowrap}
+/* عنوان القسم: ما يتقصش ولا يتداخل مع النص الفرعي */
+#fit .shead{flex-wrap:wrap;align-items:flex-end}
+#fit .shead h2{line-height:1.2;padding-block:.08em;white-space:normal}
+#fit .shead p{flex:1 1 260px}
 .tryctl{min-width:0}
 .trytabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .trytabs button{background:var(--paper);border:1px solid var(--line);color:var(--ink);border-radius:99px;padding:9px 18px;font:700 14px Alexandria,sans-serif;cursor:pointer}
@@ -568,7 +592,7 @@ section,.tryon,.tryctl,.trust,.readyoutfits,.trytabs,.cats{width:100%;min-width:
  .shead p{font-size:12px;line-height:1.45}
  /* outfit / try-on: compact */
  .tryon{gap:12px}
- .styleboard{border-radius:16px;padding:8px;gap:8px}
+ .styleboard{border-radius:16px}
  .readyoutfits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:10px}
  .readyoutfits button{flex:none;padding:9px 10px;border-radius:13px}
  .readyoutfits button:last-child{grid-column:span 2}
@@ -666,9 +690,11 @@ img{max-width:100%}
    وتنزل عشان تشوف القطعة اتلبست ولا لا. */
 @media(max-width:640px){
   .tryon{display:block}
-  .styleboard{position:sticky;top:64px;z-index:40;box-shadow:0 18px 34px -18px rgba(0,0,0,.85)}
-  .board-slot{aspect-ratio:4/3}
-  .board-badge{inset-inline:5px;bottom:5px;padding:4px 7px}
+  #fit .shead{flex-direction:column;align-items:flex-start;gap:4px}
+  #fit .shead h2{white-space:normal;flex:none;max-width:100%}
+  #fit .shead p{max-width:100%;flex:none}
+  .styleboard{position:sticky;top:60px;z-index:40;width:min(80vw,330px);margin-inline:auto;box-shadow:0 18px 34px -18px rgba(0,0,0,.85)}
+  .board-badge{padding:3px 8px;gap:5px}
   .board-badge b,.board-badge i{font-size:11px}
   .tryctl{margin-top:8px}
   .readyoutfits{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}

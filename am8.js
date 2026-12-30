@@ -588,17 +588,25 @@ const READY_OUTFITS = [
   { id: 'winter', name: 'شتا تقيل', note: 'هودي + بافر منفوخ', pieces: { bottom: 10, top: 8, jacket: 3, shoes: 24 } }
 ];
 let activeOutfit = null;
-/* لوحة ستايلينج 2×2: صورة المنتج نفسه في خانة نوعه (السوت يظهر في خانة الجاكت) */
-const BOARD_SLOTS = [['jacket','جاكت'],['top','هودي / تيشيرت'],['bottom','بنطلون'],['shoes','شوز']];
+/* لوحة ستايلينج واحدة: قطع مقصوصة الخلفية (assets/tryon) مترتبة ككولاج على خلفية موحدة.
+   الجاكت والهودي فوق بتداخل بسيط، البنطلون تحت، الشوز في ركن — والسوت يظهر في مكان الجاكت والبنطلون. */
+const BOARD_SLOTS = [['top', 'هودي / تيشيرت'], ['jacket', 'جاكت'], ['bottom', 'بنطلون'], ['shoes', 'شوز']];
 function renderBoard() {
   const board = $('#styleBoard'); if (!board) return;
   board.innerHTML = BOARD_SLOTS.map(([k, label]) => {
-    const i = (k === 'jacket' && worn.suit != null) ? worn.suit : worn[k];
-    if (i == null || !PRODUCTS[i]) return '<div class="board-slot empty" data-slot="' + k + '"><span class="board-empty">' + label + '</span></div>';
+    const suit = k === 'jacket' && worn.suit != null;
+    const i = suit ? worn.suit : worn[k];
+    const pos = suit ? 'suit' : k;
+    if (i == null || !PRODUCTS[i]) return '<div class="board-piece piece-' + pos + ' empty" data-slot="' + k + '"><span class="board-empty">' + label + '</span></div>';
     const p = PRODUCTS[i];
-    return '<div class="board-slot" data-slot="' + k + '"><img src="' + p.img + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async">' +
+    const cut = TRYON[i] && TRYON[i].file ? abs('assets/tryon/' + TRYON[i].file) : p.img;
+    return '<div class="board-piece piece-' + pos + '" data-slot="' + k + '">' +
+      '<img src="' + cut + '" data-fallback="' + p.img + '" alt="' + esc(p.name) + '" decoding="async">' +
       '<span class="board-badge"><b>' + esc(p.name) + '</b><i>' + fmt(p.price) + ' ج.م</i></span></div>';
   }).join('');
+  board.querySelectorAll('img[data-fallback]').forEach(im => {
+    im.onerror = () => { im.onerror = null; im.classList.add('fallback'); im.src = im.dataset.fallback; };
+  });
 }
 function wornIdx() { return Object.values(worn).filter(i => i != null); }
 function renderTryon() {
@@ -708,20 +716,28 @@ async function outfitImageBlob() {
   ctx.fillStyle = '#0c0b0a'; ctx.fillRect(0, 0, W, H);
   const slots = BOARD_SLOTS.map(([k]) => (k === 'jacket' && worn.suit != null) ? worn.suit : worn[k]);
   const layers = slots.filter(i => i != null);
-  /* اللوحة 2×2 بصور المنتجات نفسها في الجزء العلوي */
-  const boxH = 1020, cellW = W / 2, cellH = boxH / 2;
-  for (let n = 0; n < 4; n++) {
-    const x = (1 - (n % 2)) * cellW, y = Math.floor(n / 2) * cellH;
-    ctx.fillStyle = '#161310'; ctx.fillRect(x + 6, y + 6, cellW - 12, cellH - 12);
-    const i = slots[n]; if (i == null) continue;
+  /* نفس كولاج اللوحة: قطع مقصوصة على خلفية غامقة واحدة في الجزء العلوي */
+  const boxH = 1020;
+  const LAYOUT = {
+    top:    { x: .02, y: .06, w: .52, cx: .28, cy: .16, cw: .44 },
+    jacket: { x: .42, y: .03, w: .56, cx: .26, cy: .16, cw: .48 },
+    suit:   { x: .26, y: .02, w: .48, cx: .26, cy: .15, cw: .48 },
+    bottom: { x: .30, y: .42, w: .34, cx: .32, cy: .44, cw: .34 },
+    shoes:  { x: .03, y: .82, w: .36, cx: .30, cy: .87, cw: .40 }
+  };
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, boxH); ctx.clip();
+  ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 18;
+  for (let n = 0; n < BOARD_SLOTS.length; n++) {
+    const k = BOARD_SLOTS[n][0], i = slots[n]; if (i == null) continue;
+    const L = LAYOUT[(k === 'jacket' && worn.suit != null) ? 'suit' : k];
+    const src = TRYON[i] && TRYON[i].file ? abs('assets/tryon/' + TRYON[i].file) : PRODUCTS[i].img;
     try {
-      const im = await loadImg(PRODUCTS[i].img);
-      const s = Math.max((cellW - 12) / im.width, (cellH - 12) / im.height);
-      const dw = im.width * s, dh = im.height * s;
-      ctx.save(); ctx.beginPath(); ctx.rect(x + 6, y + 6, cellW - 12, cellH - 12); ctx.clip();
-      ctx.drawImage(im, x + (cellW - dw) / 2, y + (cellH - dh) / 2, dw, dh); ctx.restore();
-    } catch (e) { /* صورة قطعة ما اتحملتش: الخانة تفضل غامقة */ }
+      const im = await loadImg(src);
+      const imgW = (L.w * W) / L.cw, imgH = imgW * (im.height / im.width);
+      ctx.drawImage(im, L.x * W - L.cx * imgW, L.y * boxH - L.cy * imgH, imgW, imgH);
+    } catch (e) { /* صورة قطعة ما اتحملتش: مكانها يفضل فاضي على اللوحة */ }
   }
+  ctx.restore();
   try { const logo = await loadImg(abs('assets/logo.png')); ctx.drawImage(logo, W - 210, 28, 180, 180 * logo.height / logo.width); } catch (err) {}
   ctx.fillStyle = '#FF5800'; ctx.fillRect(0, boxH, W, 6);
   ctx.direction = 'rtl'; ctx.textAlign = 'right';
