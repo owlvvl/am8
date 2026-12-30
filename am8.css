@@ -731,18 +731,14 @@ img{max-width:100%}
 .styleboard .sb-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   color:#9a938a;font-size:12px;text-align:center;padding:0 20px}
 
-/* ===== لوحة الستايلينج: كارت ثابت (sticky) بعرض الشاشة، والمحتوى بيتحرك تحته لحد آخر القسم ===== */
+/* ===== لوحة الستايلينج: كارت ثابت (sticky) بعرض الشاشة على الموبايل فقط ===== */
+@media (max-width:800px){
 #fit{background:#fff}
 #fit .tryon{position:relative;z-index:2}
 #fit::after{content:none!important}
 #fit .shead{position:relative;z-index:0!important}
 #fit .shead h2{color:#141009}
 #fit .shead p{color:#6f675c}
-.sb-head{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;
-  padding:14px 4.8% 0;box-sizing:border-box;font-size:11px;letter-spacing:.02em;color:#141009}
-.sb-mark{font-weight:900;letter-spacing:.16em}
-.sb-title{font-weight:700;display:inline-flex;align-items:center;gap:8px}
-.sb-season{opacity:.5;font-weight:500}
 #styleBoard.styleboard{
   position:sticky;top:54px;z-index:40;
   width:100vw;max-width:100vw;
@@ -751,4 +747,10 @@ img{max-width:100%}
   box-shadow:0 10px 24px rgba(20,16,10,.10)!important;
 }
 #fit .tryon > :not(#styleBoard){position:relative;z-index:1}
+}
 @supports not (position:sticky){#styleBoard.styleboard{position:relative;width:auto;margin-left:0;margin-right:0}}
+.sb-head{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;
+  padding:14px 4.8% 0;box-sizing:border-box;font-size:11px;letter-spacing:.02em;color:#141009}
+.sb-mark{font-weight:900;letter-spacing:.16em}
+.sb-title{font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.sb-season{opacity:.5;font-weight:500}
