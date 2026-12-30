@@ -667,10 +667,10 @@ function sbTrim(src) {
 function sbSrc(i) {
   const p = PRODUCTS[i];
   /* one matte per product, written by the shop's own pipeline; the photo is only a fallback */
-  const base = String(p.img).split('?')[0].split('/').pop().replace(/\.[a-z]+$/i, '');
+  const base = String(p.img).split('?')[0].split('/').pop().replace(/\.[a-z]+$/i, '').replace(/-new$/, '');
   return abs('assets/cut/' + base + '.webp');
 }
-function sbFallback(i) { return TRYON[i] && TRYON[i].file ? TRYON[i].file : PRODUCTS[i].img; }
+function sbFallback(i) { return abs(TRYON[i] && TRYON[i].file ? TRYON[i].file : PRODUCTS[i].img); }
 function sbList() {
   const out = [];
   if (worn.suit != null) out.push({ i: worn.suit, zone: 'suit' });
