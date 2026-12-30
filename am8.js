@@ -613,7 +613,7 @@ function syncLayers() {   const stageIdx = (worn.jacket != null && TRYON[worn.ja
   Object.keys(layerEls).forEach(k => {
     const i = +k, el = layerEls[i], src = layerSrc(i);
     if (el.getAttribute('src') !== src) el.src = src;
-    el.classList.toggle('on', worn[TRYON[i].type] === i && i !== stageIdx); el.style.transform = (TRYON[i].type==='top' && worn.jacket!=null && worn.jacket!==5) ? 'scaleX(.92)' : ''; el.style.transformOrigin='50% 14%';
+    el.classList.toggle('on', worn[TRYON[i].type] === i && i !== stageIdx && !(stageIdx === worn.jacket && i === worn.top && TRYON[i].worn)); el.style.transform = (TRYON[i].type==='top' && worn.jacket!=null && worn.jacket!==5) ? 'scaleX(.92)' : ''; el.style.transformOrigin='50% 14%';
   });
 }
 function wornIdx() { return Object.values(worn).filter(i => i != null); }
