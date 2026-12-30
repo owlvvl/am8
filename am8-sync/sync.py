@@ -23,7 +23,7 @@ API = "https://api.easy-orders.net/api/v1/external-apps/products"
 CATS_API = "https://api.easy-orders.net/api/v1/external-apps/categories"
 ROOT = os.environ.get("AM8_DIR", "am8")          # folder containing am8.js
 JS = os.path.join(ROOT, "am8.js")
-TRYON_DIR = os.path.join(ROOT, "assets", "tryon")
+TRYON_DIR = os.path.join(ROOT, "assets", "tryon"); exec(chr(10).join(["def make_hem(layer,slug):","    # Transparent hem-band asset: garment alpha clipped to the hem band,","    # so the overlay can never paint background outside the silhouette.","    try:","        from PIL import Image,ImageDraw,ImageChops","        safe=re.sub(r'[^a-z0-9-]','-',slug.lower())","        rel='assets/tryon/hem-%s.webp'%safe","        src=os.path.join(ROOT,layer)","        if not os.path.exists(src): return None","        im=Image.open(src).convert('RGBA');W,H=im.size","        band=Image.new('L',(W,H),0)","        ImageDraw.Draw(band).polygon([(0.26*W,0.387*H),(0.74*W,0.387*H),(0.74*W,0.52*H),(0.5*W,0.545*H),(0.26*W,0.52*H)],fill=255)","        im.putalpha(ImageChops.multiply(im.getchannel('A'),band))","        im.save(os.path.join(ROOT,rel),'WEBP',quality=90,method=6)","        return rel","    except Exception as e:","        print('hem %s skipped %s'%(slug,e));return None"]))
 
 CAT_TYPE = {  # category slug -> try-on slot type
     "JACKET": "jacket", "HOODIE": "top", "Shirts": "top", "HOME": "top",
@@ -153,7 +153,7 @@ def make_tryon(last_img_url, typ, slug):
         return None
 
 
-def make_hem(layer, slug):     """Transparent hem-band asset: garment layer alpha clipped to the hem band,     so the overlay can never paint background outside the silhouette."""     try:         from PIL import Image, ImageDraw, ImageChops         safe = re.sub(r'[^a-z0-9-]', '-', slug.lower())         rel = f'assets/tryon/hem-{safe}.webp'         src = os.path.join(ROOT, layer)         if not os.path.exists(src):             return None         im = Image.open(src).convert('RGBA')         W, H = im.size         band = Image.new('L', (W, H), 0)         ImageDraw.Draw(band).polygon([(0.26*W, 0.387*H), (0.74*W, 0.387*H), (0.74*W, 0.52*H), (0.5*W, 0.545*H), (0.26*W, 0.52*H)], fill=255)         im.putalpha(ImageChops.multiply(im.getchannel('A'), band))         im.save(os.path.join(ROOT, rel), 'WEBP', quality=90, method=6)         return rel     except Exception as e:         print(f"hem {slug}: skipped ({e})")         return None   def make_worn(garment_url, slug):
+def make_worn(garment_url, slug):
  safe=re.sub(r'[^A-Za-z0-9_-]+','-',slug or '').strip('-')
  if not safe or not garment_url: return None
  rel=f'assets/tryon/worn-{safe}.webp'
