@@ -693,7 +693,7 @@ function renderBoard() {
     const RG = Math.round(W * 0.022), HEAD = Math.round(W * 0.105), FOOTG = Math.round(W * 0.030);
     /* a piece is sized by its rendered BODY HEIGHT within its category, and a shoe by its width,
        so differently framed products read as one system on the board */
-    const SB_H = { jacket: 0.44, suit: 0.62, top: 0.38, bottom: 0.46 };
+    const SB_H = { jacket: 0.40, suit: 0.56, top: 0.34, bottom: 0.42 };
     const SB_WMAX = { jacket: 0.58, suit: 0.64, top: 0.54, bottom: 0.46 };
     const items = list.map((o, k) => {
       const c = cuts[k], p = PRODUCTS[o.i];
@@ -710,7 +710,7 @@ function renderBoard() {
       return { p: p, c: c, url: c ? c.url : sbSrc(o.i), zone: o.zone, w: w, h: h, ar: ar };
     });
     const n = items.length;
-    const rows = []; /* collage: jacket/top overlap, bottom centred, shoes underneath, suit centred */ items.forEach(it => { const hasJacket = items.some(x => x.zone === 'jacket'); let cx, top; if (it.zone === 'suit') { cx = W * 0.5; top = HEAD; } else if (it.zone === 'jacket') { cx = W * 0.34; top = HEAD; } else if (it.zone === 'top') { cx = hasJacket ? W * 0.68 : W * 0.5; top = HEAD + W * 0.03; } else if (it.zone === 'bottom') { cx = W * 0.44; top = HEAD + W * 0.36; } else { cx = items.some(x => x.zone === 'suit') ? W * 0.5 : W * 0.64; top = HEAD + (items.some(x => x.zone === 'suit') ? W * 0.66 : W * 0.72); } it.cx = cx; it.x = Math.round(cx - it.w / 2); it.y = Math.round(top); it.tagSide = it.zone === 'top' ? 'right' : it.zone === 'shoes' ? 'center' : 'left'; it.tagY = Math.round(it.zone === 'shoes' ? top + it.h + TG : it.zone === 'bottom' ? top + it.h - TH - 2 : top + 6); });
+    const rows = []; /* collage: jacket/top overlap, bottom centred, shoes underneath, suit centred */ items.forEach(it => { const hasJacket = items.some(x => x.zone === 'jacket'); let cx, top; if (it.zone === 'suit') { cx = W * 0.5; top = HEAD; } else if (it.zone === 'jacket') { cx = W * 0.34; top = HEAD; } else if (it.zone === 'top') { cx = hasJacket ? W * 0.68 : W * 0.5; top = HEAD + W * 0.03; } else if (it.zone === 'bottom') { cx = W * 0.44; top = HEAD + W * 0.32; } else { cx = items.some(x => x.zone === 'suit') ? W * 0.5 : W * 0.64; top = HEAD + (items.some(x => x.zone === 'suit') ? W * 0.60 : W * 0.64); } it.cx = cx; it.x = Math.round(cx - it.w / 2); it.y = Math.round(top); it.tagSide = it.zone === 'top' ? 'right' : it.zone === 'shoes' ? 'center' : 'left'; it.tagY = Math.round(it.zone === 'shoes' ? top + it.h + TG : it.zone === 'bottom' ? top + it.h - TH - 2 : top + 6); });
     const colC = [ins + contentW * 0.25, ins + contentW * 0.75];
     let y = HEAD;
     y = Math.max.apply(null, items.map(it => it.tagY + TH)); rows.forEach((row, ri) => {
