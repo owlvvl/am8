@@ -580,6 +580,13 @@ const TRY_TABS = [
 ].filter(t => Object.values(TRYON).some(x => x.type === t.type));
 let tryTab = TRY_TABS[0].type;
 const worn = { bottom: 9, top: 18, jacket: 4, shoes: 24, suit: null };
+/* الموديل ما يبانش بلبس داخلي أبدًا: خانة البنطلون ما تفضلش فاضية في أي حالة */
+const BOTTOMS = Object.keys(TRYON).map(Number).filter(i => TRYON[i].type === 'bottom');
+const BASE_BOTTOM = BOTTOMS.includes(9) ? 9 : BOTTOMS[0];
+function ensureBottom(justRemoved) {
+  if (worn.suit != null || worn.bottom != null || !BOTTOMS.length) return;
+  worn.bottom = BOTTOMS.find(i => i !== justRemoved) ?? BASE_BOTTOM;
+}
 const READY_OUTFITS = [
   { id: 'outing', name: 'خروجة', note: 'وايد ليج + قطيفة + جلد', pieces: { bottom: 16, top: 19, jacket: 4, shoes: 24 } },
   { id: 'uni', name: 'جامعة', note: 'شروال + هودي خفيف', pieces: { bottom: 9, top: 6, jacket: null, shoes: 24 } },
@@ -657,6 +664,7 @@ function toggleWear(i) {
   /* السوت طقم كامل: يلبس لوحده، وأي قطعة علوية/سفلية/جاكيت تقلعه */
   if (type === 'suit' && worn.suit != null) { worn.bottom = null; worn.top = null; worn.jacket = null; }
   if (type !== 'suit' && type !== 'shoes' && worn[type] != null) worn.suit = null;
+  ensureBottom(i);
   activeOutfit = null;
   syncLayers();
   renderTryon();
@@ -664,6 +672,7 @@ function toggleWear(i) {
 function applyOutfit(id) {
   const o = READY_OUTFITS.find(x => x.id === id); if (!o) return;
   Object.keys(worn).forEach(t => { worn[t] = o.pieces[t] != null ? o.pieces[t] : null; });
+  ensureBottom(null);
   activeOutfit = id;
   syncLayers();
   renderTryon();
@@ -675,6 +684,7 @@ syncLayers();
 renderTryon();
 $('#stripAll').onclick = () => {
   Object.keys(worn).forEach(t => { worn[t] = null; });
+  ensureBottom(null);
   activeOutfit = null;
   syncLayers();
   renderTryon();
@@ -686,7 +696,7 @@ $('#shuffle').onclick = () => {
   });
   if (worn.suit != null && Math.random() < 0.5) { worn.bottom = null; worn.top = null; worn.jacket = null; }
   else worn.suit = null;
-  if (!wornIdx().length) worn.bottom = 9;
+  ensureBottom(null);
   activeOutfit = null;
   syncLayers();
   renderTryon();
