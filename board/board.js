@@ -157,8 +157,26 @@
       }
       for (let x = 0; x < cw; x++) { m[x] = 0; m[(ch - 1) * cw + x] = 0; }
       for (let y = 0; y < ch; y++) { m[y * cw] = 0; m[y * cw + cw - 1] = 0; }
+      /* enclosed regions are refilled only when they are bright and small - that is the white tee
+         under an open shirt. A grey studio background showing between an arm and a body is enclosed
+         too, and filling it is what turns a cut into a rectangle with a garment on it. */
       const holes = holesOf(m, cw, ch);
-      for (let i = 0; i < n; i++) if (holes[i]) alpha[i] = 1;
+      const seenH = new Uint8Array(n);
+      for (let i = 0; i < n; i++) {
+        if (!holes[i] || seenH[i]) continue;
+        const stack2 = [i]; seenH[i] = 1;
+        const comp2 = []; let sum = 0;
+        while (stack2.length) {
+          const k = stack2.pop(); comp2.push(k);
+          sum += Math.min(px[k * 4], px[k * 4 + 1], px[k * 4 + 2]);
+          const x = k % cw, y = (k - x) / cw;
+          const push = j => { if (holes[j] && !seenH[j]) { seenH[j] = 1; stack2.push(j); } };
+          if (x > 0) push(k - 1); if (x < cw - 1) push(k + 1);
+          if (y > 0) push(k - cw); if (y < ch - 1) push(k + cw);
+        }
+        const mean = sum / comp2.length, share = comp2.length / n;
+        if (mean >= 200 && share < 0.30) comp2.forEach(k => { alpha[k] = 1; });
+      }
     } else {
       const m = new Uint8Array(n);
       for (let i = 0, j = 0; i < n; i++, j += 4) {
