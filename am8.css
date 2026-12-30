@@ -813,3 +813,12 @@ img.sb-piece{filter:drop-shadow(0 0 1.5px rgba(255,255,255,.45)) drop-shadow(0 1
 .sizenote.warn{max-width:100%;box-sizing:border-box;white-space:normal}
 .wornrow{flex-wrap:wrap}
 .styleboard .sb-tag{max-width:38%}
+
+/* mobile board: small elegant price tags, exact aspect ratio, compact board */
+.styleboard .sb-tag{background:rgba(20,16,13,.84)!important;color:#f7f1e6!important;border:1px solid rgba(255,122,38,.55);border-radius:999px;padding:3px 8px;font-size:11.5px!important;line-height:1.3;max-width:40%;width:fit-content;box-shadow:0 4px 12px rgba(0,0,0,.35);backdrop-filter:blur(3px);flex-wrap:wrap;column-gap:6px;row-gap:0}
+.styleboard .sb-tag .nm{font-size:11.5px;color:#f7f1e6;flex-basis:auto;white-space:normal;overflow:visible;text-overflow:clip}
+.styleboard .sb-tag .pr{font-size:11.5px;color:#ff8a3d;font-weight:800;white-space:nowrap}
+img.sb-piece{object-fit:contain!important;height:auto!important}
+.sb-foot{padding-top:6px}
+.sb-tot{font-size:19px;font-weight:800}
+@media(max-width:640px){.tryon{gap:14px}.styleboard{border-radius:18px}#readyOutfits{gap:8px}}
