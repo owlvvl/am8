@@ -23,7 +23,7 @@ API = "https://api.easy-orders.net/api/v1/external-apps/products"
 CATS_API = "https://api.easy-orders.net/api/v1/external-apps/categories"
 ROOT = os.environ.get("AM8_DIR", "am8")          # folder containing am8.js
 JS = os.path.join(ROOT, "am8.js")
-TRYON_DIR = os.path.join(ROOT, "assets", "tryon"); exec(chr(10).join(["def make_hem(layer,slug):","    # Transparent hem-band asset: garment alpha clipped to the hem band,","    # so the overlay can never paint background outside the silhouette.","    try:","        from PIL import Image,ImageDraw,ImageChops","        safe=re.sub(r'[^a-z0-9-]','-',slug.lower())","        rel='assets/tryon/hem-%s.webp'%safe","        src=os.path.join(ROOT,layer)","        if not os.path.exists(src): return None","        im=Image.open(src).convert('RGBA');W,H=im.size","        band=Image.new('L',(W,H),0)","        ImageDraw.Draw(band).polygon([(0.26*W,0.387*H),(0.74*W,0.387*H),(0.74*W,0.52*H),(0.5*W,0.545*H),(0.26*W,0.52*H)],fill=255)","        im.putalpha(ImageChops.multiply(im.getchannel('A'),band))","        im.save(os.path.join(ROOT,rel),'WEBP',quality=90,method=6)","        return rel","    except Exception as e:","        print('hem %s skipped %s'%(slug,e));return None"]))
+TRYON_DIR = os.path.join(ROOT, "assets", "tryon"); exec(chr(10).join(["def make_hem(layer,slug):","    # Transparent hem-band asset: garment alpha clipped to the hem band,","    # so the overlay can never paint background outside the silhouette.","    try:","        from PIL import Image,ImageDraw,ImageChops,ImageFilter","        safe=re.sub(r'[^a-z0-9-]','-',slug.lower())","        rel='assets/tryon/hem-%s.webp'%safe","        src=os.path.join(ROOT,layer)","        if not os.path.exists(src): return None","        im=Image.open(src).convert('RGBA');W,H=im.size","        band=Image.new('L',(W,H),0)","        ImageDraw.Draw(band).polygon([(0.26*W,0.387*H),(0.74*W,0.387*H),(0.74*W,0.52*H),(0.5*W,0.545*H),(0.26*W,0.52*H)],fill=255)","        base=Image.open(os.path.join(ROOT,'assets/tryon/base.webp')).convert('RGB').resize(im.size)","        diff=ImageChops.difference(im.convert('RGB'),base).convert('L').point(lambda p:255 if p>28 else 0).filter(ImageFilter.GaussianBlur(1))","        im.putalpha(ImageChops.multiply(ImageChops.multiply(im.getchannel('A'),band),diff))","        im.save(os.path.join(ROOT,rel),'WEBP',quality=90,method=6)","        return rel","    except Exception as e:","        print('hem %s skipped %s'%(slug,e));return None"]))
 
 CAT_TYPE = {  # category slug -> try-on slot type
     "JACKET": "jacket", "HOODIE": "top", "Shirts": "top", "HOME": "top",
@@ -245,7 +245,7 @@ def main():
                 typ = CAT_TYPE.get(p.get("cat"))
                 if typ:
                     layer = make_tryon(imgs[-1], typ, slug)
-                    worn = make_worn(imgs[0], slug) if typ in ('top', 'jacket') else None; hem = make_hem(layer, slug) if worn and layer else None
+                    worn = make_worn(imgs[0], slug) if typ in ('top', 'jacket') else None; hem = make_hem(worn, slug) if worn else None
                     if layer or worn:
                         entry = (f"  {p['i']}: {{ file: abs('{layer or worn}'), " + (f"worn: abs('{worn}'), hem: {50.1 if typ == 'jacket' else 50.7}, " + (f"hemFile: abs('{hem}'), " if locals().get('hem') else "") if worn else "") + f"type: '{typ}', z: {Z[typ]} }},\n")
                         src = src.replace("const TRYON = {\n", "const TRYON = {\n" + entry, 1)
@@ -265,7 +265,7 @@ def main():
         typ = CAT_TYPE.get(cat)
         if typ:
             layer = make_tryon(imgs[-1], typ, slug)
-            worn = make_worn(imgs[0], slug) if typ in ('top', 'jacket') else None; hem = make_hem(layer, slug) if worn and layer else None
+            worn = make_worn(imgs[0], slug) if typ in ('top', 'jacket') else None; hem = make_hem(worn, slug) if worn else None
             if layer or worn:
                 entry = (f"  {p['i']}: {{ file: abs('{layer or worn}'), " + (f"worn: abs('{worn}'), hem: {50.1 if typ == 'jacket' else 50.7}, " + (f"hemFile: abs('{hem}'), " if locals().get('hem') else "") if worn else "") + f"type: '{typ}', z: {Z[typ]} }},\n")
                 src = src.replace("const TRYON = {\n", "const TRYON = {\n" + entry, 1)
