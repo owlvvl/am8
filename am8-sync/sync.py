@@ -153,6 +153,40 @@ def make_tryon(last_img_url, typ, slug):
         return None
 
 
+def make_worn(garment_url, slug):
+ safe=re.sub(r'[^A-Za-z0-9_-]+','-',slug or '').strip('-')
+ if not safe or not garment_url: return None
+ rel=f'assets/tryon/worn-{safe}.webp'
+ out=os.path.join(ROOT,rel)
+ if os.path.exists(out): return rel
+ try:
+  from gradio_client import Client, handle_file
+  from PIL import Image, ImageOps
+  import io
+  person=os.path.join(TRYON_DIR,'base.webp')
+  with tempfile.TemporaryDirectory() as td:
+   gpath=os.path.join(td,'garment.img')
+   req=urllib.request.Request(garment_url,headers={'User-Agent':'Mozilla/5.0'})
+   with urllib.request.urlopen(req,timeout=60) as r, open(gpath,'wb') as f: f.write(r.read())
+   token=os.environ.get('HF_TOKEN') or None
+   try: client=Client('fashn-ai/fashn-vton-1.5',token=token)
+   except TypeError: client=Client('fashn-ai/fashn-vton-1.5',hf_token=token)
+   result=client.predict(person_image=handle_file(person),garment_image=handle_file(gpath),category='tops',garment_photo_type='flat-lay',num_timesteps=50,guidance_scale=1.5,seed=42,segmentation_free=True,api_name='/try_on')
+   if isinstance(result,(list,tuple)): result=result[0] if result else None
+   if isinstance(result,dict): result=result.get('path') or result.get('url')
+   if not result: raise RuntimeError('empty FASHN result')
+   if str(result).startswith('http'):
+    req=urllib.request.Request(str(result),headers={'User-Agent':'Mozilla/5.0'})
+    with urllib.request.urlopen(req,timeout=120) as r: raw=r.read()
+    im=Image.open(io.BytesIO(raw)).convert('RGB')
+   else: im=Image.open(str(result)).convert('RGB')
+   os.makedirs(TRYON_DIR,exist_ok=True)
+   ImageOps.fit(im,(1024,1536)).save(out,'WEBP',quality=88)
+  print(f'worn stage built for {slug} via FASHN')
+  return rel
+ except Exception as e:
+  print(f'worn stage failed for {slug} (will retry next run): {type(e).__name__}: {e}')
+  return None
 def main():
     fixture = os.environ.get("AM8_FIXTURE")
     key = os.environ.get("EASYORDERS_API_KEY", "").strip()
@@ -199,6 +233,11 @@ def main():
                 if p.get("gallery") != imgs:
                     p["gallery"] = imgs; p["img"] = imgs[0]
                     changed.append(slug + " gallery")
+            if imgs and str(p.get('img','')).startswith('http') and CAT_TYPE.get(p.get('cat')) in ('top','jacket') and not re.search(rf"(?m)^\s*{p['i']}:\s*\{{[^}}]*worn:", src):
+                        worn = make_worn(imgs[0], slug)
+                if worn:
+                    src = re.sub(rf"(?m)^(\s*{p['i']}:\s*\{{ file: abs\('[^']+'\), )", rf"\1worn: abs('{worn}'), ", src, count=1)
+                    changed.append(slug + ' worn')
             # Retry try-on for any product still missing a layer: if the first
             # sync skipped it (bad last image), fixing the gallery in the store
             # is enough — the next sync builds the layer. No manual step.
@@ -206,8 +245,9 @@ def main():
                 typ = CAT_TYPE.get(p.get("cat"))
                 if typ:
                     layer = make_tryon(imgs[-1], typ, slug)
-                    if layer:
-                        entry = (f"  {p['i']}: {{ file: abs('{layer}'), type: '{typ}', z: {Z[typ]} }},\n")
+                worn = make_worn(imgs[0], slug) if typ in ('top', 'jacket') else None
+                    if layer or worn:
+                        entry = (f"  {p['i']}: {{ file: abs('{layer or worn}'), " + (f"worn: abs('{worn}'), " if worn else "") + f"type: '{typ}', z: {Z[typ]} }},\n")
                         src = src.replace("const TRYON = {\n", "const TRYON = {\n" + entry, 1)
                         tryon_keys.add(p["i"]); changed.append(slug + " tryon")
             continue
@@ -225,8 +265,9 @@ def main():
         typ = CAT_TYPE.get(cat)
         if typ:
             layer = make_tryon(imgs[-1], typ, slug)
-            if layer:
-                entry = (f"  {p['i']}: {{ file: abs('{layer}'), type: '{typ}', z: {Z[typ]} }},\n")
+                worn = make_worn(imgs[0], slug) if typ in ('top', 'jacket') else None
+            if layer or worn:
+                entry = (f"  {p['i']}: {{ file: abs('{layer or worn}'), " + (f"worn: abs('{worn}'), " if worn else "") + f"type: '{typ}', z: {Z[typ]} }},\n")
                 src = src.replace("const TRYON = {\n", "const TRYON = {\n" + entry, 1)
 
     store_slugs = {rp.get("slug") for rp in remote}
