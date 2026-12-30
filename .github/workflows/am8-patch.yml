@@ -1,0 +1,67 @@
+name: am8 patch file
+
+# Apply one exact text replacement to a file and commit it, so a change lands as a
+# single commit with no window where the file is missing. Refuses unless the text to
+# find appears exactly once, so a stale patch cannot silently change the wrong place.
+on:
+  workflow_dispatch:
+    inputs:
+      path:
+        description: "Repository path to patch, e.g. am8.js"
+        required: true
+      find:
+        description: "Exact text to find (must appear exactly once)"
+        required: true
+      replace:
+        description: "Replacement text"
+        required: true
+      message:
+        description: "Commit message"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply the replacement
+        env:
+          P_PATH: ${{ inputs.path }}
+          P_FIND: ${{ inputs.find }}
+          P_REPLACE: ${{ inputs.replace }}
+        run: |
+          python3 - <<'PY'
+          import os, sys
+          path = os.environ["P_PATH"]
+          find = os.environ["P_FIND"]
+          rep = os.environ["P_REPLACE"]
+          if not os.path.isfile(path):
+              sys.exit(f"refusing: {path} is not a file in this repository")
+          s = open(path, encoding="utf-8").read()
+          n = s.count(find)
+          print(f"{path}: {n} occurrence(s) of the text to find")
+          if n != 1:
+              sys.exit(f"refusing: the text must appear exactly once, found {n}")
+          if find == rep:
+              print("no change: the replacement is identical")
+              sys.exit(0)
+          open(path, "w", encoding="utf-8").write(s.replace(find, rep, 1))
+          print(f"patched {path}")
+          PY
+      - name: Commit if anything changed
+        env:
+          P_MESSAGE: ${{ inputs.message }}
+        run: |
+          if git diff --quiet; then
+            echo "nothing to commit"
+            exit 0
+          fi
+          git config user.name "am8 tools"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "$P_MESSAGE"
+          git push
+          echo "committed: $(git rev-parse --short HEAD)"
