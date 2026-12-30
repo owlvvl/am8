@@ -96,7 +96,7 @@
   function bandFrac(H) {
     const f = document.querySelector('.corner.bl');
     const fh = f ? f.offsetHeight : 0;
-    return Math.max(BAND_MIN, (fh + H * 0.045) / H);
+    return Math.max(BAND_MIN, (fh + H * 0.072) / H);
   }
   function cellsFor(n, top, bot) {
     const p = PAD, g = GAP;
