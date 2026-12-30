@@ -274,6 +274,26 @@
   }
 
   function cut(p) {
+    /* a precomputed matte (from the shop's own pipeline) wins over any runtime cut */
+    if (typeof CUT_IMG !== 'undefined' && CUT_IMG[p.i]) {
+      const k = 'cut:' + p.i;
+      if (CUTS.has(k)) return Promise.resolve(CUTS.get(k));
+      if (!LOADING.has(k)) {
+        LOADING.set(k, new Promise(res => {
+          const im = new Image();
+          im.onload = () => {
+            const cv = document.createElement('canvas');
+            cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+            cv.getContext('2d').drawImage(im, 0, 0);
+            const r = { cv: cv, w: cv.width, h: cv.height, mode: 'matte' };
+            CUTS.set(k, r); res(r);
+          };
+          im.onerror = () => { CUTS.set(k, null); res(null); };
+          im.src = CUT_IMG[p.i];
+        }));
+      }
+      return LOADING.get(k);
+    }
     const src = THUMB(p);
     if (CUTS.has(src)) return Promise.resolve(CUTS.get(src));
     if (!LOADING.has(src)) {
@@ -332,7 +352,7 @@
     stage.innerHTML = '';
     const cntEl = document.getElementById('count');
     const totalEl = document.getElementById('total');
-    const items = sel.map(p => ({ p: p, im: CUTS.get(THUMB(p)) || null })).filter(it => it.im);
+    const items = sel.map(p => ({ p: p, im: CUTS.get('cut:' + p.i) || CUTS.get(THUMB(p)) || null })).filter(it => it.im);
 
     if (!sel.length) { cntEl.innerHTML = 'لوحة فاضية'; totalEl.innerHTML = ''; return; }
     cntEl.innerHTML = '<span dir="rtl" style="unicode-bidi:isolate">' + ['٠', '١', '٢', '٣', '٤'][sel.length] + ' قطع</span>';
@@ -364,10 +384,17 @@
     const headH = Math.max(tl ? tl.offsetHeight : 0, tr ? tr.offsetHeight : 0);
     const footH = foot.offsetHeight;
 
-    /* every piece gets its one size from its category - never from the slot */
+    /* every piece is sized by its rendered BODY HEIGHT within its category, not by its bbox width,
+       so differently framed sources read as one system; width is clamped so a wide piece cannot
+       collide with its neighbour */
+    const SIZE = { jacket: { h: 0.470, wmax: 0.520 }, top: { h: 0.400, wmax: 0.470 },
+                   bottom: { h: 0.380, wmax: 0.380 }, suit: { h: 0.470, wmax: 0.470 },
+                   shoes: { h: 0.150, wmax: 0.400 } };
     items.forEach(it => {
-      it.w = SCALE[it.p.zone] * W;
-      it.h = it.w * (it.im.h / it.im.w);
+      const s = SIZE[it.p.zone] || SIZE.top;
+      let h = s.h * W, w = h * (it.im.w / it.im.h);
+      if (w > s.wmax * W) { w = s.wmax * W; h = w * (it.im.h / it.im.w); }
+      it.w = w; it.h = h;
       it.k = it.w / it.im.w;
     });
 
