@@ -584,10 +584,10 @@ Object.keys(TRYON).forEach(k=>{if(!PRODUCTS[+k]||EXCLUDED_SLUGS.has(PRODUCTS[+k]
 let tryTab = TRY_TABS[0].type;
 const worn = { bottom: PRODUCTS.findIndex(p=>p.cat==='SWEATPANTS'), top: PRODUCTS.findIndex(p=>p.cat==='Shirts'), jacket: PRODUCTS.findIndex(p=>p.cat==='JACKET'&&/مستورد/.test(p.name)), shoes: PRODUCTS.findIndex(p=>p.cat==='shoes'&&/بيض/.test(p.name)), suit: null };
 /* إلغاء قطعة أو «اقلع الكل» يفضّي الخانة فعلاً — مفيش قطعة إجبارية على اللوحة */
-const READY_OUTFITS = [
-  { id: 'outing', name: 'خروجة', note: 'وايد ليج + قطيفة + جلد', pieces: { bottom: 16, top: 19, jacket: 4, shoes: 24 } },
-  { id: 'uni', name: 'جامعة', note: 'شروال + هودي خفيف', pieces: { bottom: 9, top: 6, jacket: null, shoes: 24 } },
-  { id: 'winter', name: 'شتاء تقيل', note: 'هودي + بافر منفوخ', pieces: { bottom: 10, top: 8, jacket: 3, shoes: 24 } }
+const PI=(cat,re)=>PRODUCTS.findIndex(p=>p.cat===cat&&re.test(p.name)); const READY_OUTFITS = [
+  { id: 'outing', name: 'خروجة', note: 'وايد ليج + قطيفة + جلد', pieces: { bottom: PI('PANTS',/وايد ليج/), top: PI('Shirts',/قطيفه/), jacket: PI('JACKET',/جلد مستورد/), shoes: PI('shoes',/بيض/) } },
+  { id: 'uni', name: 'جامعة', note: 'شروال + هودي خفيف', pieces: { bottom: PI('SWEATPANTS',/رقم 3/), top: PI('HOODIE',/ربع سوسته/), jacket: PI('JACKET',/جبردين سوفت/), shoes: PI('shoes',/بيض/) } },
+  { id: 'winter', name: 'شتاء تقيل', note: 'هودي + بافر منفوخ', pieces: { bottom: PI('SWEATPANTS',/STWD/), top: PI('HOODIE',/سوسته كامله/), jacket: PI('JACKET',/بافر/), shoes: PI('shoes',/اسود/) } }
 ];
 let activeOutfit = null;
 /* لوحة ستايلينج واحدة: قطع مقصوصة الخلفية (assets/tryon) مترتبة ككولاج على خلفية موحدة.
