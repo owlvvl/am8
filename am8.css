@@ -834,3 +834,5 @@ img.sb-piece{object-fit:contain!important;height:auto!important}
 .sb-empty{color:#8a7f70!important}
 img.sb-piece{filter:drop-shadow(0 6px 10px rgba(23,19,16,.20)) drop-shadow(0 0 1px rgba(23,19,16,.22))}
 @media(max-width:640px){.styleboard,#styleBoard{max-width:min(80vw,320px)}}
+
+@media(max-width:800px){#styleBoard.styleboard{width:min(80vw,320px)!important;max-width:min(80vw,320px)!important;margin-inline:auto!important;border-radius:18px!important}}
