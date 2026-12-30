@@ -7,51 +7,36 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Delete old test products and clean repo
+      - name: Clean old test products from repo
         env:
           KEY: ${{ secrets.EASYORDERS_API_KEY }}
         run: |
           python3 - <<'PY'
-          import json,os,re,sys,urllib.request,urllib.error
-          API='https://api.easy-orders.net/api/v1/external-apps/products'
-          H={'Api-Key':os.environ['KEY'],'Accept':'application/json'}
-          def req(method,url):
-              r=urllib.request.Request(url,headers=H,method=method)
-              try:
-                  with urllib.request.urlopen(r,timeout=60) as x: return x.status,x.read().decode()[:500]
-              except urllib.error.HTTPError as e: return e.code,e.read().decode()[:500]
-          def fetch():
-              s,b=req('GET',API+'?page=1&limit=100')
-              print('fetch status',s)
-              d=json.loads(b) if False else None
-              # refetch full body
-              r=urllib.request.Request(API+'?page=1&limit=100',headers=H)
-              with urllib.request.urlopen(r,timeout=60) as x: d=json.load(x)
-              items=d if isinstance(d,list) else (d.get('data') or d.get('products') or [])
-              if isinstance(items,dict): items=items.get('data') or []
-              return items
-          items=fetch(); print('fetched before',len(items),[p.get('slug') for p in items if 'owlvvl' in str(p.get('slug'))])
-          old=[p for p in items if p.get('slug') in ('owlvvl-test-hoodie','owlvvl-test-jacket')]
-          for p in old:
-              s,b=req('DELETE',API+'/'+str(p.get('id')))
-              print('DELETE',p.get('slug'),p.get('id'),s,b)
-          items=fetch(); slugs=[p.get('slug') for p in items]
-          print('fetched after',len(items),[s for s in slugs if 'owlvvl' in str(s)])
+          import json,os,re,sys,urllib.request
+          API='https://api.easy-orders.net/api/v1/external-apps/products?page=1&limit=100'
+          r=urllib.request.Request(API,headers={'Api-Key':os.environ['KEY'],'Accept':'application/json'})
+          with urllib.request.urlopen(r,timeout=60) as x: d=json.load(x)
+          items=d if isinstance(d,list) else (d.get('data') or d.get('products') or [])
+          if isinstance(items,dict): items=items.get('data') or []
+          print('fetched',len(items))
+          for p in items:
+              if 'owlvvl' in str(p.get('slug')):
+                  print(p.get('slug'),{k:p.get(k) for k in p if k not in ('description','images','variants','thumb')})
+          slugs=[p.get('slug') for p in items]
           if any(s in slugs for s in ('owlvvl-test-hoodie','owlvvl-test-jacket')):
-              print('OLD STILL PRESENT - repo untouched'); sys.exit(1)
+              print('OLD STILL FETCHED - repo untouched'); sys.exit(1)
           src=open('am8.js',encoding='utf-8').read()
           m=re.search(r'const PRODUCTS = (\[.*?\]);',src,re.S)
           prods=json.loads(m.group(1)); print('PRODUCTS before',len(prods))
           prods=[p for p in prods if p.get('slug') not in ('owlvvl-test-hoodie','owlvvl-test-jacket')]
           print('PRODUCTS after',len(prods))
           src=src[:m.start(1)]+json.dumps(prods,ensure_ascii=False)+src[m.end(1):]
-          src=re.sub(r'(?m)^\s*(26|27): \{ file: abs\(\'assets/tryon/(?:auto-owlvvl-test-(?:hoodie|jacket)|worn-(?:hoodie|jacket))[^\n]*\n','',src)
-          src=re.sub(r'(?m)^[^\n]*(?:owlvvl-test-hoodie|owlvvl-test-jacket|worn-hoodie|worn-jacket)[^\n]*\n','',src) if 'owlvvl-test-' in src else src
+          src=re.sub(r'(?m)^[^\n]*(?:owlvvl-test-hoodie|owlvvl-test-jacket|worn-hoodie|worn-jacket)[^\n]*\n','',src)
           open('am8.js','w',encoding='utf-8').write(src)
-          for f in ['auto-owlvvl-test-hoodie.webp','auto-owlvvl-test-hoodie-under-p24.webp','auto-owlvvl-test-jacket.webp','worn-hoodie.webp','worn-jacket.webp','hem-owlvvl-test-hoodie.webp','hem-owlvvl-test-jacket.webp']:
+          for f in ['auto-owlvvl-test-hoodie.webp','auto-owlvvl-test-hoodie-under-p24.webp','auto-owlvvl-test-jacket.webp','worn-hoodie.webp','worn-jacket.webp']:
               p='assets/tryon/'+f
               if os.path.exists(p): os.remove(p); print('removed',p)
-          print('remaining owlvvl-test refs',src.count('owlvvl-test-'))
+          print('remaining owlvvl-test- refs',src.count('owlvvl-test-'))
           PY
       - name: Commit cleanup
         run: |
