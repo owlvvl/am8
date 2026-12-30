@@ -542,8 +542,8 @@ document.addEventListener('error', e => { if (e.target.tagName === 'IMG') miss(e
 root.querySelectorAll('img').forEach(im => { if (im.complete && !im.naturalWidth) miss(im); });
 /* ===== try-on outfit builder (all 26 pieces) ===== */
 const TRYON = {
-  27: { file: abs('assets/tryon/auto-owlvvl-test-jacket.webp'), type: 'jacket', z: 4 },
-  26: { file: abs('assets/tryon/auto-owlvvl-test-hoodie.webp'), type: 'top', z: 3 },
+  27: { file: abs('assets/tryon/auto-owlvvl-test-jacket.webp'), worn: abs('assets/tryon/worn-jacket.webp'), type: 'jacket', z: 4 },
+  26: { file: abs('assets/tryon/auto-owlvvl-test-hoodie.webp'), worn: abs('assets/tryon/worn-hoodie.webp'), type: 'top', z: 3 },
   9:  { file: abs('assets/tryon/p00.webp'), type: 'bottom', z: 2 },
   10: { file: abs('assets/tryon/p02.webp'), type: 'bottom', z: 2 },
   11: { file: abs('assets/tryon/p03.webp'), type: 'bottom', z: 2 },
@@ -608,12 +608,12 @@ function layerSrc(i) {
   if (TRYON[i].type === 'top' && worn.jacket === 5) return TRYON[i].file.replace('.webp', '-under-p24.webp');
   return TRYON[i].file;
 }
-function syncLayers() {
+function syncLayers() {   const stageIdx = (worn.jacket != null && TRYON[worn.jacket] && TRYON[worn.jacket].worn) ? worn.jacket : (worn.top != null && TRYON[worn.top] && TRYON[worn.top].worn) ? worn.top : null;   const baseImg = root.querySelector('#modelBox > img');   if (baseImg) { const target = stageIdx != null ? TRYON[stageIdx].worn : abs('assets/tryon/base.webp'); if (baseImg.getAttribute('src') !== target) baseImg.src = target; }
   wornIdx().forEach(i => ensureLayer(i));
   Object.keys(layerEls).forEach(k => {
     const i = +k, el = layerEls[i], src = layerSrc(i);
     if (el.getAttribute('src') !== src) el.src = src;
-    el.classList.toggle('on', worn[TRYON[i].type] === i); el.style.transform = (TRYON[i].type==='top' && worn.jacket!=null && worn.jacket!==5) ? 'scaleX(.92)' : ''; el.style.transformOrigin='50% 14%';
+    el.classList.toggle('on', worn[TRYON[i].type] === i && i !== stageIdx); el.style.transform = (TRYON[i].type==='top' && worn.jacket!=null && worn.jacket!==5) ? 'scaleX(.92)' : ''; el.style.transformOrigin='50% 14%';
   });
 }
 function wornIdx() { return Object.values(worn).filter(i => i != null); }
