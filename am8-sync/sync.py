@@ -234,7 +234,7 @@ def main():
                     p["gallery"] = imgs; p["img"] = imgs[0]
                     changed.append(slug + " gallery")
             if imgs and str(p.get('img','')).startswith('http') and CAT_TYPE.get(p.get('cat')) in ('top','jacket') and not re.search(rf"(?m)^\s*{p['i']}:\s*\{{[^}}]*worn:", src):
-                        worn = make_worn(imgs[0], slug)
+                    worn = make_worn(imgs[0], slug)
                     if worn:
                         src = re.sub(rf"(?m)^(\s*{p['i']}:\s*\{{ file: abs\('[^']+'\), )", rf"\1worn: abs('{worn}'), ", src, count=1)
                         changed.append(slug + ' worn')
