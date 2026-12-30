@@ -689,18 +689,18 @@ function renderBoard() {
     if (!board.isConnected || board.__sbTok !== tok) return;
     const W = Math.round(board.clientWidth) || 320;
     const ins = Math.round(W * 0.032), contentW = W - 2 * ins;
-    const TW = Math.min(138, Math.round(W * 0.40)), TH = 32, TG = 4, footH = 44;
+    const TW = Math.min(112, Math.round(W * 0.32)), TH = 32, TG = 4, footH = 44;
     const RG = Math.round(W * 0.022), HEAD = Math.round(W * 0.105), FOOTG = Math.round(W * 0.030);
     /* a piece is sized by its rendered BODY HEIGHT within its category, and a shoe by its width,
        so differently framed products read as one system on the board */
-    const SB_H = { jacket: 0.40, suit: 0.56, top: 0.34, bottom: 0.42 };
+    const SB_H = { jacket: 0.46, suit: 0.60, top: 0.38, bottom: 0.48 };
     const SB_WMAX = { jacket: 0.58, suit: 0.64, top: 0.54, bottom: 0.46 };
     const items = list.map((o, k) => {
       const c = cuts[k], p = PRODUCTS[o.i];
       const ar = c ? c.w / c.h : 0.8;
       let w, h;
       if (o.zone === 'shoes') {
-        w = 0.32 * W; h = w / ar;
+        w = 0.37 * W; h = w / ar;
         if (h > 0.20 * W) { h = 0.20 * W; w = h * ar; }
       } else {
         h = (SB_H[o.zone] || 0.40) * W; w = h * ar;
@@ -731,7 +731,7 @@ function renderBoard() {
     const maxX = Math.max.apply(null, items.map(it => it.x + it.w));
     const dx = Math.round(W / 2 - (minX + maxX) / 2);
     const footTop = Math.round(y + FOOTG);
-    board.style.height = (footTop + footH) + 'px';
+    board.style.height = (window.innerWidth <= 800 ? W : footTop + footH) + 'px';
     const total = items.reduce((s, it) => s + it.p.price, 0);
     board.innerHTML = '<div class="sb-head"><span class="sb-mark">A M 8</span>' +
       '<span class="sb-title" dir="rtl">لوحة الستايلينج<span class="sb-season">شتاء 2027</span></span></div>' +
