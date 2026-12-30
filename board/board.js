@@ -14,6 +14,7 @@
   /* ?raw=1 forces the generic photo cut on the original product photo instead of the pre-cut
      asset - that is how the fallback path is tested against real catalogue photos. */
   const RAW = new URLSearchParams(location.search).has('raw');
+  const ALL = new URLSearchParams(location.search).has('all');
   const THUMB = p => (RAW ? p.img : (p.tryon || p.img));
   const byId = i => PIECES.find(p => p.i === i) || null;
 
@@ -346,7 +347,62 @@
     return [[0, 1], [2, 3]];
   }
 
+
+  /* the whole catalogue on one page: every product, same rules, no tags */
+  function layoutAll() {
+    const W = Math.round(board.getBoundingClientRect().width);
+    const ins = Math.round(MARGIN * W);
+    const contentW = W - 2 * ins;
+    stage.innerHTML = '';
+    const cols = 3, gut = Math.round(0.038 * W);
+    const cellW = (contentW - gut * (cols - 1)) / cols;
+    const items = PIECES.map(p => ({ p: p, im: CUTS.get('cut:' + p.i) || null })).filter(it => it.im);
+    const BASE = { jacket: 0.470, top: 0.400, bottom: 0.380, suit: 0.470 };
+    items.forEach(it => {
+      if (it.p.zone === 'shoes') {
+        let w = 0.330 * 0.80 * W, h = w * (it.im.h / it.im.w);
+        if (h > 0.230 * 0.80 * W) { h = 0.230 * 0.80 * W; w = h * (it.im.w / it.im.h); }
+        it.w = w; it.h = h; return;
+      }
+      const b = (BASE[it.p.zone] || 0.40) * 0.62;
+      let h = b * W, w = h * (it.im.w / it.im.h);
+      if (w > cellW * 0.94) { w = cellW * 0.94; h = w * (it.im.h / it.im.w); }
+      it.w = w; it.h = h;
+    });
+    const tl = document.querySelector('.corner.tl'), tr = document.querySelector('.corner.tr');
+    const foot = document.getElementById('footrow');
+    const insetY = Math.round(ins * 0.66);
+    [tl, tr].forEach(el => { if (el) el.style.top = insetY + 'px'; });
+    if (tl) tl.style.left = ins + 'px';
+    if (tr) tr.style.right = ins + 'px';
+    foot.style.paddingLeft = ins + 'px'; foot.style.paddingRight = ins + 'px';
+    foot.style.paddingBottom = insetY + 'px';
+    const headH = Math.max(tl ? tl.offsetHeight : 0, tr ? tr.offsetHeight : 0);
+    const cntEl = document.getElementById('count'), totalEl = document.getElementById('total');
+    cntEl.innerHTML = '<span dir="rtl" style="unicode-bidi:isolate">' + items.length + ' قطعة</span>';
+    totalEl.innerHTML = '';
+    let y = Math.round(headH + HEADGAP * W);
+    for (let r = 0; r * cols < items.length; r++) {
+      const row = items.slice(r * cols, r * cols + cols);
+      const rowH = Math.max.apply(null, row.map(it => it.h));
+      row.forEach((it, ci) => {
+        const cx = ins + cellW * (ci + 0.5) + gut * ci;
+        const cv = document.createElement('canvas');
+        cv.className = 'piece'; cv.width = it.im.w; cv.height = it.im.h;
+        cv.style.width = it.w.toFixed(1) + 'px'; cv.style.height = it.h.toFixed(1) + 'px';
+        cv.style.left = Math.round(cx - it.w / 2) + 'px';
+        cv.style.top = Math.round(y + (rowH - it.h) / 2) + 'px';
+        cv.getContext('2d').drawImage(it.im.cv, 0, 0);
+        stage.appendChild(cv);
+      });
+      y += rowH + Math.round(0.030 * W);
+    }
+    const H = Math.round(y + FOOTGAP * W * 0.5) + foot.offsetHeight;
+    board.style.height = H + 'px';
+  }
+
   function layout() {
+    if (ALL) return layoutAll();
     const W = Math.round(board.getBoundingClientRect().width);
     const sel = CANON.filter(z => state[z] != null).map(z => byId(state[z])).filter(Boolean);
     stage.innerHTML = '';
@@ -388,9 +444,14 @@
        so differently framed sources read as one system; width is clamped so a wide piece cannot
        collide with its neighbour */
     const SIZE = { jacket: { h: 0.470, wmax: 0.520 }, top: { h: 0.400, wmax: 0.470 },
-                   bottom: { h: 0.380, wmax: 0.380 }, suit: { h: 0.470, wmax: 0.470 },
-                   shoes: { h: 0.150, wmax: 0.400 } };
+                   bottom: { h: 0.380, wmax: 0.380 }, suit: { h: 0.470, wmax: 0.470 } };
+    const SHOE_W = 0.330, SHOE_HMAX = 0.230;   /* a shoe is sized by its width, never its height */
     items.forEach(it => {
+      if (it.p.zone === 'shoes') {
+        let w = SHOE_W * W, h = w * (it.im.h / it.im.w);
+        if (h > SHOE_HMAX * W) { h = SHOE_HMAX * W; w = h * (it.im.w / it.im.h); }
+        it.w = w; it.h = h; it.k = w / it.im.w; return;
+      }
       const s = SIZE[it.p.zone] || SIZE.top;
       let h = s.h * W, w = h * (it.im.w / it.im.h);
       if (w > s.wmax * W) { w = s.wmax * W; h = w * (it.im.h / it.im.w); }
@@ -511,7 +572,7 @@
   }
 
   function boot() {
-    const need = CANON.map(z => byId(state[z])).filter(Boolean);
+    const need = ALL ? PIECES.slice() : CANON.map(z => byId(state[z])).filter(Boolean);
     Promise.all(need.map(p => cut(p))).then(() => { layout(); setTimeout(layout, 400); });
   }
 
