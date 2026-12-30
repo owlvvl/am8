@@ -840,3 +840,5 @@ img.sb-piece{filter:drop-shadow(0 6px 10px rgba(23,19,16,.20)) drop-shadow(0 0 1
 /* footer clears fixed mobile bottom nav so Powered by OWLVVL is fully visible */
 @media(max-width:800px){footer{padding-bottom:calc(118px + env(safe-area-inset-bottom,0px))!important}}
 footer a[href*="owlvvl.github.io"]{text-decoration:none;font-weight:700}
+
+@media(max-width:800px){.am8-powered{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important}}
