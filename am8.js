@@ -1,4 +1,4 @@
-(function(root){window.addEventListener('error',e=>{document.title='ERR:'+e.message;});
+(function(root){
 'use strict';
 
 /* جدول المقاسات — بدّله بجدول المحل من هنا */
@@ -613,7 +613,7 @@ function syncLayers() {   const stageIdx = (worn.jacket != null && TRYON[worn.ja
   Object.keys(layerEls).forEach(k => {
     const i = +k, el = layerEls[i], src = layerSrc(i);
     if (el.getAttribute('src') !== src) el.src = src;
-    el.classList.toggle('on', worn[TRYON[i].type] === i && i !== stageIdx && !(stageIdx != null && stageIdx === worn.jacket && TRYON[i].type === 'top')); el.style.transform = (TRYON[i].type==='top' && worn.jacket!=null && worn.jacket!==5) ? 'scaleX(.92)' : ''; el.style.transformOrigin='50% 14%'; /* waist tucks under the hem: feathered mask (transparent above hem, opaque 2.5% below) + soft hem shadow, no hard straight cut, no grey shorts showing through */ el.style.clipPath = ''; el.style.webkitMaskImage=''; el.style.maskImage=''; if (TRYON[i].type === 'bottom' && i === worn.bottom) { let sh = root.querySelector('#waistShadow'); if (!sh) { sh = document.createElement('div'); sh.id = 'waistShadow'; $('#modelBox').append(sh); } sh.style.cssText = 'position:absolute;left:36.5%;width:27%;top:' + hem + '%;height:3.4%;z-index:3;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.30),rgba(0,0,0,.12) 45%,transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(to right,transparent,#000 18%,#000 82%,transparent);transition:opacity .35s;opacity:0'; }
+    el.classList.toggle('on', worn[TRYON[i].type] === i && i !== stageIdx && !(stageIdx != null && stageIdx === worn.jacket && TRYON[i].type === 'top')); el.style.transform = (TRYON[i].type==='top' && worn.jacket!=null && worn.jacket!==5) ? 'scaleX(.92)' : ''; el.style.transformOrigin='50% 14%'; /* waist tucks under the hem: feathered mask (transparent above hem, opaque 2.5% below) + soft hem shadow, no hard straight cut, no grey shorts showing through */ el.style.clipPath = ''; el.style.webkitMaskImage=''; el.style.maskImage=''; if (TRYON[i].type === 'bottom' && i === worn.bottom) { let sh = root.querySelector('#waistShadow'); if (!sh) { sh = document.createElement('div'); sh.id = 'waistShadow'; $('#modelBox').append(sh); } sh.style.cssText = 'position:absolute;left:36.5%;width:27%;top:50.5%;height:3.4%;z-index:3;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.30),rgba(0,0,0,.12) 45%,transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(to right,transparent,#000 18%,#000 82%,transparent);transition:opacity .35s;opacity:0'; }
   });
 }
 function wornIdx() { return Object.values(worn).filter(i => i != null); }
