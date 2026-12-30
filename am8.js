@@ -542,7 +542,7 @@ document.addEventListener('error', e => { if (e.target.tagName === 'IMG') miss(e
 root.querySelectorAll('img').forEach(im => { if (im.complete && !im.naturalWidth) miss(im); });
 /* ===== try-on outfit builder (all 26 pieces) ===== */
 const TRYON = {
-  28: { file: abs('assets/tryon/auto-owlvvl-test2-pants.webp'), type: 'bottom', z: 2 },
+  28: { file: abs('assets/tryon/auto-owlvvl-test2-pants.webp'), worn: abs('assets/tryon/worn-owlvvl-test2-pants.webp'), type: 'bottom', z: 2 },
   27: { file: abs('assets/tryon/auto-owlvvl-test2-hoodie.webp'), worn: abs('assets/tryon/worn-owlvvl-test2-hoodie.webp'), type: 'top', z: 3 },
   26: { file: abs('assets/tryon/auto-owlvvl-test2-jacket.webp'), worn: abs('assets/tryon/worn-owlvvl-test2-jacket.webp'), type: 'jacket', z: 4 },
   9:  { file: abs('assets/tryon/p00.webp'), type: 'bottom', z: 2 },
