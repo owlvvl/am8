@@ -637,7 +637,7 @@ function renderBoard() {
     const pos = suit ? 'suit' : k;
     if (i == null || !PRODUCTS[i]) return '<div class="board-piece piece-' + pos + ' empty" data-slot="' + k + '"><span class="board-empty">' + label + '</span></div>';
     const p = PRODUCTS[i];
-    const cut = TRYON[i] && TRYON[i].file ? abs('assets/tryon/' + TRYON[i].file) : p.img;
+    const cut = TRYON[i] && TRYON[i].file ? abs(TRYON[i].file.includes('/') ? TRYON[i].file : 'assets/tryon/' + TRYON[i].file) : p.img;
     return '<div class="board-piece piece-' + pos + '" data-slot="' + k + '">' +
       '<img src="' + cut + '" data-fallback="' + p.img + '" alt="' + esc(p.name) + '" decoding="async">' +
       '<span class="board-badge"><b>' + esc(p.name) + '</b><i>' + fmt(p.price) + ' ج.م</i></span></div>';
@@ -647,7 +647,7 @@ function renderBoard() {
     loadCutout(src).then(cv => {
       if (!im.isConnected) return;
       if (cv) { im.src = cv.toDataURL('image/png'); im.classList.add('ready'); }
-      else { im.classList.add('fallback', 'ready'); }
+      else { im.src = im.dataset.fallback; im.classList.add('fallback', 'ready'); }
     });
   });
 }
@@ -773,7 +773,7 @@ async function outfitImageBlob() {
   for (let n = 0; n < BOARD_SLOTS.length; n++) {
     const k = BOARD_SLOTS[n][0], i = slots[n]; if (i == null) continue;
     const L = LAYOUT[(k === 'jacket' && worn.suit != null) ? 'suit' : k];
-    const src = TRYON[i] && TRYON[i].file ? abs('assets/tryon/' + TRYON[i].file) : PRODUCTS[i].img;
+    const src = TRYON[i] && TRYON[i].file ? abs(TRYON[i].file.includes('/') ? TRYON[i].file : 'assets/tryon/' + TRYON[i].file) : PRODUCTS[i].img;
     try {
       const im = await loadCutout(src) || await loadImg(src);
       const imgW = (L.w * W) / L.cw, imgH = imgW * (im.height / im.width);
