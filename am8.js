@@ -590,6 +590,44 @@ const READY_OUTFITS = [
 let activeOutfit = null;
 /* لوحة ستايلينج واحدة: قطع مقصوصة الخلفية (assets/tryon) مترتبة ككولاج على خلفية موحدة.
    الجاكت والهودي فوق بتداخل بسيط، البنطلون تحت، الشوز في ركن — والسوت يظهر في مكان الجاكت والبنطلون. */
+/* صور القطع خلفيتها كريمي مبنية فيها — بنولّد القص في المتصفح: غمر من الحواف بلون الخلفية
+   وتحويلها لشفافة، والنتيجة تتخزن في كاش عشان التبديل يبقى فوري. */
+const cutoutCache = new Map();
+function loadCutout(src) {
+  if (cutoutCache.has(src)) return cutoutCache.get(src);
+  const job = new Promise(resolve => {
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = () => {
+      try {
+        const w = 640, h = Math.round(w * im.height / im.width);
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        const cx = cv.getContext('2d'); cx.drawImage(im, 0, 0, w, h);
+        const data = cx.getImageData(0, 0, w, h), px = data.data;
+        const corner = (x0, y0) => { let r = 0, g = 0, b = 0, n = 0;
+          for (let y = y0; y < y0 + 6; y++) for (let x = x0; x < x0 + 6; x++) { const o = (y * w + x) * 4; r += px[o]; g += px[o + 1]; b += px[o + 2]; n++; }
+          return [r / n, g / n, b / n]; };
+        const cs = [corner(0, 0), corner(w - 6, 0), corner(0, h - 6), corner(w - 6, h - 6)];
+        const bg = [0, 1, 2].map(c => cs.reduce((s, v) => s + v[c], 0) / 4);
+        const dist = o => Math.hypot(px[o] - bg[0], px[o + 1] - bg[1], px[o + 2] - bg[2]);
+        const seen = new Uint8Array(w * h), stack = [];
+        for (let x = 0; x < w; x++) { stack.push(x, (h - 1) * w + x); }
+        for (let y = 0; y < h; y++) { stack.push(y * w, y * w + w - 1); }
+        while (stack.length) {
+          const p = stack.pop(); if (seen[p]) continue; seen[p] = 1;
+          const o = p * 4, d = dist(o); if (d > 46) continue;
+          px[o + 3] = d <= 18 ? 0 : Math.min(255, (d - 18) / 28 * 255);
+          const x = p % w, y = (p / w) | 0;
+          if (x > 0) stack.push(p - 1); if (x < w - 1) stack.push(p + 1);
+          if (y > 0) stack.push(p - w); if (y < h - 1) stack.push(p + w);
+        }
+        cx.putImageData(data, 0, 0); resolve(cv);
+      } catch (e) { resolve(null); }
+    };
+    im.onerror = () => resolve(null);
+    im.src = src;
+  });
+  cutoutCache.set(src, job); return job;
+}
 const BOARD_SLOTS = [['top', 'هودي / تيشيرت'], ['jacket', 'جاكت'], ['bottom', 'بنطلون'], ['shoes', 'شوز']];
 function renderBoard() {
   const board = $('#styleBoard'); if (!board) return;
@@ -605,7 +643,12 @@ function renderBoard() {
       '<span class="board-badge"><b>' + esc(p.name) + '</b><i>' + fmt(p.price) + ' ج.م</i></span></div>';
   }).join('');
   board.querySelectorAll('img[data-fallback]').forEach(im => {
-    im.onerror = () => { im.onerror = null; im.classList.add('fallback'); im.src = im.dataset.fallback; };
+    const src = im.getAttribute('src');
+    loadCutout(src).then(cv => {
+      if (!im.isConnected) return;
+      if (cv) { cv.toBlob(b => { if (b && im.isConnected) { im.src = URL.createObjectURL(b); im.classList.add('ready'); } }, 'image/png'); }
+      else { im.classList.add('fallback', 'ready'); }
+    });
   });
 }
 function wornIdx() { return Object.values(worn).filter(i => i != null); }
@@ -732,7 +775,7 @@ async function outfitImageBlob() {
     const L = LAYOUT[(k === 'jacket' && worn.suit != null) ? 'suit' : k];
     const src = TRYON[i] && TRYON[i].file ? abs('assets/tryon/' + TRYON[i].file) : PRODUCTS[i].img;
     try {
-      const im = await loadImg(src);
+      const im = await loadCutout(src) || await loadImg(src);
       const imgW = (L.w * W) / L.cw, imgH = imgW * (im.height / im.width);
       ctx.drawImage(im, L.x * W - L.cx * imgW, L.y * boxH - L.cy * imgH, imgW, imgH);
     } catch (e) { /* صورة قطعة ما اتحملتش: مكانها يفضل فاضي على اللوحة */ }
