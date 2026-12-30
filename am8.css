@@ -847,3 +847,6 @@ footer a[href*="owlvvl.github.io"]{text-decoration:none;font-weight:700}
 @media(max-width:800px){.styleboard,#styleBoard,.boardwrap{position:static!important;top:auto!important;z-index:auto!important}}
 .styleboard .sb-tag{font-size:10.5px!important;padding:2px 7px;max-width:36%}
 .styleboard .sb-tag .nm,.styleboard .sb-tag .pr{font-size:10.5px}
+
+/* mobile split: top half = white clothes area full section width, bottom half = selection; title area stays dark; board static, never sticky/floating */
+@media(max-width:800px){#fit{background:transparent!important}#fit .shead h2,#fit .shead p,#fit h2{color:#f6f2ea!important}#styleBoard.styleboard{position:static!important;top:auto!important;z-index:auto!important;width:100%!important;max-width:100%!important;margin-inline:0!important;border-radius:18px!important}}
