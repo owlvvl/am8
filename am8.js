@@ -823,7 +823,7 @@ function applyOutfit(id) {
 }
 renderBoard();
 renderTryon();
-document.querySelectorAll('.trust > div').forEach(d => { const b = d.querySelector('b'), p = d.querySelector('p'); if (!b || !p) return; const det = document.createElement('details'); det.className = 'trustitem'; const sum = document.createElement('summary'); sum.appendChild(b); det.appendChild(sum); det.appendChild(p); d.replaceWith(det); }); $('#stripAll').onclick = () => {
+root.querySelectorAll('.trust > div').forEach(d => { const b = d.querySelector('b'), p = d.querySelector('p'); if (!b || !p) return; const det = document.createElement('details'); det.className = 'trustitem'; const sum = document.createElement('summary'); sum.appendChild(b); det.appendChild(sum); det.appendChild(p); d.replaceWith(det); }); $('#stripAll').onclick = () => {
   Object.keys(worn).forEach(t => { worn[t] = null; });
   activeOutfit = null;
   renderBoard();
