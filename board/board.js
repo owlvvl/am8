@@ -215,7 +215,7 @@
      slot: the piece takes its category's width and the row is built around it. */
   const MARGIN = 0.048;    // board inset, all four sides
   const GUTTER = 0.05;     // between the two columns
-  const SCALE = { jacket: 0.440, top: 0.390, bottom: 0.290, shoes: 0.320 };  // rendered width / board width
+  const SCALE = { jacket: 0.440, top: 0.390, bottom: 0.290, shoes: 0.335 };  // rendered width / board width
   const TAG_GAP = 9;       // piece bottom -> tag top
   const ROWGAP = 0.035;    // tag row -> next piece row
   const HEADGAP = 0.030;   // header block -> first piece row
@@ -312,6 +312,13 @@
       y += TAG_GAP + tagH;
       if (ri < rows.length - 1) y += rowGap;
     });
+
+    /* the widest row is not symmetric on its own (the jacket is wider than the shirt), so the whole
+       group is shifted until its bounding box sits on the board's optical centre */
+    const minX = Math.min.apply(null, placed.map(it => it.x));
+    const maxX = Math.max.apply(null, placed.map(it => it.x + it.w));
+    const dx = Math.round(W / 2 - (minX + maxX) / 2);
+    if (dx) placed.forEach(it => { it.x += dx; it.cx += dx; it.slot.x += dx; it.tag.x += dx; });
 
     const footTop = Math.round(y + FOOTGAP * W);
     const H = footTop + footH;
