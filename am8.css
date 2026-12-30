@@ -850,3 +850,24 @@ footer a[href*="owlvvl.github.io"]{text-decoration:none;font-weight:700}
 
 /* mobile split: top half = white clothes area full section width, bottom half = selection; title area stays dark; board static, never sticky/floating */
 @media(max-width:800px){#fit{background:transparent!important}#fit .shead h2,#fit .shead p,#fit h2{color:#f6f2ea!important}#styleBoard.styleboard{position:static!important;top:auto!important;z-index:auto!important;width:100%!important;max-width:100%!important;margin-inline:0!important;border-radius:18px!important}}
+
+/* video fixes: mobile summary rebuilt, choice cards unclipped, category cards clear */
+@media(max-width:800px){
+.fitsummary{width:100%;box-sizing:border-box;overflow:hidden}
+.wornlist{display:block}
+.wornrow{display:grid!important;grid-template-columns:56px minmax(0,1fr) auto;align-items:start;gap:10px;padding:12px 2px;box-sizing:border-box}
+.wornrow>*{min-width:0}
+.wornthumb{width:56px;height:68px;object-fit:contain;border-radius:10px;background:#efe9dd}
+.wornrow b{font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.wornrow .wp{margin:0;font-weight:800;white-space:nowrap}
+.fitsizes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.fitsizes button{min-width:40px;padding:6px 10px}
+.sizenote.warn{display:block;width:100%;box-sizing:border-box;white-space:normal;word-break:normal;overflow-wrap:break-word;writing-mode:horizontal-tb;line-height:1.6;font-size:12.5px}
+.trypieces{padding-inline:16px!important;scroll-padding-inline:16px;box-sizing:border-box}
+.trypiece{flex:0 0 138px}
+.trypiece b{padding:8px 8px 2px;line-height:1.45;font-size:13px}
+.trypiece small,.trypiece .wear{padding-inline:8px;line-height:1.55;font-size:11.5px}
+.cats{gap:10px}
+.cat img{object-fit:contain!important;background:#efe9dd;padding:8px;box-sizing:border-box}
+.cat small,.cat .cnt,.cat .count{font-size:13px!important;font-weight:800;opacity:1!important;color:#ffb37a}
+}
