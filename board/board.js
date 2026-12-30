@@ -19,98 +19,126 @@
   const board = document.getElementById('board');
   const stage = document.getElementById('stage');
 
-  /* ---------------- his photo, prepared ----------------
-     His thumbnails are a cream card with the product photo inside it. Nothing is cut: the photo
-     rectangle is found inside the card, and if its own background is bright but not neutral
-     (his product shots sit on a warm 255/253/250 white) it is white-point corrected so the
-     rectangle edge cannot show against the white ground. A photo whose background is not white
-     at all (the worn-shoe shots on a wood floor) is left exactly as it is. */
-  const PHOTOS = new Map(), LOADING = new Map();
+  /* ---------------- cutting a piece out of its own photo ----------------
+     Nothing is composited from another frame: the garment comes out of his own product photo.
+     Product shots sit on a white card, so they key by distance from white and every enclosed
+     region is filled back in (the white tee under the maroon shirt, the grey waistband on the
+     trousers). The three shoe shots are lifestyle photos on a wood floor; the shoe is the only
+     low-saturation thing in the frame, so those key by saturation and any component shorter than
+     13% of the frame (the burned-in logo) is dropped. */
+  const CUTS = new Map(), LOADING = new Map();
 
-  function photoFrom(im) {
+  function smoothstep(x, e0, e1) { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); }
+
+  function fillEnclosed(m, w, h) {
+    const out = new Uint8Array(w * h), q = [];
+    for (let x = 0; x < w; x++) { if (!m[x]) { out[x] = 1; q.push(x); } if (!m[(h - 1) * w + x]) { out[(h - 1) * w + x] = 1; q.push((h - 1) * w + x); } }
+    for (let y = 0; y < h; y++) { if (!m[y * w]) { out[y * w] = 1; q.push(y * w); } if (!m[y * w + w - 1]) { out[y * w + w - 1] = 1; q.push(y * w + w - 1); } }
+    while (q.length) {
+      const i = q.pop(), x = i % w, y = (i - x) / w;
+      if (x > 0 && !m[i - 1] && !out[i - 1]) { out[i - 1] = 1; q.push(i - 1); }
+      if (x < w - 1 && !m[i + 1] && !out[i + 1]) { out[i + 1] = 1; q.push(i + 1); }
+      if (y > 0 && !m[i - w] && !out[i - w]) { out[i - w] = 1; q.push(i - w); }
+      if (y < h - 1 && !m[i + w] && !out[i + w]) { out[i + w] = 1; q.push(i + w); }
+    }
+    for (let i = 0; i < m.length; i++) if (!m[i] && !out[i]) m[i] = 1;
+  }
+
+  function cutFrom(im) {
     const W = im.naturalWidth || im.width, H = im.naturalHeight || im.height;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const cx = cv.getContext('2d', { willReadFrequently: true });
     cx.drawImage(im, 0, 0);
     const d = cx.getImageData(0, 0, W, H), px = d.data;
-    const card = [px[0], px[1], px[2]];          // the card colour, from its own corner
-    const isCard = j => Math.abs(px[j] - card[0]) < 10 && Math.abs(px[j + 1] - card[1]) < 10 && Math.abs(px[j + 2] - card[2]) < 10;
-
-    const rows = new Int32Array(H), cols = new Int32Array(W);
-    for (let y = 0; y < H; y++) {
-      for (let x = 0; x < W; x++) {
-        if (!isCard((y * W + x) * 4)) { rows[y]++; cols[x]++; }
-      }
-    }
-    let y0 = 0, y1 = H - 1, x0 = 0, x1 = W - 1;
-    while (y0 < H - 1 && rows[y0] < W * 0.5) y0++;
-    while (y1 > y0 && rows[y1] < W * 0.5) y1--;
-    while (x0 < W - 1 && cols[x0] < (y1 - y0) * 0.5) x0++;
-    while (x1 > x0 && cols[x1] < (y1 - y0) * 0.5) x1--;
-    const w = x1 - x0 + 1, h = y1 - y0 + 1;
-    if (w < 40 || h < 40) return null;
-
-    /* the photo's own background, sampled from a thin ring just inside its edge */
-    let r = 0, g = 0, b = 0, n = 0;
-    for (let x = x0; x <= x1; x++) {
-      for (const y of [y0 + 1, y0 + 3, y1 - 3, y1 - 1]) {
-        const j = (y * W + x) * 4; r += px[j]; g += px[j + 1]; b += px[j + 2]; n++;
-      }
-    }
-    for (let y = y0; y <= y1; y++) {
-      for (const x of [x0 + 1, x0 + 3, x1 - 3, x1 - 1]) {
-        const j = (y * W + x) * 4; r += px[j]; g += px[j + 1]; b += px[j + 2]; n++;
-      }
-    }
-    const mr = r / n, mg = g / n, mb = b / n;
-    const bright = Math.min(mr, mg, mb) > 225;    // a white-ish background that can be matched
-    const gr = bright ? 255 / Math.max(mr, 1) : 1;
-    const gg = bright ? 255 / Math.max(mg, 1) : 1;
-    const gb = bright ? 255 / Math.max(mb, 1) : 1;
-
-    const out = document.createElement('canvas'); out.width = w; out.height = h;
-    const ox = out.getContext('2d');
-    ox.putImageData(d, -x0, -y0);
-    if (bright) {
-      const id = ox.getImageData(0, 0, w, h), q = id.data;
-      for (let i = 0; i < q.length; i += 4) {
-        q[i] = Math.min(255, q[i] * gr);
-        q[i + 1] = Math.min(255, q[i + 1] * gg);
-        q[i + 2] = Math.min(255, q[i + 2] * gb);
-      }
-      ox.putImageData(id, 0, 0);
-    }
-    /* where the garment actually sits inside its photo: pixels that differ from the photo's own
-       background. A lifestyle shot on a wood floor has no such reference, so its rect is the box. */
-    let gbox = { x: 0, y: 0, w: w, h: h };
-    if (bright) {
-      const q = ox.getImageData(0, 0, w, h).data;
-      let gx0 = w, gy0 = h, gx1 = -1, gy1 = -1;
-      for (let y = 0; y < h; y++) {
-        for (let x = 0; x < w; x++) {
-          const j = (y * w + x) * 4;
-          const dmin = Math.min(q[j], q[j + 1], q[j + 2]);
-          if (dmin < 232) { if (x < gx0) gx0 = x; if (x > gx1) gx1 = x; if (y < gy0) gy0 = y; if (y > gy1) gy1 = y; }
+    let white = 0;
+    for (let j = 0; j < px.length; j += 4) if (px[j] > 240 && px[j + 1] > 240 && px[j + 2] > 238) white++;
+    const product = white / (W * H) > 0.25;
+    const alpha = new Float32Array(W * H);
+    if (product) {
+      for (let i = 0, j = 0; i < W * H; i++, j += 4) alpha[i] = smoothstep(255 - Math.min(px[j], px[j + 1], px[j + 2]), 8, 26);
+      const m = new Uint8Array(W * H);
+      for (let i = 0; i < W * H; i++) m[i] = alpha[i] > 0.5 ? 1 : 0;
+      fillEnclosed(m, W, H);
+      for (let i = 0; i < W * H; i++) if (m[i] && alpha[i] < 0.5) alpha[i] = 1;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {           /* 1.5 px ramp */
+        const i = y * W + x;
+        if (alpha[i] > 0.5) {
+          let mn = alpha[i];
+          if (x > 0) mn = Math.min(mn, alpha[i - 1]);
+          if (x < W - 1) mn = Math.min(mn, alpha[i + 1]);
+          if (y > 0) mn = Math.min(mn, alpha[i - W]);
+          if (y < H - 1) mn = Math.min(mn, alpha[i + W]);
+          alpha[i] = 0.55 + 0.45 * mn;
         }
       }
-      if (gx1 > gx0 && gy1 > gy0) gbox = { x: gx0, y: gy0, w: gx1 - gx0 + 1, h: gy1 - gy0 + 1 };
+    } else {
+      const m = new Uint8Array(W * H);
+      for (let i = 0, j = 0; i < W * H; i++, j += 4) {
+        const r = px[j], g = px[j + 1], b = px[j + 2];
+        const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+        m[i] = ((mx ? (mx - mn) / mx : 0) < 0.20 && mx > 105) ? 1 : 0;
+      }
+      const seen = new Uint8Array(W * H), keep = new Uint8Array(W * H), stack = [];
+      for (let i = 0; i < W * H; i++) {
+        if (!m[i] || seen[i]) continue;
+        stack.length = 0; stack.push(i); seen[i] = 1;
+        const comp = []; let minY = H, maxY = 0;
+        while (stack.length) {
+          const k = stack.pop(); comp.push(k);
+          const x = k % W, y = (k - x) / W;
+          if (y < minY) minY = y; if (y > maxY) maxY = y;
+          if (x > 0 && m[k - 1] && !seen[k - 1]) { seen[k - 1] = 1; stack.push(k - 1); }
+          if (x < W - 1 && m[k + 1] && !seen[k + 1]) { seen[k + 1] = 1; stack.push(k + 1); }
+          if (y > 0 && m[k - W] && !seen[k - W]) { seen[k - W] = 1; stack.push(k - W); }
+          if (y < H - 1 && m[k + W] && !seen[k + W]) { seen[k + W] = 1; stack.push(k + W); }
+        }
+        if (maxY - minY > H * 0.13 && comp.length > W * H * 0.004) comp.forEach(k => { keep[k] = 1; });
+      }
+      fillEnclosed(keep, W, H);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {           /* 1.5 px ramp */
+        const i = y * W + x;
+        if (!keep[i]) { alpha[i] = 0; continue; }
+        let mn = 1;
+        if (x > 0 && !keep[i - 1]) mn = 0;
+        if (x < W - 1 && !keep[i + 1]) mn = 0;
+        if (y > 0 && !keep[i - W]) mn = 0;
+        if (y < H - 1 && !keep[i + W]) mn = 0;
+        alpha[i] = mn ? 1 : 0.55;
+      }
     }
-    return { cv: out, w: w, h: h, white: bright, bg: [Math.round(mr), Math.round(mg), Math.round(mb)], gb: gbox };
+    for (let i = 0, j = 3; i < W * H; i++, j += 4) px[j] = (alpha[i] * 255) | 0;
+    return d;
   }
 
-  function photo(p) {
+  function trim(d) {
+    const W = d.width, H = d.height, px = d.data;
+    let x0 = W, y0 = H, x1 = -1, y1 = -1;
+    for (let y = 0; y < H; y++) {
+      const r = y * W;
+      for (let x = 0; x < W; x++) {
+        if (px[(r + x) * 4 + 3] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      }
+    }
+    if (x1 < 0) return null;
+    const w = x1 - x0 + 1, h = y1 - y0 + 1;
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    cv.getContext('2d').putImageData(d, -x0, -y0);
+    return { cv: cv, w: w, h: h };
+  }
+
+  function cut(p) {
     const src = THUMB(p);
-    if (PHOTOS.has(src)) return Promise.resolve(PHOTOS.get(src));
+    if (CUTS.has(src)) return Promise.resolve(CUTS.get(src));
     if (!LOADING.has(src)) {
       LOADING.set(src, new Promise(res => {
         const im = new Image();
         im.crossOrigin = 'anonymous';
         im.onload = () => {
           let r = null;
-          try { r = photoFrom(im); } catch (e) { r = null; }
-          PHOTOS.set(src, r); res(r);
+          try { const d = cutFrom(im); r = d ? trim(d) : null; } catch (e) { r = null; }
+          CUTS.set(src, r); res(r);
         };
-        im.onerror = () => { PHOTOS.set(src, null); res(null); };
+        im.onerror = () => { CUTS.set(src, null); res(null); };
         im.src = src;
       }));
     }
@@ -152,95 +180,98 @@
 
   let LAST = null;
 
-  /* One grid, one scale rule, one tag rule - the same in every state. */
-  const MARGIN = 0.055;                    // outer margin, both sides
-  const GUTTER = 0.05;                     // between columns and between rows
-  const SCALE = { top: 0.455, jacket: 0.455, bottom: 0.315, shoes: 0.300 };  // garment width / board width
+  /* One grid, one scale rule per category, one tag rule - identical in every state. */
+  const MARGIN = 0.055;
+  const GUTTER = 0.05;
+  const SCALE = { top: 0.400, jacket: 0.400, bottom: 0.290, shoes: 0.270 };  // garment width / board width
+  const TAG_GAP = 9;
 
-  function bandFrac(H) {
-    const f = document.querySelector('.corner.bl');
-    const fh = f ? f.offsetHeight : 0;
-    return Math.max(MARGIN * 1.9, (fh + H * 0.070) / H);
-  }
-
-  function slotsFor(n, W, H, band) {
-    const x0 = MARGIN * W, x1 = W - MARGIN * W;
-    const y0 = band * H, y1 = H - band * H;
-    const gx = GUTTER * W, gy = GUTTER * H;
-    const colW = (x1 - x0 - gx) / 2, rowH = (y1 - y0 - gy) / 2;
-    const cA = x0 + colW / 2, cB = x1 - colW / 2;
-    const rA = y0 + rowH / 2, rB = y1 - rowH / 2;
-    const cx = W / 2, cy = (y0 + y1) / 2;
-    if (n <= 1) return [{ x: cx, y: cy, side: 'L' }];
-    if (n === 2) return [{ x: cA, y: cy, side: 'L' }, { x: cB, y: cy, side: 'R' }];
-    if (n === 3) return [{ x: cA, y: rA, side: 'L' }, { x: cB, y: rA, side: 'R' }, { x: cx, y: rB, side: 'L' }];
-    return [{ x: cA, y: rA, side: 'L' }, { x: cB, y: rA, side: 'R' }, { x: cA, y: rB, side: 'L' }, { x: cB, y: rB, side: 'R' }];
+  function bands(W, H) {
+    const tag = document.querySelector('.tag');
+    const tagH = tag ? tag.offsetHeight : 13;
+    const foot = document.querySelector('.corner.bl');
+    const footH = foot ? foot.offsetHeight : 38;
+    const head = document.querySelector('.corner.tr');
+    const headH = head ? head.offsetHeight : 31;
+    const top = (headH + 22) / H;
+    const bot = (footH + TAG_GAP + tagH + 18) / H;
+    return { top: top, bot: bot, tagH: tagH };
   }
 
   function layout() {
     const r = board.getBoundingClientRect(), W = r.width, H = r.height;
     const sel = CANON.filter(z => state[z] != null).map(z => byId(state[z])).filter(Boolean);
-    const band = bandFrac(H);
-    const slots = slotsFor(sel.length, W, H, band);
+    const bd = bands(W, H);
     stage.innerHTML = '';
-    document.getElementById('count').innerHTML = sel.length ? '<bdi>' + sel.length + '</bdi> <bdi>قطع</bdi>' : 'لوحة فاضية';
+    document.getElementById('count').innerHTML = sel.length ? '<bdi>٤</bdi>' : 'لوحة فاضية';
+    document.getElementById('count').innerHTML = sel.length ? '<span dir="rtl" style="unicode-bidi:isolate">' + ['٠','١','٢','٣','٤'][sel.length] + ' قطع</span>' : 'لوحة فاضية';
     if (!sel.length) { document.getElementById('total').innerHTML = ''; return; }
 
-    const items = sel.map((p, i) => ({ p: p, slot: slots[i], im: PHOTOS.get(THUMB(p)) || null })).filter(it => it.im);
+    const items = sel.map(p => ({ p: p, im: CUTS.get(THUMB(p)) || null })).filter(it => it.im);
     if (!items.length) return;
 
-    /* one scale per category, from the garment's own size in its photo, not from the slot */
-    items.forEach(it => {
-      const target = (SCALE[it.p.zone] || 0.40) * W;
-      it.k = target / it.im.gb.w;
-      it.gw = it.im.gb.w * it.k;
-      it.gh = it.im.gb.h * it.k;
-      it.w = it.im.w * it.k;
-      it.h = it.im.h * it.k;
+    const n = items.length, rows = n <= 2 ? 1 : 2, cols = n === 1 ? 1 : 2;
+    const x0 = MARGIN * W, x1 = W - MARGIN * W;
+    const y0 = bd.top * H, y1 = H - bd.bot * H;
+    const gx = GUTTER * W, gy = TAG_GAP + bd.tagH + 10;
+    const colW = (x1 - x0 - (cols - 1) * gx) / cols;
+    const rowH = (y1 - y0 - (rows - 1) * gy) / rows;
+
+    const slots = [];
+    for (let ri = 0; ri < rows; ri++) {
+      for (let ci = 0; ci < cols; ci++) {
+        if (slots.length >= n) break;
+        const x = x0 + ci * (colW + gx);
+        const y = y0 + ri * (rowH + gy);
+        slots.push({ x: x, y: y, w: colW, h: rowH });
+      }
+    }
+    /* the last piece on a 3-piece board takes the whole second row */
+    if (n === 3) slots[2] = { x: x0, y: y0 + rowH + gy, w: x1 - x0, h: rowH };
+
+    items.forEach((it, i) => {
+      const sl = slots[i];
+      const target = (SCALE[it.p.zone] || 0.38) * W;
+      it.k = Math.min(target / it.im.w, (sl.h * 0.97) / it.im.h);
+      it.w = it.im.w * it.k; it.h = it.im.h * it.k;
+      it.slot = sl;
     });
 
-    /* the garment box sits on the slot; the photo rect follows it */
-    items.forEach(it => {
-      it.gx = it.slot.x - it.gw / 2;
-      it.gy = it.slot.y - it.gh / 2;
-    });
     /* centre the group on the board */
-    const ux0 = Math.min.apply(null, items.map(it => it.gx));
-    const ux1 = Math.max.apply(null, items.map(it => it.gx + it.gw));
-    const uy0 = Math.min.apply(null, items.map(it => it.gy));
-    const uy1 = Math.max.apply(null, items.map(it => it.gy + it.gh));
-    let dx = W / 2 - (ux0 + ux1) / 2, dy = (band * H + (H - band * H)) / 2 - (uy0 + uy1) / 2;
-    dx = Math.max(MARGIN * W - ux0, Math.min(dx, W - MARGIN * W - ux1));
-    dy = Math.max(band * H - uy0, Math.min(dy, H - band * H - uy1));
-    items.forEach(it => {
-      it.gx += dx; it.gy += dy;
-      it.x = it.gx - it.im.gb.x * it.k;
-      it.y = it.gy - it.im.gb.y * it.k;
-    });
+    const bx0 = Math.min.apply(null, items.map(it => it.slot.x + (it.slot.w - it.w) / 2));
+    const bx1 = Math.max.apply(null, items.map(it => it.slot.x + (it.slot.w + it.w) / 2));
+    const by0 = Math.min.apply(null, items.map(it => it.slot.y + (it.slot.h - it.h) / 2));
+    const by1 = Math.max.apply(null, items.map(it => it.slot.y + (it.slot.h + it.h) / 2));
+    const dx = W / 2 - (bx0 + bx1) / 2;
+    const dy = (y0 + y1) / 2 - (by0 + by1) / 2;
 
     let total = 0;
     items.forEach(it => {
       total += it.p.price;
+      const x = it.slot.x + (it.slot.w - it.w) / 2 + dx;
+      const y = it.slot.y + (it.slot.h - it.h) / 2 + dy;
+      it.x = x; it.y = y;
       const cv = document.createElement('canvas');
       cv.className = 'piece'; cv.width = it.im.w; cv.height = it.im.h;
       cv.style.width = it.w + 'px'; cv.style.height = it.h + 'px';
-      cv.style.left = it.x + 'px'; cv.style.top = it.y + 'px';
+      cv.style.left = x + 'px'; cv.style.top = y + 'px';
       cv.getContext('2d').drawImage(it.im.cv, 0, 0);
       stage.appendChild(cv);
     });
 
-    /* one tag rule: same box for every tag, hung on the outer side of the garment box, same gap.
-       If that position cannot fit for every piece in this state, every tag moves below its piece
-       instead - the rule changes for all of them, never for one. */
-    const TW = Math.round(W * 0.205), LEAD = 9;
-    const mk = (it) => {
+    /* one tag rule: fixed box, centred under its piece, clear of the whole slot */
+    const TW = Math.round(W * 0.215);
+    items.forEach(it => {
       const tag = document.createElement('div');
       tag.className = 'tag';
-      tag.dir = 'rtl';
+      tag.setAttribute('dir', 'rtl');
       tag.style.width = TW + 'px';
       stage.appendChild(tag);
       let nm = it.p.name;
-      const setTxt = () => { tag.innerHTML = '<bdi class="nm">' + nm + '</bdi><bdi class="pr">' + it.p.price + '</bdi><bdi class="cur">ج.م</bdi>'; };
+      const setTxt = () => {
+        tag.innerHTML = '<span class="nm">' + nm + '</span>' +
+          '<span class="pr" dir="rtl" style="unicode-bidi:isolate">' + it.p.price + ' ج.م</span>';
+      };
       setTxt();
       for (let g = 0; g < 16 && tag.scrollWidth > TW; g++) {
         if (nm.indexOf(' ') > 0) nm = nm.slice(0, nm.lastIndexOf(' '));
@@ -248,57 +279,29 @@
         else break;
         setTxt();
       }
-      return tag;
-    };
-    const place = (it, tag, below) => {
-      const tw = TW, th = tag.offsetHeight;
-      if (!below) {
-        const left = it.slot.side === 'L' ? it.gx - LEAD - tw : it.gx + it.gw + LEAD;
-        return { x: left, y: it.gy + it.gh * 0.14, w: tw, h: th, side: it.slot.side };
-      }
-      const left = it.gx + (it.gw - tw) / 2;
-      return { x: left, y: it.gy + it.gh + LEAD, w: tw, h: th, side: 'B' };
-    };
-    const tags = items.map(it => mk(it));
-    let below = false;
-    items.forEach((it, i) => {
-      const q = place(it, tags[i], false);
-      if (q.x < 4 || q.x + q.w > W - 4 || q.y + q.h > H - 4) below = true;
-    });
-    items.forEach((it, i) => {
-      const tag = tags[i], q = place(it, tag, below);
-      tag.style.left = Math.round(q.x) + 'px';
-      tag.style.top = Math.round(q.y) + 'px';
-      tag.className = 'tag hang-' + (q.side === 'L' ? 'l' : q.side === 'R' ? 'r' : 'b');
-      const ln = document.createElement('i');
-      ln.className = 'lead';
-      if (q.side !== 'B') {
-        ln.style.left = (q.side === 'L' ? q.x + q.w : it.gx + it.gw) + 'px';
-        ln.style.top = (q.y + q.h / 2 - 0.5) + 'px';
-        ln.style.width = LEAD + 'px';
-      } else {
-        ln.style.left = (q.x + q.w / 2) + 'px';
-        ln.style.top = (it.gy + it.gh) + 'px';
-        ln.style.height = LEAD + 'px';
-      }
-      stage.appendChild(ln);
-      it.tag = q;
+      const th = tag.offsetHeight;
+      let tx = it.slot.x + (it.slot.w - TW) / 2 + dx;
+      let ty = it.slot.y + it.slot.h + TAG_GAP + dy;
+      tx = Math.max(6, Math.min(tx, W - 6 - TW));
+      ty = Math.min(ty, H - 6 - th);
+      tag.style.left = Math.round(tx) + 'px';
+      tag.style.top = Math.round(ty) + 'px';
+      it.tag = { x: tx, y: ty, w: TW, h: th };
     });
 
     window.__boardMeasure = () => {
       const b = board.getBoundingClientRect(), f = document.querySelector('.corner.bl').getBoundingClientRect();
       return {
         W: Math.round(b.width), H: Math.round(b.height), footTop: Math.round(f.top - b.top),
-        below: below,
         pieces: items.map(it => ({
           name: it.p.name, zone: it.p.zone, k: +it.k.toFixed(4),
-          g: { x: Math.round(it.gx), y: Math.round(it.gy), w: Math.round(it.gw), h: Math.round(it.gh) },
-          tag: { x: Math.round(it.tag.x), y: Math.round(it.tag.y), w: Math.round(it.tag.w), h: Math.round(it.tag.h), side: it.tag.side },
-          white: it.im.white, bg: it.im.bg
+          x: Math.round(it.x), y: Math.round(it.y), w: Math.round(it.w), h: Math.round(it.h),
+          slot: { x: Math.round(it.slot.x + dx), y: Math.round(it.slot.y + dy), w: Math.round(it.slot.w), h: Math.round(it.slot.h) },
+          tag: { x: Math.round(it.tag.x), y: Math.round(it.tag.y), w: Math.round(it.tag.w), h: Math.round(it.tag.h) }
         }))
       };
     };
-    document.getElementById('total').innerHTML = '<bdi>' + total + '</bdi> <bdi>ج.م</bdi>';
+    document.getElementById('total').innerHTML = '<span dir="rtl" style="unicode-bidi:isolate">' + total + ' ج.م</span>';
   }
 
   function renderTabs() {
@@ -329,7 +332,7 @@
 
   function boot() {
     const need = CANON.map(z => byId(state[z])).filter(Boolean);
-    Promise.all(need.map(p => photo(p))).then(() => { layout(); setTimeout(layout, 400); });
+    Promise.all(need.map(p => cut(p))).then(() => { layout(); setTimeout(layout, 400); });
   }
 
   window.addEventListener('resize', layout);
@@ -340,7 +343,7 @@
     state: state,
     layout: function () {
       const need = CANON.map(z => byId(state[z])).filter(Boolean);
-      return Promise.all(need.map(p => photo(p))).then(layout);
+      return Promise.all(need.map(p => cut(p))).then(layout);
     },
     tab: t => { tab = t; renderTabs(); renderPick(); }
   };

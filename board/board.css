@@ -15,7 +15,7 @@ body { font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif
 .board {
   position: relative;
   width: 100%;
-  aspect-ratio: 0.82;
+  aspect-ratio: 0.72;
   border-radius: 16px;
   overflow: hidden;
   isolation: isolate;
@@ -30,12 +30,14 @@ body { font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif
   display: block;
   max-width: none;
   pointer-events: none;
+  filter: drop-shadow(0 7px 9px rgba(92, 72, 48, .20)) drop-shadow(0 2px 3px rgba(92, 72, 48, .12));
 }
 
 /* the tag: small, one line, hung in the margin beside its piece */
 .tag {
   position: absolute; z-index: 3;
-  display: inline-flex; align-items: center; justify-content: center; gap: 3px; overflow: hidden;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; overflow: hidden;
+  unicode-bidi: isolate;
   padding: 2px 5px;
   background: var(--acc); color: #fff;
   border-radius: 3px;
@@ -46,9 +48,6 @@ body { font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif
 .tag .nm { font-weight: 700; }
 .tag .pr { font-weight: 600; opacity: .92; }
 .tag .cur { font-weight: 600; opacity: .82; font-size: 6.5px; }
-.tag.hang-l { transform: rotate(-2deg); transform-origin: right center; }
-.tag.hang-r { transform: rotate(2deg); transform-origin: left center; }
-.tag.hang-b { transform: none; }
 .lead {
   position: absolute; z-index: 2; display: block;
   background: #c9c2b6; width: 9px; height: 1px;
