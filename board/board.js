@@ -137,11 +137,14 @@
          little past it. On a two-piece board the height cap above applies instead. */
       const flat = bh / bw < 0.62;                      // a pair of sneakers, a flat lay object
       const kFit = Math.min(cw * 0.90 / bw, ch * 0.90 / bh);
-      const k = sel.length === 2 ? Math.min(kFit, hMin * 1.15 / bh) : Math.min(kFit, K * 1.35);
+      /* a flat item takes its cell width instead of the common scale, so it never reads as a
+         small object in a big empty box */
+      const k = flat ? Math.min(cw * 0.96 / bw, ch * 0.96 / bh)
+        : (sel.length === 2 ? Math.min(kFit, hMin * 1.15 / bh) : Math.min(kFit, K * 1.35));
       const gx = b.x * W + (cw - bw * k) / 2;          // garment box inside the board
-      /* a flat item sits on the bottom of its cell, so the sneakers land in the corner next to
-         the trousers' hem instead of floating in the middle of a big empty box */
-      const gy = flat ? b.y * H + ch - bh * k - ch * 0.05 : b.y * H + (ch - bh * k) / 2;
+      /* a flat item sits a little below the cell's centre, so the sneakers land in the corner
+         rather than floating in the middle of the box */
+      const gy = flat ? b.y * H + (ch - bh * k) / 2 + ch * 0.10 : b.y * H + (ch - bh * k) / 2;
       const cv = document.createElement('canvas');
       cv.className = 'piece'; cv.width = FR.w; cv.height = FR.h;
       cv.style.width = (FR.w * k) + 'px'; cv.style.height = (FR.h * k) + 'px';
@@ -172,7 +175,9 @@
       const anchor = gx + bw * k * (side === 'L' ? 0.06 : 0.94);
       let tleft = side === 'L' ? anchor - tw : anchor;
       tleft = Math.max(5, Math.min(tleft, W - 5 - tw));
-      let ttop = gy + bh * k * 0.08;
+      /* a flat garment is only a few pixels tall, so its tag rests just above it rather than
+         across the shoe */
+      let ttop = flat ? gy - th - 3 : gy + bh * k * 0.08;
       ttop = Math.max(34, Math.min(ttop, H - 20 - th));
       tag.style.left = tleft + 'px';
       tag.style.top = ttop + 'px';
