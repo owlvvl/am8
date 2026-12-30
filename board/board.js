@@ -198,6 +198,19 @@
      photo is classified: a studio shot on an off-white card keys by luminance with enclosed holes
      refilled; a lifestyle shot keys by saturation with small components dropped. Anything that does
      not survive the quality gate falls back to the same deliberate tile for every photo. */
+  /* the residue test: a cut that kept its background shows up as a bbox whose border lines are
+     mostly opaque. A real garment touches its bbox on a handful of pixels per side, not most of them. */
+  function edgeBlock(cv) {
+    const w = cv.width, h = cv.height;
+    const cx = cv.getContext('2d', { willReadFrequently: true });
+    const px = cx.getImageData(0, 0, w, h).data;
+    const op = (x, y) => px[(y * w + x) * 4 + 3] > 128 ? 1 : 0;
+    let top = 0, bot = 0, lft = 0, rgt = 0;
+    for (let x = 0; x < w; x++) { top += op(x, 0); bot += op(x, h - 1); }
+    for (let y = 0; y < h; y++) { lft += op(0, y); rgt += op(w - 1, y); }
+    return Math.max(top / w, bot / w, lft / h, rgt / h);
+  }
+
   function autoCut(im, precut) {
     const W = im.naturalWidth || im.width, H = im.naturalHeight || im.height;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -216,8 +229,8 @@
       const t = trim(out);
       if (t) {
         const frac = t.w * t.h / (W * H);
-        /* gate: a real silhouette, not the whole frame and not a sliver */
-        if (frac > 0.10 && frac < 0.94) return { cv: t.cv, w: t.w, h: t.h, mode: 'cut' };
+        /* gate 1: a real silhouette, not the whole frame and not a sliver */
+        if (frac > 0.10 && frac < 0.80 && edgeBlock(t.cv) < 0.55) return { cv: t.cv, w: t.w, h: t.h, mode: 'cut' };
       }
     }
     return tile(im, W, H);
