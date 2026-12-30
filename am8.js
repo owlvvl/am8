@@ -1,4 +1,4 @@
-(function(root){
+(function(root){window.addEventListener('error',e=>{document.title='ERR:'+e.message;});
 'use strict';
 
 /* جدول المقاسات — بدّله بجدول المحل من هنا */
