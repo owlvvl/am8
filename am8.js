@@ -728,7 +728,7 @@ function renderBoard() {
       y += TG + TH;
       if (ri < rows.length - 1) y += RG;
     });
-    items.forEach(it=>{if(it.zone==='shoes'){it.tagSide='right';it.tagY=Math.max(HEAD+4,Math.round(it.y-TH-6));}if(it.zone==='bottom'){it.tagY=Math.max(HEAD+4,Math.round(it.tagY-W*0.09));}}); const minX = Math.min.apply(null, items.map(it => it.x));
+    if(window.innerWidth<=800){items.forEach(it=>{const pos={jacket:[0.30,0.10],top:[0.70,0.10],bottom:[0.50,0.40],shoes:[0.68,0.72],suit:[0.50,0.10]}[it.zone];if(pos){it.cx=Math.round(W*pos[0]);it.x=Math.round(it.cx-it.w/2);it.y=Math.round(W*pos[1]);}});}items.forEach(it=>{if(it.zone==='shoes'){it.tagSide='right';it.tagY=window.innerWidth<=800?Math.round(W*0.60):Math.max(HEAD+4,Math.round(it.y-TH-6));}if(it.zone==='bottom'){it.tagSide='left';it.tagY=window.innerWidth<=800?Math.round(W*0.42):Math.max(HEAD+4,Math.round(it.tagY-W*0.09));}}); const minX = Math.min.apply(null, items.map(it => it.x));
     const maxX = Math.max.apply(null, items.map(it => it.x + it.w));
     const dx = Math.round(W / 2 - (minX + maxX) / 2);
     const footTop = Math.round(y + FOOTG);
