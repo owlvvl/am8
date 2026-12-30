@@ -36,15 +36,90 @@
   const slots = {};
 
   DRAW.forEach(z => {
-    const im = document.createElement('img');
-    im.className = 'piece';
-    im.style.zIndex = ZORDER[z];
-    im.style.display = 'none';
-    im.decoding = 'async';
-    im.draggable = false;
-    layers.appendChild(im);
-    slots[z] = im;
+    const cv = document.createElement('canvas');
+    cv.className = 'piece';
+    cv.width = FR.w; cv.height = FR.h;
+    cv.style.zIndex = ZORDER[z];
+    cv.style.display = 'none';
+    cv.style.opacity = 0;
+    cv.style.transition = 'opacity .28s ease';
+    layers.appendChild(cv);
+    slots[z] = cv;
   });
+
+  /* ---- cut-out cleanup -------------------------------------------------------
+     The files in assets/tryon are already transparent 1024x1536 renders, so nothing
+     has to be keyed. What they do carry is a baked light rim: the outer 1-2 px of the
+     silhouette are fully opaque and much lighter than the garment (p00's rim ring
+     averages luminance 172 against an interior of 25). On a dark board that rim reads
+     as a cheap white outline. So: erode the alpha by 2 px so the rim drops off, then
+     feather 1 px. The garment's own colour is never touched, and thin details inside
+     the silhouette survive because only the outer edge moves. */
+  const CLEAN = new Map(), LOADING = new Map();
+  function cleanData(im) {
+    const W = im.naturalWidth || im.width, H = im.naturalHeight || im.height, n = W * H;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const cx = cv.getContext('2d', { willReadFrequently: true });
+    cx.drawImage(im, 0, 0);
+    const d = cx.getImageData(0, 0, W, H), px = d.data;
+    const a0 = new Uint8Array(n), a1 = new Uint8Array(n), a2 = new Uint8Array(n), a3 = new Uint8Array(n);
+    for (let i = 0, j = 3; i < n; i++, j += 4) a0[i] = px[j];
+    for (let y = 0; y < H; y++) {            // horizontal min, radius 2
+      const r = y * W;
+      for (let x = 0; x < W; x++) {
+        let m = a0[r + x], v;
+        v = a0[r + (x > 1 ? x - 2 : 0)]; if (v < m) m = v;
+        v = a0[r + (x > 0 ? x - 1 : 0)]; if (v < m) m = v;
+        v = a0[r + (x < W - 1 ? x + 1 : W - 1)]; if (v < m) m = v;
+        v = a0[r + (x < W - 2 ? x + 2 : W - 1)]; if (v < m) m = v;
+        a1[r + x] = m;
+      }
+    }
+    for (let y = 0; y < H; y++) {            // vertical min, radius 2
+      for (let x = 0; x < W; x++) {
+        let m = a1[y * W + x], v;
+        v = a1[(y > 1 ? y - 2 : 0) * W + x]; if (v < m) m = v;
+        v = a1[(y > 0 ? y - 1 : 0) * W + x]; if (v < m) m = v;
+        v = a1[(y < H - 1 ? y + 1 : H - 1) * W + x]; if (v < m) m = v;
+        v = a1[(y < H - 2 ? y + 2 : H - 1) * W + x]; if (v < m) m = v;
+        a2[y * W + x] = m;
+      }
+    }
+    for (let y = 0; y < H; y++) {            // feather horizontally
+      const r = y * W;
+      for (let x = 0; x < W; x++) {
+        const l = a2[r + (x > 0 ? x - 1 : 0)], c = a2[r + x], rr = a2[r + (x < W - 1 ? x + 1 : W - 1)];
+        a3[r + x] = (l + 2 * c + rr) >> 2;
+      }
+    }
+    for (let y = 0; y < H; y++) {            // feather vertically
+      for (let x = 0; x < W; x++) {
+        const u = a3[(y > 0 ? y - 1 : 0) * W + x], c = a3[y * W + x], dn = a3[(y < H - 1 ? y + 1 : H - 1) * W + x];
+        a2[y * W + x] = (u + 2 * c + dn) >> 2;
+      }
+    }
+    for (let i = 0, j = 3; i < n; i++, j += 4) px[j] = a2[i];
+    return d;
+  }
+  function paint(z, p) {
+    const cv = slots[z], cx = cv.getContext('2d');
+    const src = ASSET(p);
+    if (CLEAN.has(src)) { cx.putImageData(CLEAN.get(src), 0, 0); cv.style.opacity = 1; return; }
+    cv.style.opacity = 0;
+    if (!LOADING.has(src)) {
+      LOADING.set(src, new Promise(res => {
+        const im = new Image();
+        im.onload = () => { try { const d = cleanData(im); CLEAN.set(src, d); res(d); } catch (e) { res(null); } };
+        im.onerror = () => res(null);
+        im.src = src;
+      }));
+    }
+    cv.dataset.pending = src;
+    LOADING.get(src).then(d => {
+      if (cv.dataset.pending !== src) return;
+      if (d) { cx.putImageData(d, 0, 0); cv.style.opacity = 1; }
+    });
+  }
 
   /* reference width per zone = median cut-out bbox width of that zone, used only as a guard so a
      future cut-out framed differently gets normalized instead of landing at the wrong size */
@@ -66,9 +141,8 @@
       const im = slots[z];
       const p = state[z] != null ? byId(state[z]) : null;
       if (!p) { im.style.display = 'none'; return; }
-      const src = ASSET(p);
-      if (im.getAttribute('src') !== src) im.setAttribute('src', src);
       im.style.display = 'block';
+      paint(z, p);
       im.style.left = f.x0 + 'px';
       im.style.top = f.y0 + 'px';
       im.style.width = FR.w * f.k + 'px';
@@ -154,7 +228,7 @@
 
   window.addEventListener('resize', place);
   if (window.ResizeObserver) new ResizeObserver(place).observe(board);
-  PIECES.forEach(p => { const im = new Image(); im.src = ASSET(p); });   // warm the cache
+  PIECES.forEach(p => { const im = new Image(); im.src = ASSET(p); });   // warm the raw files
   renderTabs();
   sync();
 
