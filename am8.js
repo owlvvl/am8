@@ -613,7 +613,7 @@ function syncLayers() {   const stageIdx = (worn.jacket != null && TRYON[worn.ja
   Object.keys(layerEls).forEach(k => {
     const i = +k, el = layerEls[i], src = layerSrc(i);
     if (el.getAttribute('src') !== src) el.src = src;
-    el.classList.toggle('on', worn[TRYON[i].type] === i && i !== stageIdx && !(stageIdx === worn.jacket && i === worn.top && TRYON[i].worn)); el.style.transform = (TRYON[i].type==='top' && worn.jacket!=null && worn.jacket!==5) ? 'scaleX(.92)' : ''; el.style.transformOrigin='50% 14%'; el.style.clipPath = (stageIdx != null && TRYON[i].type === 'bottom') ? 'inset(54.5% 0 0 0)' : '';
+    el.classList.toggle('on', worn[TRYON[i].type] === i && i !== stageIdx && !(stageIdx === worn.jacket && i === worn.top && TRYON[i].worn)); el.style.transform = (TRYON[i].type==='top' && worn.jacket!=null && worn.jacket!==5) ? 'scaleX(.92)' : ''; el.style.transformOrigin='50% 14%'; el.style.clipPath = (stageIdx != null && TRYON[i].type === 'bottom') ? (stageIdx === 26 ? 'inset(50.7% 0 0 0)' : 'inset(50.1% 0 0 0)') : '';
   });
 }
 function wornIdx() { return Object.values(worn).filter(i => i != null); }
