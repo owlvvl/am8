@@ -710,3 +710,23 @@ img{max-width:100%}
   .trytabs button{flex:0 0 auto}
   .trypiece{flex-basis:104px}
 }
+
+/* ===== لوحة الستايلينج (نسخة البورد الأبيض) — أرضية بيضا، قطع مقصوصة، ظل واحد، تاج واحد ===== */
+.styleboard{aspect-ratio:auto!important;background:#fff!important;border:1px solid #e6e1d8!important;
+  border-radius:16px!important;box-shadow:0 10px 26px rgba(90,76,56,.10);min-height:210px}
+.styleboard::before,.styleboard::after{content:none!important;display:none!important}
+.styleboard .sb-piece{position:absolute;display:block;pointer-events:none;
+  filter:drop-shadow(0 7px 9px rgba(92,72,48,.20)) drop-shadow(0 2px 3px rgba(92,72,48,.12))}
+.styleboard .sb-tag{position:absolute;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  overflow:hidden;unicode-bidi:isolate;padding:2px 5px;background:#ff5800;color:#fff;border-radius:3px;
+  font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;font-size:7px;font-weight:700;line-height:1.25;
+  white-space:nowrap;box-shadow:0 2px 6px rgba(120,70,20,.18)}
+.styleboard .sb-tag .nm{font-weight:700}
+.styleboard .sb-tag .pr{font-weight:600;opacity:.92}
+.styleboard .sb-foot{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;
+  justify-content:space-between;gap:12px;direction:ltr;pointer-events:none}
+.styleboard .sb-lbl{display:block;font-size:8.5px;color:#9a938a}
+.styleboard .sb-tot{font-family:Alexandria,sans-serif;font-size:11px;font-weight:700;color:#1b1916}
+.styleboard .sb-cnt{font-size:9px;color:#9a938a}
+.styleboard .sb-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  color:#9a938a;font-size:12px;text-align:center;padding:0 20px}

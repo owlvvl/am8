@@ -630,25 +630,130 @@ function loadCutout(src) {
   cutoutCache.set(src, job); return job;
 }
 const BOARD_SLOTS = [['top', 'هودي / تيشيرت'], ['jacket', 'جاكت'], ['bottom', 'بنطلون'], ['shoes', 'شوز']];
+const SB_SCALE = { jacket: 0.440, suit: 0.440, top: 0.390, bottom: 0.290, shoes: 0.335 };
+const SB_CACHE = new Map();
+
+/* القطع عندها ألفا أصلاً؛ بنقصّ بس الحواف الشفافة عشان المقاس يتحسب على القطعة نفسها */
+function sbTrim(src) {
+  if (SB_CACHE.has(src)) return SB_CACHE.get(src);
+  const job = new Promise(res => {
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const w = im.naturalWidth, h = im.naturalHeight;
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        const cx = cv.getContext('2d', { willReadFrequently: true });
+        cx.drawImage(im, 0, 0);
+        const d = cx.getImageData(0, 0, w, h), px = d.data;
+        let x0 = w, y0 = h, x1 = -1, y1 = -1;
+        for (let y = 0; y < h; y++) {
+          const r = y * w;
+          for (let x = 0; x < w; x++) if (px[(r + x) * 4 + 3] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        }
+        if (x1 < 0) { res(null); return; }
+        const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+        const out = document.createElement('canvas'); out.width = bw; out.height = bh;
+        out.getContext('2d').drawImage(cv, x0, y0, bw, bh, 0, 0, bw, bh);
+        res({ url: out.toDataURL('image/png'), w: bw, h: bh });
+      } catch (e) { res(null); }
+    };
+    im.onerror = () => res(null);
+    im.src = src;
+  });
+  SB_CACHE.set(src, job);
+  return job;
+}
+function sbSrc(i) {
+  const p = PRODUCTS[i];
+  /* one matte per product, written by the shop's own pipeline; the photo is only a fallback */
+  const base = String(p.img).split('?')[0].split('/').pop().replace(/\.[a-z]+$/i, '');
+  return abs('assets/cut/' + base + '.webp');
+}
+function sbFallback(i) { return TRYON[i] && TRYON[i].file ? TRYON[i].file : PRODUCTS[i].img; }
+function sbList() {
+  const out = [];
+  if (worn.suit != null) out.push({ i: worn.suit, zone: 'suit' });
+  ['jacket', 'top', 'bottom', 'shoes'].forEach(z => { if (worn[z] != null) out.push({ i: worn[z], zone: z }); });
+  return out.filter(o => PRODUCTS[o.i]);
+}
 function renderBoard() {
   const board = $('#styleBoard'); if (!board) return;
-  board.innerHTML = BOARD_SLOTS.map(([k, label]) => {
-    const suit = k === 'jacket' && worn.suit != null;
-    const i = suit ? worn.suit : worn[k];
-    const pos = suit ? 'suit' : k;
-    if (i == null || !PRODUCTS[i]) return '<div class="board-piece piece-' + pos + ' empty" data-slot="' + k + '"><span class="board-empty">' + label + '</span></div>';
-    const p = PRODUCTS[i];
-    const cut = TRYON[i] && TRYON[i].file ? abs(TRYON[i].file.includes('/') ? TRYON[i].file : 'assets/tryon/' + TRYON[i].file) : p.img;
-    return '<div class="board-piece piece-' + pos + '" data-slot="' + k + '">' +
-      '<img src="' + cut + '" data-fallback="' + p.img + '" alt="' + esc(p.name) + '" decoding="async">' +
-      '<span class="board-badge"><b>' + esc(p.name) + '</b><i>' + fmt(p.price) + ' ج.م</i></span></div>';
-  }).join('');
-  board.querySelectorAll('img[data-fallback]').forEach(im => {
-    const src = im.getAttribute('src');
-    loadCutout(src).then(cv => {
-      if (!im.isConnected) return;
-      if (cv) { im.src = cv.toDataURL('image/png'); im.classList.add('ready'); }
-      else { im.src = im.dataset.fallback; im.classList.add('fallback', 'ready'); }
+  const list = sbList();
+  const tok = (board.__sbTok = (board.__sbTok || 0) + 1);
+  if (!list.length) {
+    board.style.height = '';
+    board.innerHTML = '<div class="sb-empty">اللوحة فاضية — اختار قطعة تضيفها</div>';
+    return;
+  }
+  Promise.all(list.map(o => sbTrim(sbSrc(o.i)).then(c => c || sbTrim(sbFallback(o.i))))).then(cuts => {
+    if (!board.isConnected || board.__sbTok !== tok) return;
+    const W = Math.round(board.clientWidth) || 320;
+    const ins = Math.round(W * 0.048), contentW = W - 2 * ins;
+    const TW = Math.round(W * 0.215), TH = 15, TG = 9, footH = 38;
+    const RG = Math.round(W * 0.035), HEAD = Math.round(W * 0.030), FOOTG = Math.round(W * 0.045);
+    /* a piece is sized by its rendered BODY HEIGHT within its category, and a shoe by its width,
+       so differently framed products read as one system on the board */
+    const SB_H = { jacket: 0.470, suit: 0.470, top: 0.400, bottom: 0.380 };
+    const SB_WMAX = { jacket: 0.520, suit: 0.470, top: 0.470, bottom: 0.380 };
+    const items = list.map((o, k) => {
+      const c = cuts[k], p = PRODUCTS[o.i];
+      const ar = c ? c.w / c.h : 0.8;
+      let w, h;
+      if (o.zone === 'shoes') {
+        w = 0.330 * W; h = w / ar;
+        if (h > 0.230 * W) { h = 0.230 * W; w = h * ar; }
+      } else {
+        h = (SB_H[o.zone] || 0.40) * W; w = h * ar;
+        const wmax = (SB_WMAX[o.zone] || 0.47) * W;
+        if (w > wmax) { w = wmax; h = w / ar; }
+      }
+      return { p: p, c: c, url: c ? c.url : sbSrc(o.i), zone: o.zone, w: w, h: h };
+    });
+    const n = items.length;
+    const rows = n <= 1 ? [[0]] : n === 2 ? [[0, 1]] : n === 3 ? [[0, 1], [2]] : [[0, 1], [2, 3]];
+    const colC = [ins + contentW * 0.25, ins + contentW * 0.75];
+    let y = HEAD;
+    rows.forEach((row, ri) => {
+      const rowH = Math.max.apply(null, row.map(i => items[i].h));
+      const cells = row.length === 1 ? [W / 2] : colC;
+      row.forEach((idx, ci) => {
+        const it = items[idx], c = cells[ci];
+        it.x = Math.round(c - it.w / 2);
+        it.y = Math.round(y + (rowH - it.h) / 2);
+        it.cx = c;
+      });
+      y += rowH;
+      row.forEach(idx => { items[idx].tagY = Math.round(y + TG); });
+      y += TG + TH;
+      if (ri < rows.length - 1) y += RG;
+    });
+    const minX = Math.min.apply(null, items.map(it => it.x));
+    const maxX = Math.max.apply(null, items.map(it => it.x + it.w));
+    const dx = Math.round(W / 2 - (minX + maxX) / 2);
+    const footTop = Math.round(y + FOOTG);
+    board.style.height = (footTop + footH) + 'px';
+    const total = items.reduce((s, it) => s + it.p.price, 0);
+    board.innerHTML = items.map(it =>
+      '<img class="sb-piece" src="' + it.url + '" alt="' + esc(it.p.name) + '" decoding="async" style="left:' +
+      (it.x + dx) + 'px;top:' + it.y + 'px;width:' + it.w.toFixed(1) + 'px;height:' + it.h.toFixed(1) + 'px">'
+    ).join('') + items.map(it =>
+      '<span class="sb-tag" dir="rtl" style="width:' + TW + 'px;left:' +
+      Math.round(Math.max(ins, Math.min(it.cx - TW / 2 + dx, W - ins - TW))) + 'px;top:' + it.tagY + 'px">' +
+      '<span class="nm">' + esc(it.p.name) + '</span>' +
+      '<span class="pr" dir="rtl" style="unicode-bidi:isolate">' + fmt(it.p.price) + ' ج.م</span></span>'
+    ).join('') +
+      '<div class="sb-foot" style="padding:0 ' + ins + 'px ' + Math.round(ins * 0.66) + 'px">' +
+      '<div><span class="sb-lbl">الإجمالي</span><span class="sb-tot" dir="rtl" style="unicode-bidi:isolate">' + fmt(total) + ' ج.م</span></div>' +
+      '<span class="sb-cnt" dir="rtl" style="unicode-bidi:isolate">' + ['٠', '١', '٢', '٣', '٤'][n] + ' قطع</span></div>';
+    board.querySelectorAll('.sb-tag').forEach(tag => {
+      const nmEl = tag.querySelector('.nm');
+      let nm = nmEl.textContent, guard = 0;
+      while (tag.scrollWidth > TW && guard++ < 14) {
+        if (nm.indexOf(' ') > 0) nm = nm.slice(0, nm.lastIndexOf(' '));
+        else if (nm.length > 2) nm = nm.slice(0, -1);
+        else break;
+        nmEl.textContent = nm;
+      }
     });
   });
 }
