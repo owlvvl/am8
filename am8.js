@@ -646,7 +646,7 @@ function renderBoard() {
     const src = im.getAttribute('src');
     loadCutout(src).then(cv => {
       if (!im.isConnected) return;
-      if (cv) { cv.toBlob(b => { if (b && im.isConnected) { im.src = URL.createObjectURL(b); im.classList.add('ready'); } }, 'image/png'); }
+      if (cv) { im.src = cv.toDataURL('image/png'); im.classList.add('ready'); }
       else { im.classList.add('fallback', 'ready'); }
     });
   });
