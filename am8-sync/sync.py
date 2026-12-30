@@ -318,7 +318,7 @@ def main():
     known_cats = {x["slug"]: x["label"] for x in cats}
     by_slug = {p["slug"]: p for p in products}
     tryon_keys = {int(k) for k in re.findall(r"^\s*(\d+):\s*\{\s*file:", src, re.M)}
-    changed, added, skipped = [], [], []
+    changed, added, skipped = [], [], []; unavailable = {rp.get("slug") for rp in remote if rp.get("hidden") or rp.get("is_hidden") or str(rp.get("status") or "").lower() in ("hidden", "inactive", "draft", "archived") or (rp.get("track_stock") and (rp.get("quantity") == 0 or (rp.get("variants") and all((v.get("quantity") or 0) == 0 for v in rp["variants"] if isinstance(v, dict)))))}; print("test product signals:", [(rp.get("slug"), rp.get("hidden"), rp.get("is_hidden"), rp.get("status"), rp.get("track_stock"), rp.get("quantity"), [v.get("quantity") for v in rp.get("variants") or [] if isinstance(v, dict)]) for rp in remote if "test" in str(rp.get("slug"))]); remote = [rp for rp in remote if rp.get("slug") not in unavailable]; removed = [p["slug"] for p in products if p["slug"] not in {rp.get("slug") for rp in remote}] if remote else []; products[:] = [p for p in products if p["slug"] not in removed]; by_slug = {p["slug"]: p for p in products}; changed += [s + " removed (hidden/deleted/out of stock in EasyOrders)" for s in removed]; print("removed from site (hidden/deleted/out of stock in EasyOrders):", ", ".join(removed)) if removed else None
 
     for rp in remote:
         slug = rp.get("slug")
