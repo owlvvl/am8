@@ -558,13 +558,13 @@ const TRYON = {
   19: { file: abs('assets/tryon/p19.webp'), type: 'top',    z: 3 },
   6:  { file: abs('assets/tryon/p01.webp'), type: 'top',    z: 3 },
   8:  { file: abs('assets/tryon/p23.webp'), type: 'top',    z: 3 },
-  4:  { file: abs('assets/tryon/p22-new.webp'), type: 'jacket', z: 4 },
-  3:  { file: abs('assets/tryon/p21-new.webp'), type: 'jacket', z: 4 },
-  5:  { file: abs('assets/tryon/p24-new.webp'), type: 'jacket', z: 4 },
+  4:  { file: abs('assets/tryon/p22.webp'), type: 'jacket', z: 4 },
+  3:  { file: abs('assets/tryon/p21.webp'), type: 'jacket', z: 4 },
+  5:  { file: abs('assets/tryon/p24.webp'), type: 'jacket', z: 4 },
   24: { file: abs('assets/tryon/p12.webp'), type: 'shoes',  z: 1 },
-  0:  { file: abs('assets/tryon/p15-new.webp'), type: 'jacket', z: 4 },
-  1:  { file: abs('assets/tryon/p17-new.webp'), type: 'jacket', z: 4 },
-  2:  { file: abs('assets/tryon/p18-new.webp'), type: 'jacket', z: 4 },
+  0:  { file: abs('assets/tryon/p15.webp'), type: 'jacket', z: 4 },
+  1:  { file: abs('assets/tryon/p17.webp'), type: 'jacket', z: 4 },
+  2:  { file: abs('assets/tryon/p18.webp'), type: 'jacket', z: 4 },
   7:  { file: abs('assets/tryon/p20.webp'), type: 'top',    z: 3 },
   25: { file: abs('assets/tryon/p14.webp'), type: 'top',    z: 3 },
   15: { file: abs('assets/tryon/p06.webp'), type: 'bottom', z: 2 },
@@ -668,7 +668,7 @@ function sbSrc(i) {
   const p = PRODUCTS[i];
   /* one matte per product, written by the shop's own pipeline; the photo is only a fallback */
   const base = String(p.img).split('?')[0].split('/').pop().replace(/\.[a-z]+$/i, '').replace(/-new$/, '');
-  return abs('assets/cut/' + base + '.webp');
+  if (/-new\./.test(p.img)) return abs(p.img); return abs('assets/cut/' + base + '.webp');
 }
 function sbFallback(i) { return abs(TRYON[i] && TRYON[i].file ? TRYON[i].file : PRODUCTS[i].img); }
 function sbList() {
