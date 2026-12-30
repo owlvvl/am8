@@ -1,5 +1,6 @@
-/* AM8 styling board — flat-lay build on board/. Every piece is his own product photo, uncut,
-   placed at its photo rectangle on a white ground. His assets are untouched. */
+/* AM8 styling board — cut build on board/. Every piece is cut out of his own product photo and
+   sits on a white ground with one generated shadow. The board's height follows its content and
+   every piece keeps one size in every state. His assets are untouched. */
 (function () {
   'use strict';
 
@@ -208,131 +209,131 @@
     return LOADING.get(src);
   }
 
-  /* ---------------- layout ---------------- */
-  const PAD = 0.055, GAPX = 0.055, GAPY = 0.05;
-  function bandFrac(H) {
-    const f = document.querySelector('.corner.bl');
-    const fh = f ? f.offsetHeight : 0;
-    return Math.max(PAD * 1.9, (fh + H * 0.070) / H);
+  /* ---------------- layout ----------------
+     One grid, one scale per category, one tag rule - and the board's height follows its content,
+     so a one-piece board is short and a four-piece board is tall. No piece is ever sized by its
+     slot: the piece takes its category's width and the row is built around it. */
+  const MARGIN = 0.048;    // board inset, all four sides
+  const GUTTER = 0.05;     // between the two columns
+  const SCALE = { jacket: 0.440, top: 0.390, bottom: 0.290, shoes: 0.320 };  // rendered width / board width
+  const TAG_GAP = 9;       // piece bottom -> tag top
+  const ROWGAP = 0.035;    // tag row -> next piece row
+  const HEADGAP = 0.030;   // header block -> first piece row
+  const FOOTGAP = 0.045;   // last tag row -> footer block
+  const TAGW = 0.215;      // tag width / board width
+
+  function tagHeight(W) {
+    const p = document.createElement('div');
+    p.className = 'tag';
+    p.setAttribute('dir', 'rtl');
+    p.style.width = Math.round(W * TAGW) + 'px';
+    p.style.left = '-999px'; p.style.top = '0px';
+    p.innerHTML = '<span class="nm">جاكت جلد</span><span class="pr" dir="rtl" style="unicode-bidi:isolate">2400 ج.م</span>';
+    stage.appendChild(p);
+    const h = p.offsetHeight;
+    stage.removeChild(p);
+    return h;
   }
 
-  function boxesFor(n, W, H, band, gut) {
-    const x0 = PAD * W, x1 = W - PAD * W, y0 = band * H, y1 = H - band * H;
-    const mid = W / 2, gx = GAPX * W, gy = GAPY * H;
-    const L = (x, w, y, h) => ({ x: x, y: y, w: w, h: h, side: 'L' });
-    const R = (x, w, y, h) => ({ x: x, y: y, w: w, h: h, side: 'R' });
-    if (n <= 1) return [L(x0 + gut, (x1 - gut) - (x0 + gut), y0, y1 - y0)];
-    const colW = (x1 - x0 - gx) / 2;
-    const rowH = (y1 - y0 - gy) / 2;
-    if (n === 2) return [
-      L(x0 + gut, colW - gut, y0, y1 - y0),
-      R(mid + gx / 2, colW - gut, y0, y1 - y0)
-    ];
-    if (n === 3) return [
-      L(x0 + gut, colW - gut, y0, rowH),
-      R(mid + gx / 2, colW - gut, y0, rowH),
-      L(x0 + gut, (x1 - gut) - (x0 + gut), y0 + rowH + gy, rowH)
-    ];
-    return [
-      L(x0 + gut, colW - gut, y0, rowH),
-      R(mid + gx / 2, colW - gut, y0, rowH),
-      L(x0 + gut, colW - gut, y0 + rowH + gy, rowH),
-      R(mid + gx / 2, colW - gut, y0 + rowH + gy, rowH)
-    ];
-  }
-
-  let LAST = null;
-
-  /* One grid, one scale rule per category, one tag rule - identical in every state. */
-  const MARGIN = 0.055;
-  const GUTTER = 0.05;
-  const SCALE = { top: 0.400, jacket: 0.400, bottom: 0.290, shoes: 0.270 };  // garment width / board width
-  const TAG_GAP = 9;
-
-  function bands(W, H) {
-    const tag = document.querySelector('.tag');
-    const tagH = tag ? tag.offsetHeight : 13;
-    const foot = document.querySelector('.corner.bl');
-    const footH = foot ? foot.offsetHeight : 38;
-    const head = document.querySelector('.corner.tr');
-    const headH = head ? head.offsetHeight : 31;
-    const top = (headH + 22) / H;
-    const bot = (footH + TAG_GAP + tagH + 18) / H;
-    return { top: top, bot: bot, tagH: tagH, footH: footH };
+  function rowsFor(n) {
+    if (n <= 1) return [[0]];
+    if (n === 2) return [[0, 1]];
+    if (n === 3) return [[0, 1], [2]];
+    return [[0, 1], [2, 3]];
   }
 
   function layout() {
-    const r = board.getBoundingClientRect(), W = r.width, H = r.height;
+    const W = Math.round(board.getBoundingClientRect().width);
     const sel = CANON.filter(z => state[z] != null).map(z => byId(state[z])).filter(Boolean);
-    const bd = bands(W, H);
     stage.innerHTML = '';
-    document.getElementById('count').innerHTML = sel.length ? '<bdi>٤</bdi>' : 'لوحة فاضية';
-    document.getElementById('count').innerHTML = sel.length ? '<span dir="rtl" style="unicode-bidi:isolate">' + ['٠','١','٢','٣','٤'][sel.length] + ' قطع</span>' : 'لوحة فاضية';
-    if (!sel.length) { document.getElementById('total').innerHTML = ''; return; }
-
+    const cntEl = document.getElementById('count');
+    const totalEl = document.getElementById('total');
     const items = sel.map(p => ({ p: p, im: CUTS.get(THUMB(p)) || null })).filter(it => it.im);
+
+    if (!sel.length) { cntEl.innerHTML = 'لوحة فاضية'; totalEl.innerHTML = ''; return; }
+    cntEl.innerHTML = '<span dir="rtl" style="unicode-bidi:isolate">' + ['٠', '١', '٢', '٣', '٤'][sel.length] + ' قطع</span>';
     if (!items.length) return;
 
-    const n = items.length, rows = n <= 2 ? 1 : 2, cols = n === 1 ? 1 : 2;
-    const x0 = MARGIN * W, x1 = W - MARGIN * W;
-    const y0 = bd.top * H, y1 = H - bd.bot * H;
-    const gx = GUTTER * W, gy = TAG_GAP + bd.tagH + 10;
-    const colW = (x1 - x0 - (cols - 1) * gx) / cols;
-    const rowH = (y1 - y0 - (rows - 1) * gy) / rows;
+    /* the footer text is set before anything is measured, so its height is final on the first pass */
+    let total = 0;
+    items.forEach(it => { total += it.p.price; });
+    totalEl.innerHTML = '<span dir="rtl" style="unicode-bidi:isolate">' + total + ' ج.م</span>';
 
-    const slots = [];
-    for (let ri = 0; ri < rows; ri++) {
-      for (let ci = 0; ci < cols; ci++) {
-        if (slots.length >= n) break;
-        const x = x0 + ci * (colW + gx);
-        const y = y0 + ri * (rowH + gy);
-        slots.push({ x: x, y: y, w: colW, h: rowH });
-      }
-    }
-    /* the last piece on a 3-piece board takes the whole second row */
-    if (n === 3) slots[2] = { x: x0, y: y0 + rowH + gy, w: x1 - x0, h: rowH };
+    const ins = Math.round(MARGIN * W);
+    const gx = Math.round(GUTTER * W);
+    const contentW = W - 2 * ins;
+    const tagH = tagHeight(W);
+    const TW = Math.round(W * TAGW);
+    const rowGap = Math.round(ROWGAP * W);
+    const insetY = Math.round(ins * 0.66);
 
-    items.forEach((it, i) => {
-      const sl = slots[i];
-      const target = (SCALE[it.p.zone] || 0.38) * W;
-      it.k = Math.min(target / it.im.w, (sl.h * 0.97) / it.im.h);
-      it.w = it.im.w * it.k; it.h = it.im.h * it.k;
-      it.slot = sl;
+    /* one inset for the header and the footer, so both ends of the board line up */
+    const tl = document.querySelector('.corner.tl'), tr = document.querySelector('.corner.tr');
+    const foot = document.getElementById('footrow');
+    [tl, tr].forEach(el => { if (!el) return; el.style.top = insetY + 'px'; });
+    if (tl) tl.style.left = ins + 'px';
+    if (tr) tr.style.right = ins + 'px';
+    foot.style.paddingLeft = ins + 'px';
+    foot.style.paddingRight = ins + 'px';
+    foot.style.paddingBottom = insetY + 'px';
+
+    const headH = Math.max(tl ? tl.offsetHeight : 0, tr ? tr.offsetHeight : 0);
+    const footH = foot.offsetHeight;
+
+    /* every piece gets its one size from its category - never from the slot */
+    items.forEach(it => {
+      it.w = SCALE[it.p.zone] * W;
+      it.h = it.w * (it.im.h / it.im.w);
+      it.k = it.w / it.im.w;
     });
 
-    /* centre the group on the board */
-    const bx0 = Math.min.apply(null, items.map(it => it.slot.x + (it.slot.w - it.w) / 2));
-    const bx1 = Math.max.apply(null, items.map(it => it.slot.x + (it.slot.w + it.w) / 2));
-    const by0 = Math.min.apply(null, items.map(it => it.slot.y + (it.slot.h - it.h) / 2));
-    const by1 = Math.max.apply(null, items.map(it => it.slot.y + (it.slot.h + it.h) / 2));
-    const dx = W / 2 - (bx0 + bx1) / 2;
-    let dy = (y0 + y1) / 2 - (by0 + by1) / 2;
-    /* the tag row hangs below the last slot: never let it reach the footer band */
-    const slotBottom = Math.max.apply(null, slots.map(sl => sl.y + sl.h));
-    dy = Math.min(dy, (H - bd.footH - 8 - bd.tagH - TAG_GAP) - slotBottom);
-    dy = Math.max(dy, y0 - by0);
+    const rows = rowsFor(items.length);
+    const colC = [ins + contentW * 0.25, ins + contentW * 0.75];
+    const boardC = W / 2;
+    const placed = [];
+    let y = Math.round(headH + HEADGAP * W);
 
-    let total = 0;
-    items.forEach(it => {
-      total += it.p.price;
-      const x = it.slot.x + (it.slot.w - it.w) / 2 + dx;
-      const y = it.slot.y + (it.slot.h - it.h) / 2 + dy;
-      it.x = x; it.y = y;
+    rows.forEach((row, ri) => {
+      const rowH = Math.max.apply(null, row.map(i => items[i].h));
+      const cells = row.length === 1 ? [boardC] : colC;
+      const rowItems = row.map((idx, ci) => {
+        const it = items[idx], c = cells[ci];
+        it.x = Math.round(c - it.w / 2);
+        it.y = Math.round(y + (rowH - it.h) / 2);
+        it.cx = c;
+        it.slot = { x: Math.round(c - it.w / 2), y: Math.round(y), w: Math.round(it.w), h: Math.round(rowH) };
+        placed.push(it);
+        return it;
+      });
+      y += rowH;
+      rowItems.forEach(it => {
+        it.tag = { x: Math.round(it.cx - TW / 2), y: Math.round(y + TAG_GAP), w: TW, h: tagH };
+      });
+      y += TAG_GAP + tagH;
+      if (ri < rows.length - 1) y += rowGap;
+    });
+
+    const footTop = Math.round(y + FOOTGAP * W);
+    const H = footTop + footH;
+    if (Math.abs(board.getBoundingClientRect().height - H) > 1) board.style.height = H + 'px';
+
+    placed.forEach(it => {
       const cv = document.createElement('canvas');
       cv.className = 'piece'; cv.width = it.im.w; cv.height = it.im.h;
-      cv.style.width = it.w + 'px'; cv.style.height = it.h + 'px';
-      cv.style.left = x + 'px'; cv.style.top = y + 'px';
+      cv.style.width = it.w.toFixed(1) + 'px'; cv.style.height = it.h.toFixed(1) + 'px';
+      cv.style.left = it.x + 'px'; cv.style.top = it.y + 'px';
       cv.getContext('2d').drawImage(it.im.cv, 0, 0);
       stage.appendChild(cv);
     });
 
-    /* one tag rule: fixed box, centred under its piece, clear of the whole slot */
-    const TW = Math.round(W * 0.215);
-    items.forEach(it => {
+    /* one tag rule: fixed box, centred on its piece's column, in the band below the piece */
+    placed.forEach(it => {
       const tag = document.createElement('div');
       tag.className = 'tag';
       tag.setAttribute('dir', 'rtl');
       tag.style.width = TW + 'px';
+      tag.style.left = Math.round(Math.max(ins, Math.min(it.tag.x, W - ins - TW))) + 'px';
+      tag.style.top = it.tag.y + 'px';
       stage.appendChild(tag);
       let nm = it.p.name;
       const setTxt = () => {
@@ -346,29 +347,23 @@
         else break;
         setTxt();
       }
-      const th = tag.offsetHeight;
-      let tx = it.slot.x + (it.slot.w - TW) / 2 + dx;
-      let ty = it.slot.y + it.slot.h + TAG_GAP + dy;
-      tx = Math.max(6, Math.min(tx, W - 6 - TW));
-      ty = Math.min(ty, H - 6 - th);
-      tag.style.left = Math.round(tx) + 'px';
-      tag.style.top = Math.round(ty) + 'px';
-      it.tag = { x: tx, y: ty, w: TW, h: th };
+      it.tag.h = tag.offsetHeight;
     });
 
     window.__boardMeasure = () => {
-      const b = board.getBoundingClientRect(), f = document.querySelector('.corner.bl').getBoundingClientRect();
+      const b = board.getBoundingClientRect();
       return {
-        W: Math.round(b.width), H: Math.round(b.height), footTop: Math.round(f.top - b.top),
-        pieces: items.map(it => ({
+        W: Math.round(b.width), H: Math.round(b.height), footTop: footTop,
+        pieces: placed.map(it => ({
           name: it.p.name, zone: it.p.zone, k: +it.k.toFixed(4),
           x: Math.round(it.x), y: Math.round(it.y), w: Math.round(it.w), h: Math.round(it.h),
-          slot: { x: Math.round(it.slot.x + dx), y: Math.round(it.slot.y + dy), w: Math.round(it.slot.w), h: Math.round(it.slot.h) },
-          tag: { x: Math.round(it.tag.x), y: Math.round(it.tag.y), w: Math.round(it.tag.w), h: Math.round(it.tag.h) }
+          lowest: Math.round(it.y + it.h),
+          slot: it.slot,
+          tag: { x: Math.round(it.tag.x), y: Math.round(it.tag.y), w: it.tag.w, h: it.tag.h },
+          clear: Math.round(it.tag.y - (it.y + it.h))
         }))
       };
     };
-    document.getElementById('total').innerHTML = '<span dir="rtl" style="unicode-bidi:isolate">' + total + ' ج.م</span>';
   }
 
   function renderTabs() {
