@@ -18,7 +18,7 @@ PRODUCTS.forEach(p => { p.img = abs(p.img); p.gallery = (p.gallery || []).map(ab
 CATS.forEach(c => { c.img = abs(c.img); });
 
 /* ============ helpers ============ */
-const $ = s => root.querySelector(s);
+const $ = s => root.querySelector(s); const pc = $('#prodCount'); if (pc) pc.textContent = String(PRODUCTS.length).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const fmt = n => n.toLocaleString('en-US');
 const pad2 = n => (n < 10 ? '0' : '') + n;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
