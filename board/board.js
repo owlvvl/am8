@@ -104,6 +104,8 @@
       { x: p + w + g, y: top + h + g, w: w, h: h }];
   }
 
+  const TILT = [-2.2, 1.8, 1.5, -1.7];   // a hand-placed tilt, small enough never to reach the next cell
+
   function layout() {
     const r = board.getBoundingClientRect(), W = r.width, H = r.height;
     const sel = CANON.filter(z => state[z] != null);
@@ -115,7 +117,7 @@
       total += p.price;
       const b = boxes[i], bw = p.bbox[2], bh = p.bbox[3];
       const cw = b.w * W, ch = b.h * H;
-      const k = Math.min(cw * 0.94 / bw, ch * 0.94 / bh);
+      const k = Math.min(cw * 0.90 / bw, ch * 0.90 / bh);
       const gx = b.x * W + (cw - bw * k) / 2;          // garment box inside the board
       const gy = b.y * H + (ch - bh * k) / 2;
       const cv = document.createElement('canvas');
@@ -124,6 +126,7 @@
       cv.style.left = (gx - p.bbox[0] * k) + 'px';
       cv.style.top = (gy - p.bbox[1] * k) + 'px';
       cv.style.opacity = 0;
+      cv.style.transform = 'rotate(' + TILT[i % TILT.length] + 'deg)';
       stage.appendChild(cv);
       paint(cv, p);
       /* the tag, hung on the garment's upper edge */
