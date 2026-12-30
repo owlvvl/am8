@@ -90,9 +90,16 @@
      no garment is ever drawn over it, and the top band does the same for the board title. The
      two bands are equal, which leaves the rows breathing evenly instead of pinning to the
      edges. */
-  const PAD = 0.055, GAP = 0.05, BAND = PAD * 1.9;
-  function cellsFor(n) {
-    const p = PAD, g = GAP, top = BAND, bot = BAND;
+  const PAD = 0.055, GAP = 0.05, BAND_MIN = PAD * 1.9;
+  /* The footer band is measured, not guessed: the footer's own height plus a gap of air, so the
+     total can never creep up under a hem when the type scale changes. */
+  function bandFrac(H) {
+    const f = document.querySelector('.corner.bl');
+    const fh = f ? f.offsetHeight : 0;
+    return Math.max(BAND_MIN, (fh + H * 0.045) / H);
+  }
+  function cellsFor(n, top, bot) {
+    const p = PAD, g = GAP;
     if (n <= 1) return [{ x: p, y: top, w: 1 - 2 * p, h: 1 - top - bot }];
     const w = (1 - 2 * p - g) / 2, h = (1 - top - bot - g) / 2;
     if (n === 2) return [
@@ -114,7 +121,7 @@
   function layout() {
     const r = board.getBoundingClientRect(), W = r.width, H = r.height;
     const sel = CANON.filter(z => state[z] != null);
-    const boxes = cellsFor(sel.length);
+    const boxes = cellsFor(sel.length, bandFrac(H), bandFrac(H));
     if (sel.length === 2) {
       /* the columns take the pieces' own widths, so both end up at the same scale and neither
          is shrunk by the other's cell */
