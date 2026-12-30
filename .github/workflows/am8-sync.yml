@@ -22,7 +22,7 @@ jobs:
         run: python am8-sync/sync.py
       - name: Publish if changed
         run: |
-          if [ -n "$(git status --porcelain)" ]; then
+          if [ -n "$(git status --porcelain am8.js assets)" ]; then
             git config user.name "AM8 sync"
             git config user.email "sync@owlvvl.github.io"
             git add am8.js assets
