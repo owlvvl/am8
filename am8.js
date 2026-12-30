@@ -574,7 +574,7 @@ const TRYON = {
   20: { file: abs('assets/tryon/p16.webp'), type: 'suit',   z: 3 },
   21: { file: abs('assets/tryon/p25.webp'), type: 'suit',   z: 3 }
 };
-Object.keys(TRYON).forEach(k=>{if(!PRODUCTS[+k]||EXCLUDED_SLUGS.has(PRODUCTS[+k].slug))delete TRYON[k];});  PRODUCTS.forEach(p=>{const n=(p.name+' '+p.slug).toLowerCase();if(/sweat[- ]*pants|شروال/.test(n)){p.cat='SWEATPANTS';p.catname='شروالات';}});PRODUCTS.sort((a,b)=>(a.i??999)-(b.i??999));const CAT_TYPE={JACKETS:'jacket',HOODIES:'top',SWEATPANTS:'bottom',PANTS:'bottom',Shirts:'top',SUIT:'suit',shoes:'shoes',HOME:'top'};Object.keys(TRYON).forEach(k=>{const p=PRODUCTS[+k];if(p&&CAT_TYPE[p.cat])TRYON[k].type=CAT_TYPE[p.cat];}); const TRY_TABS = [
+Object.keys(TRYON).forEach(k=>{if(!PRODUCTS[+k]||EXCLUDED_SLUGS.has(PRODUCTS[+k].slug))delete TRYON[k];});  PRODUCTS.forEach(p=>{const n=(p.name+' '+p.slug).toLowerCase();if(/sweat[- ]*pants|شروال/.test(n)){p.cat='SWEATPANTS';p.catname='شروالات';}});PRODUCTS.sort((a,b)=>(a.i??999)-(b.i??999));const CAT_TYPE={JACKET:'jacket',JACKETS:'jacket',HOODIE:'top',HOODIES:'top',SWEATPANTS:'bottom',PANTS:'bottom',Shirts:'top',SUIT:'suit',shoes:'shoes',HOME:'top'};Object.keys(TRYON).forEach(k=>{const p=PRODUCTS[+k];if(p&&CAT_TYPE[p.cat])TRYON[k].type=CAT_TYPE[p.cat];}); const TRY_TABS = [
   { type: 'bottom', label: 'بناطيل وشروالات' },
   { type: 'top',    label: 'قمصان وهوديز وتوب' },
   { type: 'jacket', label: 'جواكت' },
