@@ -1,0 +1,33 @@
+name: AM8 cut assets
+
+# One matte per product, so the styling board works for every product in the catalogue and for
+# any product added later, with no code change. Runs after the hourly product sync.
+on:
+  schedule:
+    - cron: "37 * * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: am8-cut
+jobs:
+  cut:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet pillow numpy scipy rembg onnxruntime
+      - name: Matte every product
+        run: python am8-sync/cut.py
+      - name: Publish if changed
+        run: |
+          if [ -n "$(git status --porcelain assets/cut)" ]; then
+            git config user.name "AM8 sync"
+            git config user.email "sync@owlvvl.github.io"
+            git add assets/cut
+            git commit -m "AM8 cut assets: one matte per product"
+            git push
+          else
+            echo "no changes"
+          fi
