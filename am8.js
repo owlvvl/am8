@@ -645,7 +645,7 @@ function sbTrim(src) {
         const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
         const cx = cv.getContext('2d', { willReadFrequently: true });
         cx.drawImage(im, 0, 0);
-        const d = cx.getImageData(0, 0, w, h), px = d.data;
+        const d = cx.getImageData(0, 0, w, h), px = d.data; if (px[3] > 12 && px[0] > 235 && px[1] > 235 && px[2] > 235) { const bg = [px[0], px[1], px[2]]; const seen = new Uint8Array(w * h), stack = []; for (let x = 0; x < w; x++) stack.push(x, (h - 1) * w + x); for (let y = 0; y < h; y++) stack.push(y * w, y * w + w - 1); while (stack.length) { const p = stack.pop(); if (seen[p]) continue; seen[p] = 1; const o = p * 4, dist = Math.hypot(px[o] - bg[0], px[o + 1] - bg[1], px[o + 2] - bg[2]); if (dist > 42) continue; px[o + 3] = dist <= 16 ? 0 : Math.min(255, (dist - 16) / 26 * 255); const x = p % w, y = (p / w) | 0; if (x > 0) stack.push(p - 1); if (x < w - 1) stack.push(p + 1); if (y > 0) stack.push(p - w); if (y < h - 1) stack.push(p + w); } cx.putImageData(d, 0, 0); }
         let x0 = w, y0 = h, x1 = -1, y1 = -1;
         for (let y = 0; y < h; y++) {
           const r = y * w;
@@ -658,7 +658,7 @@ function sbTrim(src) {
         res({ url: out.toDataURL('image/png'), w: bw, h: bh });
       } catch (e) { res(null); }
     };
-    im.onerror = () => res(null);
+    im.crossOrigin = 'anonymous'; im.onerror = () => res(null);
     im.src = src;
   });
   SB_CACHE.set(src, job);
