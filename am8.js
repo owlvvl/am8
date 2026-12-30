@@ -15,10 +15,10 @@ const CATS = [{"name": "جاكت - JACKET", "slug": "JACKET", "img": "assets/pro
 const EXCLUDED_SLUGS=new Set(['owlvvl-test2-jacket','owlvvl-test2-hoodie','owlvvl-test2-pants']);for(let _i=PRODUCTS.length-1;_i>=0;_i--){if(EXCLUDED_SLUGS.has(PRODUCTS[_i].slug))PRODUCTS.splice(_i,1);}PRODUCTS.forEach(p=>{if(p.cat)p.cat=String(p.cat).replace(/-+/g,'');});CATS.forEach(c=>{if(c.slug)c.slug=String(c.slug).replace(/-+/g,'');});   const ASSET_BASE = (() => { try { return new URL('.', document.currentScript.src).href; } catch (e) { return ''; } })();
 const abs = p => /^https?:|^data:/.test(p) ? p : ASSET_BASE + p;
 PRODUCTS.forEach(p => { p.img = abs(p.img); p.gallery = (p.gallery || []).map(abs); });
-CATS.forEach(c => { c.img = abs(c.img); });
+CATS.forEach(c => { c.img = abs(c.img); const p = PRODUCTS.find(x => x.cat === c.slug); if (p && p.img) c.img = p.img; });
 
 /* ============ helpers ============ */
-const $ = s => root.querySelector(s); const pc = $('#prodCount'); if (pc) pc.textContent = String(PRODUCTS.length).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const $ = s => root.querySelector(s); const cc = $('#catCount'); if (cc) cc.textContent = String(new Set(PRODUCTS.map(p => p.cat)).size); const pc = $('#prodCount'); if (pc) pc.textContent = String(PRODUCTS.length).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const fmt = n => n.toLocaleString('en-US');
 const pad2 = n => (n < 10 ? '0' : '') + n;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -689,7 +689,7 @@ function renderBoard() {
     if (!board.isConnected || board.__sbTok !== tok) return;
     const W = Math.round(board.clientWidth) || 320;
     const ins = Math.round(W * 0.032), contentW = W - 2 * ins;
-    const TW = Math.max(150, Math.round(W * 0.42)), TH = 46, TG = 7, footH = 42;
+    const TW = Math.max(132, Math.round(W * 0.34)), TH = 46, TG = 7, footH = 42;
     const RG = Math.round(W * 0.022), HEAD = Math.round(W * 0.105), FOOTG = Math.round(W * 0.030);
     /* a piece is sized by its rendered BODY HEIGHT within its category, and a shoe by its width,
        so differently framed products read as one system on the board */
@@ -710,7 +710,7 @@ function renderBoard() {
       return { p: p, c: c, url: c ? c.url : sbSrc(o.i), zone: o.zone, w: w, h: h };
     });
     const n = items.length;
-    const rows = []; /* collage: jacket/top overlap, bottom centred, shoes underneath, suit centred */ items.forEach(it => { const hasJacket = items.some(x => x.zone === 'jacket'); let cx, top; if (it.zone === 'suit') { cx = W * 0.5; top = HEAD; } else if (it.zone === 'jacket') { cx = W * 0.34; top = HEAD; } else if (it.zone === 'top') { cx = hasJacket ? W * 0.68 : W * 0.5; top = HEAD + W * 0.03; } else if (it.zone === 'bottom') { cx = W * 0.5; top = HEAD + W * 0.40; } else { cx = W * 0.5; top = HEAD + (items.some(x => x.zone === 'suit') ? W * 0.64 : W * 0.70); } it.cx = cx; it.x = Math.round(cx - it.w / 2); it.y = Math.round(top); it.tagY = Math.round(top + it.h + TG); });
+    const rows = []; /* collage: jacket/top overlap, bottom centred, shoes underneath, suit centred */ items.forEach(it => { const hasJacket = items.some(x => x.zone === 'jacket'); let cx, top; if (it.zone === 'suit') { cx = W * 0.5; top = HEAD; } else if (it.zone === 'jacket') { cx = W * 0.34; top = HEAD; } else if (it.zone === 'top') { cx = hasJacket ? W * 0.68 : W * 0.5; top = HEAD + W * 0.03; } else if (it.zone === 'bottom') { cx = W * 0.44; top = HEAD + W * 0.44; } else { cx = items.some(x => x.zone === 'suit') ? W * 0.5 : W * 0.60; top = HEAD + (items.some(x => x.zone === 'suit') ? W * 0.64 : W * 0.74); } it.cx = cx; it.x = Math.round(cx - it.w / 2); it.y = Math.round(top); it.tagY = Math.round(top + it.h + TG); });
     const colC = [ins + contentW * 0.25, ins + contentW * 0.75];
     let y = HEAD;
     y = Math.max.apply(null, items.map(it => it.tagY + TH)); rows.forEach((row, ri) => {
