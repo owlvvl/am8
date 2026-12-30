@@ -688,20 +688,20 @@ function renderBoard() {
   Promise.all(list.map(o => sbTrim(sbSrc(o.i)).then(c => c || sbTrim(sbFallback(o.i))))).then(cuts => {
     if (!board.isConnected || board.__sbTok !== tok) return;
     const W = Math.round(board.clientWidth) || 320;
-    const ins = Math.round(W * 0.048), contentW = W - 2 * ins;
-    const TW = Math.round(W * 0.215), TH = 15, TG = 9, footH = 38;
-    const RG = Math.round(W * 0.035), HEAD = Math.round(W * 0.115), FOOTG = Math.round(W * 0.045);
+    const ins = Math.round(W * 0.032), contentW = W - 2 * ins;
+    const TW = Math.round(W * 0.225), TH = 14, TG = 7, footH = 34;
+    const RG = Math.round(W * 0.022), HEAD = Math.round(W * 0.105), FOOTG = Math.round(W * 0.030);
     /* a piece is sized by its rendered BODY HEIGHT within its category, and a shoe by its width,
        so differently framed products read as one system on the board */
-    const SB_H = { jacket: 0.470, suit: 0.470, top: 0.400, bottom: 0.380 };
-    const SB_WMAX = { jacket: 0.520, suit: 0.470, top: 0.470, bottom: 0.380 };
+    const SB_H = { jacket: 0.425, suit: 0.425, top: 0.355, bottom: 0.335 };
+    const SB_WMAX = { jacket: 0.560, suit: 0.500, top: 0.500, bottom: 0.430 };
     const items = list.map((o, k) => {
       const c = cuts[k], p = PRODUCTS[o.i];
       const ar = c ? c.w / c.h : 0.8;
       let w, h;
       if (o.zone === 'shoes') {
-        w = 0.330 * W; h = w / ar;
-        if (h > 0.230 * W) { h = 0.230 * W; w = h * ar; }
+        w = 0.315 * W; h = w / ar;
+        if (h > 0.210 * W) { h = 0.210 * W; w = h * ar; }
       } else {
         h = (SB_H[o.zone] || 0.40) * W; w = h * ar;
         const wmax = (SB_WMAX[o.zone] || 0.47) * W;
