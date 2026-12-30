@@ -108,6 +108,7 @@ def make_layer(photo, typ):
         neutral = (a[:,:,0] > 145) & (np.abs(a[:,:,0]-a[:,:,1]) < 16) & (np.abs(a[:,:,1]-a[:,:,2]) < 16)
         alpha = np.where(neutral, 0, a[:,:,3])
         cut.putalpha(Image.fromarray(alpha.astype('uint8')))
+        # close white-tee strips beside the neck (below chin) in the full canvas later
     elif im.mode=='RGBA' and im.split()[3].getextrema()[0]<250:
         cut, frac = im, None
         bbox = cut.split()[3].getbbox()
@@ -136,6 +137,17 @@ def make_layer(photo, typ):
     a = cut.split()[3].filter(ImageFilter.GaussianBlur(0.7)); cut.putalpha(a)
     canvas = Image.new('RGBA',(1024,1536),(0,0,0,0))
     canvas.alpha_composite(cut,(x0+(bw-cut.width)//2, y0+(bh-cut.height)//2))
+    if typ in ('top', 'jacket'):
+        a = np.asarray(canvas).copy()
+        for y in range(262, 352):
+            row = a[y]; opaque = np.where(row[:,3] > 200)[0]
+            if len(opaque) < 80: continue
+            for x in list(range(420,472)) + list(range(552,604)):
+                if row[x,3] < 200:
+                    nearest = opaque[np.argmin(np.abs(opaque - x))]
+                    if abs(int(nearest) - x) < 55:
+                        c = row[nearest].astype(float); c[:3] *= 0.82; c[3] = 255; a[y,x] = c
+        canvas = Image.fromarray(a)
     return canvas, frac
 
 if __name__=='__main__':
