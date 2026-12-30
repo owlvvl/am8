@@ -61,7 +61,10 @@ def fetch_products(key):
         if len(batch) < 100:
             break
         page += 1
-    return items
+    EXCLUDE_SLUGS={'owlvvl-test-hoodie','owlvvl-test-jacket'}
+    kept=[p for p in items if not p.get('hidden') and not p.get('is_hidden') and p.get('slug') not in EXCLUDE_SLUGS]
+    print(f'excluded hidden/old-test: {len(items)-len(kept)}')
+    return kept
 
 
 def sizes_of(p):
