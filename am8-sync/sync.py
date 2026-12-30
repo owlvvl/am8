@@ -153,7 +153,7 @@ def make_tryon(last_img_url, typ, slug):
         return None
 
 
-def make_worn(garment_url, slug):
+def make_hem(layer, slug):     """Transparent hem-band asset: garment layer alpha clipped to the hem band,     so the overlay can never paint background outside the silhouette."""     try:         from PIL import Image, ImageDraw, ImageChops         safe = re.sub(r'[^a-z0-9-]', '-', slug.lower())         rel = f'assets/tryon/hem-{safe}.webp'         src = os.path.join(ROOT, layer)         if not os.path.exists(src):             return None         im = Image.open(src).convert('RGBA')         W, H = im.size         band = Image.new('L', (W, H), 0)         ImageDraw.Draw(band).polygon([(0.26*W, 0.387*H), (0.74*W, 0.387*H), (0.74*W, 0.52*H), (0.5*W, 0.545*H), (0.26*W, 0.52*H)], fill=255)         im.putalpha(ImageChops.multiply(im.getchannel('A'), band))         im.save(os.path.join(ROOT, rel), 'WEBP', quality=90, method=6)         return rel     except Exception as e:         print(f"hem {slug}: skipped ({e})")         return None   def make_worn(garment_url, slug):
  safe=re.sub(r'[^A-Za-z0-9_-]+','-',slug or '').strip('-')
  if not safe or not garment_url: return None
  rel=f'assets/tryon/worn-{safe}.webp'
@@ -245,9 +245,9 @@ def main():
                 typ = CAT_TYPE.get(p.get("cat"))
                 if typ:
                     layer = make_tryon(imgs[-1], typ, slug)
-                    worn = make_worn(imgs[0], slug) if typ in ('top', 'jacket') else None
+                    worn = make_worn(imgs[0], slug) if typ in ('top', 'jacket') else None; hem = make_hem(layer, slug) if worn and layer else None
                     if layer or worn:
-                        entry = (f"  {p['i']}: {{ file: abs('{layer or worn}'), " + (f"worn: abs('{worn}'), hem: {50.1 if typ == 'jacket' else 50.7}, " if worn else "") + f"type: '{typ}', z: {Z[typ]} }},\n")
+                        entry = (f"  {p['i']}: {{ file: abs('{layer or worn}'), " + (f"worn: abs('{worn}'), hem: {50.1 if typ == 'jacket' else 50.7}, " + (f"hemFile: abs('{hem}'), " if locals().get('hem') else "") if worn else "") + f"type: '{typ}', z: {Z[typ]} }},\n")
                         src = src.replace("const TRYON = {\n", "const TRYON = {\n" + entry, 1)
                         tryon_keys.add(p["i"]); changed.append(slug + " tryon")
             continue
@@ -265,9 +265,9 @@ def main():
         typ = CAT_TYPE.get(cat)
         if typ:
             layer = make_tryon(imgs[-1], typ, slug)
-            worn = make_worn(imgs[0], slug) if typ in ('top', 'jacket') else None
+            worn = make_worn(imgs[0], slug) if typ in ('top', 'jacket') else None; hem = make_hem(layer, slug) if worn and layer else None
             if layer or worn:
-                entry = (f"  {p['i']}: {{ file: abs('{layer or worn}'), " + (f"worn: abs('{worn}'), hem: {50.1 if typ == 'jacket' else 50.7}, " if worn else "") + f"type: '{typ}', z: {Z[typ]} }},\n")
+                entry = (f"  {p['i']}: {{ file: abs('{layer or worn}'), " + (f"worn: abs('{worn}'), hem: {50.1 if typ == 'jacket' else 50.7}, " + (f"hemFile: abs('{hem}'), " if locals().get('hem') else "") if worn else "") + f"type: '{typ}', z: {Z[typ]} }},\n")
                 src = src.replace("const TRYON = {\n", "const TRYON = {\n" + entry, 1)
 
     store_slugs = {rp.get("slug") for rp in remote}
