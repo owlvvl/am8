@@ -41,19 +41,24 @@ def remove_plain_bg(im, tol=42):
     return out, float(seen.mean())
 
 def _shoulder_warp(cut):
-    """Widen the shoulder rows so flat-lay sleeves cover the model's arms."""
+    """Shape a flat garment onto the model: wider sloped shoulders, tapered hem."""
     a = np.asarray(cut).astype(np.float32)
     h, w, _ = a.shape
     cx = (w - 1) / 2
     ys, xs = np.mgrid[0:h, 0:w]
-    t = np.clip(1 - ys / (0.38 * h), 0, 1)
-    factor = 1 + 0.12 * t
+    t = ys / h
+    factor = 1 + 0.14 * np.clip(1 - t / 0.35, 0, 1) - 0.05 * np.clip((t - 0.6) / 0.4, 0, 1)
     src_x = cx + (xs - cx) / factor
-    x0 = np.floor(src_x).astype(int); x1 = x0 + 1
-    fx = (src_x - x0)[..., None]
-    valid = (x0 >= 0) & (x1 < w)
-    x0c = np.clip(x0, 0, w - 1); x1c = np.clip(x1, 0, w - 1)
-    out = a[ys, x0c] * (1 - fx) + a[ys, x1c] * fx
+    outer = np.clip((np.abs(xs - cx) / (w / 2) - 0.55) / 0.45, 0, 1)
+    src_y = ys - 26 * outer * np.clip(1 - t / 0.3, 0, 1)
+    x0 = np.floor(src_x).astype(int); y0 = np.floor(src_y).astype(int)
+    x1 = x0 + 1; y1 = y0 + 1
+    fx = (src_x - x0)[..., None]; fy = (src_y - y0)[..., None]
+    valid = (x0 >= 0) & (x1 < w) & (y0 >= 0) & (y1 < h)
+    x0c, x1c = np.clip(x0, 0, w - 1), np.clip(x1, 0, w - 1)
+    y0c, y1c = np.clip(y0, 0, h - 1), np.clip(y1, 0, h - 1)
+    out = (a[y0c, x0c] * (1 - fx) * (1 - fy) + a[y0c, x1c] * fx * (1 - fy)
+           + a[y1c, x0c] * (1 - fx) * fy + a[y1c, x1c] * fx * fy)
     out[~valid] = 0
     return Image.fromarray(np.clip(out, 0, 255).astype('uint8'), 'RGBA')
 
