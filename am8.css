@@ -822,3 +822,15 @@ img.sb-piece{object-fit:contain!important;height:auto!important}
 .sb-foot{padding-top:6px}
 .sb-tot{font-size:19px;font-weight:800}
 @media(max-width:640px){.tryon{gap:14px}.styleboard{border-radius:18px}#readyOutfits{gap:8px}}
+
+/* final board: white background (cutout edges invisible), smaller board ~half mobile screen, soft shadow keeps white pieces visible */
+.styleboard,#styleBoard{background:#fff!important;color:#171310;border:1px solid #ece5d8;box-shadow:0 10px 30px rgba(23,19,16,.10);max-width:460px;margin-inline:auto;width:100%}
+.sb-head{color:#171310!important}
+.sb-mark{color:#e04e00}
+.sb-season{color:#8a7f70}
+.sb-lbl{color:#8a7f70!important}
+.sb-tot{color:#171310!important}
+.sb-cnt{color:#c2410c!important}
+.sb-empty{color:#8a7f70!important}
+img.sb-piece{filter:drop-shadow(0 6px 10px rgba(23,19,16,.20)) drop-shadow(0 0 1px rgba(23,19,16,.22))}
+@media(max-width:640px){.styleboard,#styleBoard{max-width:min(80vw,320px)}}
