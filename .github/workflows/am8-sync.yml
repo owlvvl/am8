@@ -14,11 +14,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install --quiet pillow numpy rembg onnxruntime
+      - run: pip install --quiet pillow numpy rembg onnxruntime gradio_client
       - name: Sync products + try-on from EasyOrders
         env:
           EASYORDERS_API_KEY: ${{ secrets.EASYORDERS_API_KEY }}
           AM8_DIR: "."
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: python am8-sync/sync.py
       - name: Publish if changed
         run: |
