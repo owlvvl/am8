@@ -321,11 +321,15 @@ header,header.small{background:rgba(12,11,10,.78);border-color:var(--line)}
 .sizebtn:hover{background:var(--acc);color:#0c0b0a}
 .dmeta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .tryon{display:grid;grid-template-columns:minmax(300px,460px) 1fr;gap:26px;align-items:start}
-.modelbox{position:relative;background:#d9d9d9;border-radius:20px;overflow:hidden;height:min(75vh,720px)}
-.modelbox img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
-.modelbox img.layer{opacity:0;transform:translateY(8px);transition:opacity .25s ease,transform .25s ease;pointer-events:none}
-.modelbox img.layer.on{opacity:1;transform:none}
-.modelnote{position:absolute;bottom:10px;inset-inline-start:12px;z-index:5;background:rgba(12,11,10,.72);color:#f6f2ea;font-size:12px;padding:4px 10px;border-radius:99px}
+/* لوحة ستايلينج 2×2 على خلفية غامقة بهوية الموقع */
+.styleboard{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#0c0b0a;border:1px solid var(--line);border-radius:20px;padding:10px;align-content:start}
+.board-slot{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:4/5;background:#161310}
+.board-slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.board-slot.empty{display:grid;place-items:center;border:1.5px dashed rgba(246,242,234,.22);background:transparent}
+.board-empty{color:rgba(246,242,234,.38);font:700 15px Alexandria,sans-serif;text-align:center;padding:8px}
+.board-badge{position:absolute;inset-inline:8px;bottom:8px;display:flex;align-items:center;gap:8px;justify-content:space-between;background:rgba(12,11,10,.78);color:#f6f2ea;border-radius:10px;padding:6px 10px;backdrop-filter:blur(4px)}
+.board-badge b{font-size:12.5px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board-badge i{font-style:normal;font-weight:800;font-size:12.5px;color:#FF5800;white-space:nowrap}
 .tryctl{min-width:0}
 .trytabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .trytabs button{background:var(--paper);border:1px solid var(--line);color:var(--ink);border-radius:99px;padding:9px 18px;font:700 14px Alexandria,sans-serif;cursor:pointer}
@@ -363,7 +367,7 @@ header,header.small{background:rgba(12,11,10,.78);border-color:var(--line)}
 .sizeresult b{color:var(--acc);font-size:19px}
 @media(max-width:800px){
  .tryon{grid-template-columns:1fr;gap:16px}
- .modelbox{height:55vh}
+ .styleboard{max-width:520px;margin-inline:auto;width:100%}
  .sizemodal{align-items:flex-end;padding:0}
  .sizebox{width:100%;border-radius:22px 22px 0 0}
  .trybar strong{font-size:26px}
@@ -564,7 +568,7 @@ section,.tryon,.tryctl,.trust,.readyoutfits,.trytabs,.cats{width:100%;min-width:
  .shead p{font-size:12px;line-height:1.45}
  /* outfit / try-on: compact */
  .tryon{gap:12px}
- .modelbox{height:min(44svh,380px);border-radius:16px}
+ .styleboard{border-radius:16px;padding:8px;gap:8px}
  .readyoutfits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:10px}
  .readyoutfits button{flex:none;padding:9px 10px;border-radius:13px}
  .readyoutfits button:last-child{grid-column:span 2}
@@ -662,8 +666,10 @@ img{max-width:100%}
    وتنزل عشان تشوف القطعة اتلبست ولا لا. */
 @media(max-width:640px){
   .tryon{display:block}
-  .modelbox{position:sticky;top:64px;z-index:40;height:min(34svh,300px);
-    box-shadow:0 18px 34px -18px rgba(0,0,0,.85)}
+  .styleboard{position:sticky;top:64px;z-index:40;box-shadow:0 18px 34px -18px rgba(0,0,0,.85)}
+  .board-slot{aspect-ratio:4/3}
+  .board-badge{inset-inline:5px;bottom:5px;padding:4px 7px}
+  .board-badge b,.board-badge i{font-size:11px}
   .tryctl{margin-top:8px}
   .readyoutfits{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
   .readyoutfits button:last-child{grid-column:auto}

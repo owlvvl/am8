@@ -581,41 +581,24 @@ const TRY_TABS = [
 ].filter(t => Object.values(TRYON).some(x => x.type === t.type));
 let tryTab = TRY_TABS[0].type;
 const worn = { bottom: 9, top: 18, jacket: 4, shoes: 24, suit: null };
-/* الموديل ما يبانش بلبس داخلي أبدًا: خانة البنطلون ما تفضلش فاضية في أي حالة */
-const BOTTOMS = Object.keys(TRYON).map(Number).filter(i => TRYON[i].type === 'bottom');
-const BASE_BOTTOM = BOTTOMS.includes(9) ? 9 : BOTTOMS[0];
-function ensureBottom(justRemoved) {
-  if (worn.suit != null || worn.bottom != null || !BOTTOMS.length) return;
-  worn.bottom = BOTTOMS.find(i => i !== justRemoved) ?? BASE_BOTTOM;
-}
+/* إلغاء قطعة أو «اقلع الكل» يفضّي الخانة فعلاً — مفيش قطعة إجبارية على اللوحة */
 const READY_OUTFITS = [
   { id: 'outing', name: 'خروجة', note: 'وايد ليج + قطيفة + جلد', pieces: { bottom: 16, top: 19, jacket: 4, shoes: 24 } },
   { id: 'uni', name: 'جامعة', note: 'شروال + هودي خفيف', pieces: { bottom: 9, top: 6, jacket: null, shoes: 24 } },
   { id: 'winter', name: 'شتا تقيل', note: 'هودي + بافر منفوخ', pieces: { bottom: 10, top: 8, jacket: 3, shoes: 24 } }
 ];
 let activeOutfit = null;
-const layerEls = {};
-function ensureLayer(i) {
-  if (layerEls[i]) return layerEls[i];
-  const im = new Image();
-  im.loading = 'lazy'; im.decoding = 'async'; im.src = TRYON[i].file; im.alt = ''; im.className = 'layer'; im.style.zIndex = TRYON[i].z;
-  im.width = 1024; im.height = 1536;
-  $('#modelBox').append(im);
-  layerEls[i] = im;
-  return im;
-}
-function layerSrc(i) {
-  /* قطعة علوية تحت الجاكيت الجبردين الأسود p24: نسخة مقصوصة على قد الجاكيت عشان حوافها ما تبانش من جنابه */
-   
-  return TRYON[i].file;
-}
-/* Automatic hem treatment for any worn top/jacket: detect the garment hem in its worn photo (edge against the base model photo), build a feathered overlay from the worn pixels themselves, and clip the layers under it to that curve. No per-product hem/hemFile data is needed. */ const hemCache = {}; function hemStageIdx() { const legacyJacket = worn.jacket != null && TRYON[worn.jacket] && !TRYON[worn.jacket].worn; return (worn.jacket != null && TRYON[worn.jacket] && TRYON[worn.jacket].worn) ? worn.jacket : ((!legacyJacket && worn.top != null && TRYON[worn.top] && TRYON[worn.top].worn) ? worn.top : null); } function hemNeeded() { const idx = hemStageIdx(), t = idx != null && TRYON[idx]; return !!(t && t.worn && (t.type === 'jacket' || t.type === 'top') && ((worn.bottom != null && worn.suit == null) || (t.type === 'jacket' && worn.top != null))); } function hemReady() { const idx = hemStageIdx(), c = idx != null && hemCache[idx]; return c && c.value ? c.value : null; } function hemBottomPts() { if (worn.jacket != null && worn.top != null && worn.bottom != null) return [[0,58],[24,55.2],[76,55.2],[100,58],[100,100],[0,100]]; const h = hemReady(); if (!h || !hemNeeded()) return null; const L = h.pts[0], R = h.pts[h.pts.length - 1]; return [[0, L[1] + 3.5], [Math.max(0, L[0] - 5), L[1] + 0.6]].concat(h.pts.map(p => [p[0], p[1] - 1.15]), [[Math.min(100, R[0] + 5), R[1] + 0.6], [100, R[1] + 3.5], [100, 100], [0, 100]]); } function hemTopClip() { const h = hemReady(); if (!h) return 'inset(50% 27% 0 27%)'; const mb = root.querySelector('#modelBox'); if (!mb) return ''; const W = mb.clientWidth, H = mb.clientHeight, rw = Math.min(W, H * 2 / 3), rh = rw * 1.5, ox = (W - rw) / 2, oy = (H - rh) / 2, q = a => a.map(p => (ox + p[0] / 100 * rw).toFixed(1) + 'px ' + (oy + p[1] / 100 * rh).toFixed(1) + 'px').join(','); const L = h.pts[0], R = h.pts[h.pts.length - 1]; return 'polygon(' + q(h.pts.map(p => [p[0], p[1] - 0.2]).concat([[R[0], 100], [L[0], 100]])) + ')'; } function hemLoad(src) { return new Promise((res, rej) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = rej; im.src = src; }); } async function hemDetect(idx) { const c = hemCache[idx] = hemCache[idx] || {}; if (c.promise) return c.promise; c.promise = (async () => { try { const pair = await Promise.all([hemLoad(abs(TRYON[idx].worn)), hemLoad(abs('assets/tryon/base.webp'))]); const W = 512, H = 768, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(pair[0], 0, 0, W, H); const wd = cx.getImageData(0, 0, W, H).data; cx.clearRect(0, 0, W, H); cx.drawImage(pair[1], 0, 0, W, H); const bd = cx.getImageData(0, 0, W, H).data; const px = (d, x, y) => { let r = 0, g = 0, b = 0, n = 0; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const o = ((y + j) * W + x + i) * 4; r += d[o]; g += d[o + 1]; b += d[o + 2]; n++; } return [r / n, g / n, b / n]; }; const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); const cols = []; for (let x = Math.round(W * 0.33); x <= W * 0.67; x += 4) { let best = -1, by = H * 0.505; for (let y = Math.round(H * 0.40); y <= H * 0.60; y += 2) { const a = px(wd, x, y - 7), b = px(wd, x, y + 7), ba = px(bd, x, y - 7), bb = px(bd, x, y + 7); const s = dist(a, b) * (dist(a, ba) / (dist(a, ba) + 30)) * (40 / (40 + dist(b, bb))); if (s > best) { best = s; by = y; } } cols.push([x, by, best]); } const med = a => a.slice().sort((p, q) => p - q)[a.length >> 1]; let ys = cols.map(col => col[1]); ys = ys.map((y, i) => { const w = ys.slice(Math.max(0, i - 3), i + 4); return Math.abs(y - med(w)) > 16 ? med(w) : y; }); for (let k = 0; k < 2; k++) ys = ys.map((y, i) => { const w = ys.slice(Math.max(0, i - 2), i + 3); return w.reduce((s, v) => s + v, 0) / w.length; }); const midY = Math.round(med(ys) - 14); let left = W * 0.5, right = W * 0.5, gap = 0; for (let x = W * 0.5; x > W * 0.18; x -= 2) { if (dist(px(wd, x, midY), px(bd, x, midY)) > 26) { left = x; gap = 0; } else if (++gap > 3) break; } gap = 0; for (let x = W * 0.5; x < W * 0.82; x += 2) { if (dist(px(wd, x, midY), px(bd, x, midY)) > 26) { right = x; gap = 0; } else if (++gap > 3) break; } left = Math.min(Math.max(left, W * 0.24), W * 0.34); right = Math.max(Math.min(right, W * 0.76), W * 0.66); const slope = (a, b) => Math.max(-0.3, Math.min(0.3, (b[1] - a[1]) / (b[0] - a[0]))); const sL = slope(cols[0], cols[Math.min(5, cols.length - 1)]), sR = slope(cols[Math.max(0, cols.length - 6)], cols[cols.length - 1]); const curveAt = x => { if (x < cols[0][0]) return ys[0] + sL * (x - cols[0][0]) - (cols[0][0] - x) * 0.02; if (x > cols[cols.length - 1][0]) return ys[ys.length - 1] + sR * (x - cols[cols.length - 1][0]) - (x - cols[cols.length - 1][0]) * 0.02; const f = (x - cols[0][0]) / 4, i = Math.floor(f); return ys[i] + (ys[Math.min(i + 1, ys.length - 1)] - ys[i]) * (f - i); }; const pts = []; for (let x = left; x <= right; x += W * 0.02) pts.push([+(x / W * 100).toFixed(2), +(curveAt(x) / H * 100).toFixed(2)]); pts.push([+(right / W * 100).toFixed(2), +(curveAt(right) / H * 100).toFixed(2)]); const out = cx.createImageData(W, H), od = out.data, topY = Math.min.apply(null, ys) - H * 0.10; for (let x = Math.round(left); x <= right; x++) { const hy = curveAt(x), edge = Math.min(x - left, right - x), ext = edge < 28 ? 17 * Math.pow(1 - edge / 28, 2) : 0; for (let y = Math.round(topY); y <= hy + ext + 11; y++) { let r, g, b, a; if (y <= hy) { const o = (y * W + x) * 4; r = wd[o]; g = wd[o + 1]; b = wd[o + 2]; a = Math.max(0, Math.min(1, (hy + 0.5 - y) / 2.5)); } else if (y <= hy + ext) { const o = (Math.round(hy - 6) * W + x) * 4, f = 1 - 0.18 * ((y - hy) / Math.max(ext, 1)); r = wd[o] * f; g = wd[o + 1] * f; b = wd[o + 2] * f; a = Math.max(0, Math.min(1, (hy + ext + 1 - y) / 3.5)); } else { r = g = b = 0; a = 0.20 * Math.max(0, 1 - (y - hy - ext) / 11); } a *= Math.max(0, Math.min(1, edge / (y > hy + ext ? 10 : 3))); if (y <= hy) a *= Math.max(0, Math.min(1, (y - topY) / 10)); const o = (y * W + x) * 4; od[o] = r; od[o + 1] = g; od[o + 2] = b; od[o + 3] = 255 * a; } } cx.clearRect(0, 0, W, H); cx.putImageData(out, 0, 0); c.value = { pts, url: cv.toDataURL('image/png') }; } catch (e) { c.value = { pts: [[28.5, 50.5], [50, 50.5], [71.5, 50.5]], url: abs(TRYON[idx].worn), fallback: true }; } return c.value; })(); return c.promise; } function applyHem(hb) { const h = hemReady(); if (h) { if (hb.getAttribute('src') !== h.url) hb.src = h.url; if (h.fallback) { const mb = root.querySelector('#modelBox'), W = mb ? mb.clientWidth : 0, H = mb ? mb.clientHeight : 0, rw = Math.min(W, H * 2 / 3), rh = rw * 1.5; const m = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 150" preserveAspectRatio="none"><path d="M28.5,58 L71.5,58 L71.5,75.75 Q50,74.25 28.5,75.75 Z" fill="#fff"/></svg>') + '")'; hb.style.webkitMaskImage = m; hb.style.maskImage = m; hb.style.webkitMaskSize = rw + 'px ' + rh + 'px'; hb.style.maskSize = rw + 'px ' + rh + 'px'; hb.style.webkitMaskPosition = ((W - rw) / 2) + 'px ' + ((H - rh) / 2) + 'px'; hb.style.maskPosition = ((W - rw) / 2) + 'px ' + ((H - rh) / 2) + 'px'; hb.style.webkitMaskRepeat = 'no-repeat'; hb.style.maskRepeat = 'no-repeat'; } else { hb.style.webkitMaskImage = ''; hb.style.maskImage = ''; } hb.style.display = 'block'; } else { hb.style.display = 'none'; const idx = hemStageIdx(); if (idx != null) hemDetect(idx).then(() => { if (hemStageIdx() === idx && hemNeeded()) syncLayers(); }); } } function syncLayers() {   const legacyJacket = worn.jacket != null && TRYON[worn.jacket] && !TRYON[worn.jacket].worn; const legacyOpening = {0:[[47.6,20.2],[52.4,20.2],[52.7,49.9],[47.3,49.9]],1:[[48.7,21.2],[52,21.2],[52,50.5],[48.7,50.5]],2:[[49.1,22.2],[51.3,22.2],[51.3,49.4],[49.1,49.4]]}[worn.jacket] || null; const stageIdx = (worn.jacket != null && TRYON[worn.jacket] && TRYON[worn.jacket].worn) ? worn.jacket : (!legacyJacket && worn.top != null && TRYON[worn.top] && TRYON[worn.top].worn) ? worn.top : (worn.suit != null && TRYON[worn.suit] && TRYON[worn.suit].worn) ? worn.suit : (worn.bottom != null && TRYON[worn.bottom] && TRYON[worn.bottom].worn) ? worn.bottom : null;   const baseImg = root.querySelector('#modelBox > img');   if (baseImg) { const target = stageIdx != null ? TRYON[stageIdx].worn : abs('assets/tryon/base.webp'); if (baseImg.getAttribute('src') !== target) baseImg.src = target; }
-  try{const hemBox=root.querySelector('#modelBox');let hb=hemBox?hemBox.querySelector('#hemBand'):null,hs=hemBox?hemBox.querySelector('#hemShadow'):null;if(hemBox&&!hb){hb=document.createElement('img');hb.id='hemBand';hb.alt='';hb.className='layer on';hb.style.cssText='z-index:5;pointer-events:none;transition:none;transform:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.28));-webkit-mask-size:auto 100%;mask-size:auto 100%;-webkit-mask-position:center;mask-position:center;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat';hemBox.append(hb);}if(hemBox&&!hs){hs=document.createElement('div');hs.id='hemShadow';hs.style.cssText='position:absolute;inset:0;z-index:3;pointer-events:none;background-size:100% 100%;-webkit-mask-image:linear-gradient(90deg,transparent 29%,#000 37%,#000 63%,transparent 71%);mask-image:linear-gradient(90deg,transparent 29%,#000 37%,#000 63%,transparent 71%)';hemBox.append(hs);}const underHem=hemNeeded();if(hb&&hs){hb.style.display=underHem?'block':'none';hs.style.display='none';if(underHem){applyHem(hb);}}}catch(e){} try{const mb=root.querySelector('#modelBox'),W=mb.clientWidth,H=mb.clientHeight,rw=Math.min(W,H*2/3),rh=rw*1.5,ox=(W-rw)/2,oy=(H-rh)/2,P=a=>a.map(p=>(ox+p[0]/100*rw).toFixed(1)+'px '+(oy+p[1]/100*rh).toFixed(1)+'px').join(',');[['handL',[[25.5,50.8],[29.5,50.8],[30,55],[28.8,59.2],[26.2,59.6],[24.8,55]]],['handR',[[70.5,50.8],[74.5,50.8],[75.2,55],[73.8,59.6],[71.2,59.2],[70,55]]]].forEach(([id,pts])=>{let h=mb.querySelector('#'+id);if(!h){h=document.createElement('img');h.id=id;h.alt='';h.className='layer on';h.src=abs('assets/tryon/base.webp');mb.append(h);}h.style.cssText='z-index:6;pointer-events:none;transition:none;transform:none;clip-path:polygon('+P(pts)+');display:'+(worn.jacket===5?'block':'none');});}catch(e){} wornIdx().forEach(i => ensureLayer(i));
-  Object.keys(layerEls).forEach(k => {
-    const i = +k, el = layerEls[i], src = layerSrc(i);
-    if (el.getAttribute('src') !== src) el.src = src;
-    el.classList.toggle('on', worn[TRYON[i].type] === i && !(legacyJacket && TRYON[i].type === 'top' && !legacyOpening) && i !== stageIdx); el.style.transform = (TRYON[i].type==='top' && worn.jacket!=null && worn.jacket!==5 && !legacyJacket) ? 'scaleX(.87)' : ((TRYON[i].type==='bottom' && stageIdx!=null && worn.suit==null) ? ((worn.jacket!=null&&worn.top!=null)?'scaleX(1.02)':'translateY(-1.9%) scaleX(1.02)') : (TRYON[i].type==='shoes' ? 'scale(1.07)' : '')); el.style.transformOrigin=TRYON[i].type==='shoes'?'50% 96%':'50% 14%'; /* waist tucks under the hem: feathered mask (transparent above hem, opaque 2.5% below) + soft hem shadow, no hard straight cut, no grey shorts showing through */ el.style.clipPath='';if(TRYON[i].type==='top'&&i===worn.top&&legacyJacket&&legacyOpening){const mb3=root.querySelector('#modelBox'),W3=mb3.clientWidth,H3=mb3.clientHeight,rw3=Math.min(W3,H3*2/3),rh3=rw3*1.5,ox3=(W3-rw3)/2,oy3=(H3-rh3)/2,R=a=>a.map(p=>(ox3+p[0]/100*rw3).toFixed(1)+'px '+(oy3+p[1]/100*rh3).toFixed(1)+'px').join(',');el.style.clipPath='polygon('+R(legacyOpening)+')';}else if(TRYON[i].type==='top'&&stageIdx!=null&&stageIdx===worn.jacket){el.style.clipPath=hemTopClip();el.style.webkitMaskImage='';el.style.maskImage='';}else if(TRYON[i].type==='bottom'&&i===worn.bottom&&worn.suit==null){const mb2=root.querySelector('#modelBox'),W2=mb2.clientWidth,H2=mb2.clientHeight,rw2=Math.min(W2,H2*2/3),rh2=rw2*1.5,ox2=(W2-rw2)/2,oy2=(H2-rh2)/2,Q=a=>a.map(p=>(ox2+p[0]/100*rw2).toFixed(1)+'px '+(oy2+p[1]/100*rh2).toFixed(1)+'px').join(',');el.style.clipPath='polygon('+Q(hemBottomPts()||[[27,49],[73,49],[79,57],[100,57],[100,100],[0,100],[0,57],[21,57]])+')';} el.style.webkitMaskImage=''; el.style.maskImage=''; if (TRYON[i].type === 'bottom' && i === worn.bottom) { let sh = root.querySelector('#waistShadow'); if (!sh) { sh = document.createElement('div'); sh.id = 'waistShadow'; $('#modelBox').append(sh); } sh.style.cssText = 'position:absolute;left:36.5%;width:27%;top:50.5%;height:3.4%;z-index:3;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.30),rgba(0,0,0,.12) 45%,transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(to right,transparent,#000 18%,#000 82%,transparent);transition:opacity .35s;opacity:0'; }
-  });
+/* لوحة ستايلينج 2×2: صورة المنتج نفسه في خانة نوعه (السوت يظهر في خانة الجاكت) */
+const BOARD_SLOTS = [['jacket','جاكت'],['top','هودي / تيشيرت'],['bottom','بنطلون'],['shoes','شوز']];
+function renderBoard() {
+  const board = $('#styleBoard'); if (!board) return;
+  board.innerHTML = BOARD_SLOTS.map(([k, label]) => {
+    const i = (k === 'jacket' && worn.suit != null) ? worn.suit : worn[k];
+    if (i == null || !PRODUCTS[i]) return '<div class="board-slot empty" data-slot="' + k + '"><span class="board-empty">' + label + '</span></div>';
+    const p = PRODUCTS[i];
+    return '<div class="board-slot" data-slot="' + k + '"><img src="' + p.img + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async">' +
+      '<span class="board-badge"><b>' + esc(p.name) + '</b><i>' + fmt(p.price) + ' ج.م</i></span></div>';
+  }).join('');
 }
 function wornIdx() { return Object.values(worn).filter(i => i != null); }
 function renderTryon() {
@@ -635,7 +618,7 @@ function renderTryon() {
     const p = PRODUCTS[i], on = worn[TRYON[i].type] === i;
     return '<button type="button" class="trypiece' + (on ? ' on' : '') + '" data-try="' + i + '" aria-pressed="' + on + '">' +
       '<img src="' + p.img + '" alt="' + esc(p.name) + '" loading="lazy" decoding="async"><b>' + esc(p.name) + '</b>' +
-      '<small>' + fmt(p.price) + ' ج.م</small><span class="wear">' + (on ? 'ملبوسة · دوس تقلعها' : 'دوس تلبّسها') + '</span></button>';
+      '<small>' + fmt(p.price) + ' ج.م</small><span class="wear">' + (on ? 'على اللوحة · دوس تشيلها' : 'دوس تضيفها للوحة') + '</span></button>';
   }).join('');
   $('#tryPieces').querySelectorAll('[data-try]').forEach(b => b.onclick = () => toggleWear(+b.dataset.try));
   const listW = wornIdx().sort((a, b) => TRYON[a].z - TRYON[b].z);
@@ -649,8 +632,8 @@ function renderTryon() {
         '" aria-pressed="' + (sizePick[p.i] === x) + '" aria-label="مقاس ' + x + '">' + x + '</button>').join('')
         : '<span class="sizenote">المقاس يتأكد عند الطلب</span>') + '</span></div>' +
       '<div class="wornside"><span class="wp">' + fmt(p.price) + ' <small>ج.م</small></span>' +
-      '<button type="button" class="wornrm" data-wornrm="' + p.i + '" aria-label="اقلع ' + esc(p.name) + '">×</button></div></div>';
-  }).join('') : '<div class="wornempty">الموديل من غير قطع — اختار قطعة تلبّسها له</div>';
+      '<button type="button" class="wornrm" data-wornrm="' + p.i + '" aria-label="شيل ' + esc(p.name) + '">×</button></div></div>';
+  }).join('') : '<div class="wornempty">اللوحة فاضية — اختار قطعة تضيفها</div>';
   $('#wornList').querySelectorAll('[data-wornsize]').forEach(b => b.onclick = () => {
     sizePick[+b.dataset.i] = b.dataset.wornsize; renderTryon(); paint();
   });
@@ -662,32 +645,29 @@ function renderTryon() {
 function toggleWear(i) {
   const type = TRYON[i].type;
   worn[type] = worn[type] === i ? null : i;
-  /* السوت طقم كامل: يلبس لوحده، وأي قطعة علوية/سفلية/جاكيت تقلعه */
+  /* السوت طقم كامل: يظهر لوحده على اللوحة، وأي قطعة علوية/سفلية/جاكيت تقلعه */
   if (type === 'suit' && worn.suit != null) { worn.bottom = null; worn.top = null; worn.jacket = null; }
   if (type !== 'suit' && type !== 'shoes' && worn[type] != null) worn.suit = null;
-  ensureBottom(i);
   activeOutfit = null;
-  syncLayers();
+  renderBoard();
   renderTryon();
 }
 function applyOutfit(id) {
   const o = READY_OUTFITS.find(x => x.id === id); if (!o) return;
   Object.keys(worn).forEach(t => { worn[t] = o.pieces[t] != null ? o.pieces[t] : null; });
-  ensureBottom(null);
   activeOutfit = id;
-  syncLayers();
+  renderBoard();
   renderTryon();
   const total = wornIdx().reduce((sum, i) => sum + PRODUCTS[i].price, 0);
   toast('طقم «' + o.name + '» جاهز — ' + fmt(total) + ' ج.م');
-  if (innerWidth <= 800) $('#modelBox').scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'center' });
+  if (innerWidth <= 800) $('#styleBoard').scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'center' });
 }
-syncLayers();
+renderBoard();
 renderTryon();
 $('#stripAll').onclick = () => {
   Object.keys(worn).forEach(t => { worn[t] = null; });
-  ensureBottom(null);
   activeOutfit = null;
-  syncLayers();
+  renderBoard();
   renderTryon();
 };
 $('#shuffle').onclick = () => {
@@ -697,14 +677,13 @@ $('#shuffle').onclick = () => {
   });
   if (worn.suit != null && Math.random() < 0.5) { worn.bottom = null; worn.top = null; worn.jacket = null; }
   else worn.suit = null;
-  ensureBottom(null);
   activeOutfit = null;
-  syncLayers();
+  renderBoard();
   renderTryon();
 };
 $('#fitAdd').onclick = () => {
   const listW = wornIdx();
-  if (!listW.length) { toast('لبّس الموديل قطعة الأول'); return; }
+  if (!listW.length) { toast('اختار قطعة للوحة الأول'); return; }
   let unknown = false;
   listW.forEach(i => {
     if (!sizesFor(PRODUCTS[i]).length) unknown = true;
@@ -718,47 +697,32 @@ $('#fitAdd').onclick = () => {
 };
 
 
-/* ===== شارك طقمك: صورة الموديل بالطقم المختار ===== */
+/* ===== شارك طقمك: صورة لوحة الستايلينج بالطقم المختار ===== */
 function loadImg(src) {
   return new Promise((res, rej) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = rej; im.src = src; });
 }
-let shareDataPromise = null;
-function loadShareData() {
-  if (window.AM8_SHARE_DATA) return Promise.resolve(window.AM8_SHARE_DATA);
-  if (!shareDataPromise) shareDataPromise = new Promise((res, rej) => {
-    const sc = document.createElement('script');
-    sc.src = abs('assets/share-data.js');
-    sc.onload = () => {
-      if (window.AM8_SHARE_DATA) res(window.AM8_SHARE_DATA);
-      else { shareDataPromise = null; rej(new Error('share data missing')); }
-    };
-    sc.onerror = () => { shareDataPromise = null; rej(new Error('share data load failed')); };
-    document.head.append(sc);
-  });
-  return shareDataPromise;
-}
-const shareKey = src => src.split('/').pop().replace('.webp','');
 async function outfitImageBlob() {
   const W = 1080, H = 1350;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d');
   ctx.fillStyle = '#0c0b0a'; ctx.fillRect(0, 0, W, H);
-  const SD = await loadShareData();
-  const base = await loadImg(SD.base);
-  const layers = wornIdx().sort((a, b) => TRYON[a].z - TRYON[b].z);
-  const imgs = [];
-  for (const i of layers) {
-    const k = shareKey(layerSrc(i));
-    /* قطع جديدة من المزامنة التلقائية مش في share-data: حمّل طبقتها مباشرة */
-    imgs.push({ i, im: SD[k] ? await loadImg(SD[k]) : await loadImg(layerSrc(i)) });
+  const slots = BOARD_SLOTS.map(([k]) => (k === 'jacket' && worn.suit != null) ? worn.suit : worn[k]);
+  const layers = slots.filter(i => i != null);
+  /* اللوحة 2×2 بصور المنتجات نفسها في الجزء العلوي */
+  const boxH = 1020, cellW = W / 2, cellH = boxH / 2;
+  for (let n = 0; n < 4; n++) {
+    const x = (1 - (n % 2)) * cellW, y = Math.floor(n / 2) * cellH;
+    ctx.fillStyle = '#161310'; ctx.fillRect(x + 6, y + 6, cellW - 12, cellH - 12);
+    const i = slots[n]; if (i == null) continue;
+    try {
+      const im = await loadImg(PRODUCTS[i].img);
+      const s = Math.max((cellW - 12) / im.width, (cellH - 12) / im.height);
+      const dw = im.width * s, dh = im.height * s;
+      ctx.save(); ctx.beginPath(); ctx.rect(x + 6, y + 6, cellW - 12, cellH - 12); ctx.clip();
+      ctx.drawImage(im, x + (cellW - dw) / 2, y + (cellH - dh) / 2, dw, dh); ctx.restore();
+    } catch (e) { /* صورة قطعة ما اتحملتش: الخانة تفضل غامقة */ }
   }
-  /* الموديل في الجزء العلوي، والبيانات تحت */
-  const boxH = 1020, scale = Math.min(W / base.width, boxH / base.height);
-  const dw = base.width * scale, dh = base.height * scale, dx = (W - dw) / 2, dy = 0;
-  ctx.fillStyle = '#d9d9d9'; ctx.fillRect(dx, dy, dw, dh);
-  ctx.drawImage(base, dx, dy, dw, dh);
-  for (const { im } of imgs) ctx.drawImage(im, dx, dy, dw, dh);
-  try { const logo = await loadImg(SD.logo); ctx.drawImage(logo, W - 210, 28, 180, 180 * logo.height / logo.width); } catch (err) {}
+  try { const logo = await loadImg(abs('assets/logo.png')); ctx.drawImage(logo, W - 210, 28, 180, 180 * logo.height / logo.width); } catch (err) {}
   ctx.fillStyle = '#FF5800'; ctx.fillRect(0, boxH, W, 6);
   ctx.direction = 'rtl'; ctx.textAlign = 'right';
   ctx.fillStyle = '#f6f2ea'; ctx.font = '900 54px Alexandria, sans-serif';
@@ -780,11 +744,8 @@ async function outfitImageBlob() {
   ctx.textAlign = 'left'; ctx.fillText('am8shop.myeasyorders.com', 48, H - 26);
   return new Promise(res => cv.toBlob(res, 'image/jpeg', 0.88));
 }
-/* سخّن بيانات الشير (2MB) عند نية الاستخدام بس — مش مع تحميل الصفحة */
-['pointerenter', 'focus'].forEach(ev =>
-  $('#shareFit').addEventListener(ev, () => { loadShareData().catch(() => {}); }, { once: true }));
 $('#shareFit').onclick = async () => {
-  if (!wornIdx().length) { toast('لبّس الموديل قطعة الأول'); return; }
+  if (!wornIdx().length) { toast('اختار قطعة للوحة الأول'); return; }
   toast('بنجهز صورة طقمك…');
   try {
     const blob = await outfitImageBlob();
