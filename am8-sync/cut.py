@@ -87,6 +87,37 @@ def matte(im, sess):
     return out
 
 
+def _skinish(a):
+    r, g, b = a[..., 0].astype(int), a[..., 1].astype(int), a[..., 2].astype(int)
+    return (r > 95) & (r - b > 25) & (r - g > 12) & (r > g)
+
+
+def shoe_clean(img):
+    """A shoe photo is a shoe worn by a model: cut the leg off. Keep the shoe, drop anything
+    skin-coloured in the upper half, and start below the ankle."""
+    a = np.array(img).copy()
+    m = a[..., 3] > 128
+    if not m.any():
+        return img
+    ys, xs = np.where(m)
+    y0, y1 = ys.min(), ys.max() + 1
+    sub = m[y0:y1, xs.min():xs.max() + 1]
+    widths = sub.sum(1)
+    mx = widths.max()
+    idx = np.where(widths >= 0.62 * mx)[0]
+    if len(idx) and y0 + int(idx[0]) > y0:
+        a[y0:y0 + int(idx[0]), :, 3] = 0
+    m = a[..., 3] > 128
+    ys, _ = np.where(m)
+    y0, y1 = ys.min(), ys.max() + 1
+    upper = np.zeros_like(m)
+    upper[y0:y0 + int(0.55 * (y1 - y0)), :] = True
+    a[..., 3] = np.where(upper & m & _skinish(a), 0, a[..., 3])
+    im = Image.fromarray(a)
+    bb = im.getbbox()
+    return im.crop(bb) if bb else im
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     sess = new_session('u2net')
@@ -128,7 +159,10 @@ def main():
             print('  NO CUT', p['i'], p['name'], '- keeping whatever is there')
             failed += 1
             continue
-        best[1].save(dest, 'WEBP', quality=82, method=6)
+        out = shoe_clean(best[1]) if zone == 'shoes' else best[1]
+        if out.height > 420:
+            out = out.resize((max(1, int(out.width * 420 / out.height)), 420))
+        out.save(dest, 'WEBP', quality=82, method=6)
         print('  cut', p['i'], name, 'from', os.path.basename(best[2]), best[3])
         made += 1
     print(f'cut: {made} written, {skipped} already present, {failed} with no usable source')
