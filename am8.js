@@ -690,7 +690,7 @@ function renderBoard() {
     const W = Math.round(board.clientWidth) || 320;
     const ins = Math.round(W * 0.048), contentW = W - 2 * ins;
     const TW = Math.round(W * 0.215), TH = 15, TG = 9, footH = 38;
-    const RG = Math.round(W * 0.035), HEAD = Math.round(W * 0.030), FOOTG = Math.round(W * 0.045);
+    const RG = Math.round(W * 0.035), HEAD = Math.round(W * 0.115), FOOTG = Math.round(W * 0.045);
     /* a piece is sized by its rendered BODY HEIGHT within its category, and a shoe by its width,
        so differently framed products read as one system on the board */
     const SB_H = { jacket: 0.470, suit: 0.470, top: 0.400, bottom: 0.380 };
@@ -733,7 +733,9 @@ function renderBoard() {
     const footTop = Math.round(y + FOOTG);
     board.style.height = (footTop + footH) + 'px';
     const total = items.reduce((s, it) => s + it.p.price, 0);
-    board.innerHTML = items.map(it =>
+    board.innerHTML = '<div class="sb-head"><span class="sb-mark">A M 8</span>' +
+      '<span class="sb-title" dir="rtl">لوحة الستايلينج<span class="sb-season">شتا ٢٠٢٦</span></span></div>' +
+      items.map(it =>
       '<img class="sb-piece" src="' + it.url + '" alt="' + esc(it.p.name) + '" decoding="async" style="left:' +
       (it.x + dx) + 'px;top:' + it.y + 'px;width:' + it.w.toFixed(1) + 'px;height:' + it.h.toFixed(1) + 'px">'
     ).join('') + items.map(it =>
