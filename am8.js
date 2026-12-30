@@ -711,6 +711,7 @@ function renderBoard() {
     });
     const n = items.length;
     const rows = []; /* collage: jacket/top overlap, bottom centred, shoes underneath, suit centred */ items.forEach(it => { const hasJacket = items.some(x => x.zone === 'jacket'); let cx, top; if (it.zone === 'suit') { cx = W * 0.5; top = HEAD; } else if (it.zone === 'jacket') { cx = W * 0.34; top = HEAD; } else if (it.zone === 'top') { cx = hasJacket ? W * 0.68 : W * 0.5; top = HEAD + W * 0.03; } else if (it.zone === 'bottom') { cx = W * 0.44; top = HEAD + W * 0.32; } else { cx = items.some(x => x.zone === 'suit') ? W * 0.5 : W * 0.64; top = HEAD + (items.some(x => x.zone === 'suit') ? W * 0.60 : W * 0.64); } it.cx = cx; it.x = Math.round(cx - it.w / 2); it.y = Math.round(top); it.tagSide = it.zone === 'top' ? 'right' : it.zone === 'shoes' ? 'center' : 'left'; it.tagY = Math.round(it.zone === 'shoes' ? top + it.h + TG : it.zone === 'bottom' ? top + it.h - TH - 2 : top + 6); });
+    
     const colC = [ins + contentW * 0.25, ins + contentW * 0.75];
     let y = HEAD;
     y = Math.max.apply(null, items.map(it => it.tagY + TH)); rows.forEach((row, ri) => {
@@ -727,7 +728,7 @@ function renderBoard() {
       y += TG + TH;
       if (ri < rows.length - 1) y += RG;
     });
-    const minX = Math.min.apply(null, items.map(it => it.x));
+    items.forEach(it=>{if(it.zone==='shoes'){it.tagSide='right';it.tagY=Math.max(HEAD+4,Math.round(it.y-TH-6));}if(it.zone==='bottom'){it.tagY=Math.max(HEAD+4,Math.round(it.tagY-W*0.09));}}); const minX = Math.min.apply(null, items.map(it => it.x));
     const maxX = Math.max.apply(null, items.map(it => it.x + it.w));
     const dx = Math.round(W / 2 - (minX + maxX) / 2);
     const footTop = Math.round(y + FOOTG);
