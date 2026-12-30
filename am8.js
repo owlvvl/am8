@@ -582,7 +582,7 @@ Object.keys(TRYON).forEach(k=>{if(!PRODUCTS[+k]||EXCLUDED_SLUGS.has(PRODUCTS[+k]
   { type: 'suit',   label: 'سوت كامل' }
 ].filter(t => Object.values(TRYON).some(x => x.type === t.type));
 let tryTab = TRY_TABS[0].type;
-const worn = { bottom: 9, top: 18, jacket: 4, shoes: 24, suit: null };
+const worn = { bottom: PRODUCTS.findIndex(p=>p.cat==='SWEATPANTS'), top: PRODUCTS.findIndex(p=>p.cat==='Shirts'), jacket: PRODUCTS.findIndex(p=>p.cat==='JACKET'&&/مستورد/.test(p.name)), shoes: PRODUCTS.findIndex(p=>p.cat==='shoes'&&/بيض/.test(p.name)), suit: null };
 /* إلغاء قطعة أو «اقلع الكل» يفضّي الخانة فعلاً — مفيش قطعة إجبارية على اللوحة */
 const READY_OUTFITS = [
   { id: 'outing', name: 'خروجة', note: 'وايد ليج + قطيفة + جلد', pieces: { bottom: 16, top: 19, jacket: 4, shoes: 24 } },
