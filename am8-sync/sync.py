@@ -245,7 +245,7 @@ def main():
                 typ = CAT_TYPE.get(p.get("cat"))
                 if typ:
                     layer = make_tryon(imgs[-1], typ, slug)
-                worn = make_worn(imgs[0], slug) if typ in ('top', 'jacket') else None
+                    worn = make_worn(imgs[0], slug) if typ in ('top', 'jacket') else None
                     if layer or worn:
                         entry = (f"  {p['i']}: {{ file: abs('{layer or worn}'), " + (f"worn: abs('{worn}'), " if worn else "") + f"type: '{typ}', z: {Z[typ]} }},\n")
                         src = src.replace("const TRYON = {\n", "const TRYON = {\n" + entry, 1)
@@ -265,7 +265,7 @@ def main():
         typ = CAT_TYPE.get(cat)
         if typ:
             layer = make_tryon(imgs[-1], typ, slug)
-                worn = make_worn(imgs[0], slug) if typ in ('top', 'jacket') else None
+            worn = make_worn(imgs[0], slug) if typ in ('top', 'jacket') else None
             if layer or worn:
                 entry = (f"  {p['i']}: {{ file: abs('{layer or worn}'), " + (f"worn: abs('{worn}'), " if worn else "") + f"type: '{typ}', z: {Z[typ]} }},\n")
                 src = src.replace("const TRYON = {\n", "const TRYON = {\n" + entry, 1)
