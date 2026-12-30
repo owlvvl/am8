@@ -11,7 +11,10 @@
     { zone: 'jacket', label: 'جواكت' },
     { zone: 'shoes', label: 'كوتشيات' }
   ];
-  const THUMB = p => new URL('../' + String(p.thumb).replace(/^\.?\//, ''), location.href).href;
+  /* ?raw=1 forces the generic photo cut on the original product photo instead of the pre-cut
+     asset - that is how the fallback path is tested against real catalogue photos. */
+  const RAW = new URLSearchParams(location.search).has('raw');
+  const THUMB = p => (RAW ? p.img : (p.tryon || p.img));
   const byId = i => PIECES.find(p => p.i === i) || null;
 
   const state = { top: 18, jacket: 4, bottom: 9, shoes: 24 };
@@ -190,6 +193,55 @@
     return { cv: cv, w: w, h: h };
   }
 
+  /* One routine for the whole catalogue. A product that already has a cut asset (his own sync
+     pipeline writes one for every product, including new ones) is trimmed and used as is. A raw
+     photo is classified: a studio shot on an off-white card keys by luminance with enclosed holes
+     refilled; a lifestyle shot keys by saturation with small components dropped. Anything that does
+     not survive the quality gate falls back to the same deliberate tile for every photo. */
+  function autoCut(im, precut) {
+    const W = im.naturalWidth || im.width, H = im.naturalHeight || im.height;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const cx = cv.getContext('2d', { willReadFrequently: true });
+    cx.drawImage(im, 0, 0);
+    const d = cx.getImageData(0, 0, W, H);
+    if (precut) { const t = trim(d); if (t) return { cv: t.cv, w: t.w, h: t.h, mode: 'alpha' }; }
+    /* already has a silhouette? use it */
+    let soft = 0;
+    for (let j = 3; j < d.data.length; j += 4) if (d.data[j] < 250) soft++;
+    const softFrac = soft / (W * H);
+    if (softFrac > 0.05 && softFrac < 0.98) { const t = trim(d); if (t) return { cv: t.cv, w: t.w, h: t.h, mode: 'alpha' }; }
+    let out = null;
+    try { out = cutFrom(im); } catch (e) { out = null; }
+    if (out) {
+      const t = trim(out);
+      if (t) {
+        const frac = t.w * t.h / (W * H);
+        /* gate: a real silhouette, not the whole frame and not a sliver */
+        if (frac > 0.10 && frac < 0.94) return { cv: t.cv, w: t.w, h: t.h, mode: 'cut' };
+      }
+    }
+    return tile(im, W, H);
+  }
+
+  /* the one fallback: the photo on a soft cream tile, same shape and shadow for every photo */
+  function tile(im, W, H) {
+    const pad = Math.round(Math.max(W, H) * 0.06);
+    const bw = W + pad * 2, bh = H + pad * 2, r = Math.round(Math.min(bw, bh) * 0.06);
+    const cv = document.createElement('canvas'); cv.width = bw; cv.height = bh;
+    const cx = cv.getContext('2d');
+    cx.fillStyle = '#f7f4ee';
+    cx.beginPath();
+    if (cx.roundRect) cx.roundRect(0, 0, bw, bh, r); else cx.rect(0, 0, bw, bh);
+    cx.fill();
+    cx.save();
+    cx.beginPath();
+    if (cx.roundRect) cx.roundRect(pad, pad, W, H, Math.max(2, r - pad)); else cx.rect(pad, pad, W, H);
+    cx.clip();
+    cx.drawImage(im, pad, pad, W, H);
+    cx.restore();
+    return { cv: cv, w: bw, h: bh, mode: 'tile' };
+  }
+
   function cut(p) {
     const src = THUMB(p);
     if (CUTS.has(src)) return Promise.resolve(CUTS.get(src));
@@ -199,7 +251,8 @@
         im.crossOrigin = 'anonymous';
         im.onload = () => {
           let r = null;
-          try { const d = cutFrom(im); r = d ? trim(d) : null; } catch (e) { r = null; }
+          try { r = autoCut(im, !RAW && !!p.tryon); } catch (e) { r = null; }
+          if (!r) { try { r = tile(im, im.naturalWidth, im.naturalHeight); } catch (e2) { r = null; } }
           CUTS.set(src, r); res(r);
         };
         im.onerror = () => { CUTS.set(src, null); res(null); };
@@ -362,7 +415,7 @@
       return {
         W: Math.round(b.width), H: Math.round(b.height), footTop: footTop,
         pieces: placed.map(it => ({
-          name: it.p.name, zone: it.p.zone, k: +it.k.toFixed(4),
+          name: it.p.name, zone: it.p.zone, mode: it.im.mode, k: +it.k.toFixed(4),
           x: Math.round(it.x), y: Math.round(it.y), w: Math.round(it.w), h: Math.round(it.h),
           lowest: Math.round(it.y + it.h),
           slot: it.slot,
