@@ -86,13 +86,18 @@
   }
 
   /* ---- the flat lay: a loose 2x2 that reflows to how many pieces are on it ---- */
+  /* Layout boxes. The bottom band is reserved for the footer (label + total + piece count), so
+     no garment is ever drawn over it, and the top band does the same for the board title. The
+     two bands are equal, which leaves the rows breathing evenly instead of pinning to the
+     edges. */
+  const PAD = 0.055, GAP = 0.05, BAND = PAD * 1.9;
   function cellsFor(n) {
-    const p = 0.055, g = 0.05, top = p * 1.9;
-    if (n <= 1) return [{ x: p, y: top, w: 1 - 2 * p, h: 1 - top - p }];
-    const w = (1 - 2 * p - g) / 2, h = (1 - top - p - g) / 2;
+    const p = PAD, g = GAP, top = BAND, bot = BAND;
+    if (n <= 1) return [{ x: p, y: top, w: 1 - 2 * p, h: 1 - top - bot }];
+    const w = (1 - 2 * p - g) / 2, h = (1 - top - bot - g) / 2;
     if (n === 2) return [
-      { x: p, y: top, w: w, h: 1 - top - p },
-      { x: p + w + g, y: top, w: w, h: 1 - top - p }];
+      { x: p, y: top, w: w, h: 1 - top - bot },
+      { x: p + w + g, y: top, w: w, h: 1 - top - bot }];
     if (n === 3) return [
       { x: p, y: top, w: w, h: h },
       { x: p + w + g, y: top, w: w, h: h },
