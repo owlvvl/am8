@@ -110,30 +110,38 @@
     const r = board.getBoundingClientRect(), W = r.width, H = r.height;
     const sel = CANON.filter(z => state[z] != null);
     const boxes = cellsFor(sel.length);
+    if (sel.length === 2) {
+      /* the columns take the pieces' own widths, so both end up at the same scale and neither
+         is shrunk by the other's cell */
+      const w0 = byId(state[sel[0]]).bbox[2], w1 = byId(state[sel[1]]).bbox[2];
+      const gap = 0.05, avail = boxes[0].w + boxes[1].w;
+      boxes[0].w = avail * w0 / (w0 + w1);
+      boxes[1].x = boxes[0].x + boxes[0].w + gap;
+      boxes[1].w = avail - boxes[0].w;
+    }
     stage.innerHTML = '';
     let total = 0;
     /* one scale for the whole board, taken from the piece that constrains it, so the garments keep
        their true relative sizes instead of each one ballooning to fill its own cell */
-    const K = sel.length ? Math.min.apply(null, sel.map((z, i) => {
-      const p = byId(state[z]), b = boxes[i];
-      return Math.min(b.w * W * 0.90 / p.bbox[2], b.h * H * 0.90 / p.bbox[3]);
-    })) : 1;
+    const fitOf = (z, b) => { const p = byId(state[z]); return Math.min(b.w * W * 0.90 / p.bbox[2], b.h * H * 0.90 / p.bbox[3]); };
+    const K = sel.length ? Math.min.apply(null, sel.map((z, i) => fitOf(z, boxes[i]))) : 1;
+    /* on a two-piece board, keep the two rendered heights within 15% of each other, so a top and a
+       bottom read as one pair instead of one of them looking like the small item */
+    const hMin = sel.length ? Math.min.apply(null, sel.map((z, i) => byId(state[z]).bbox[3] * fitOf(z, boxes[i]))) : 1;
     sel.forEach((z, i) => {
       const p = byId(state[z]); if (!p) return;
       total += p.price;
       const b = boxes[i], bw = p.bbox[2], bh = p.bbox[3];
       const cw = b.w * W, ch = b.h * H;
-      /* one common scale keeps the garments true to each other. A roomy piece may grow a
-         little, but a two-piece board is capped harder so a top and a bottom read as equal
-         weight instead of one swallowing the other. A flat item (a pair of sneakers) is sized
-         to its own cell instead, so it never sits small inside an empty box. */
-      const flat = bh / bw < 0.62;
-      const cap = sel.length === 2 ? 1.05 : 1.35;
-      const k = flat
-        ? Math.min(cw * 0.96 / bw, ch * 0.96 / bh)
-        : Math.min(Math.min(cw * 0.90 / bw, ch * 0.90 / bh), K * cap);
+      /* one common scale keeps the garments true to each other; a roomy piece may grow a
+         little past it. On a two-piece board the height cap above applies instead. */
+      const flat = bh / bw < 0.62;                      // a pair of sneakers, a flat lay object
+      const kFit = Math.min(cw * 0.90 / bw, ch * 0.90 / bh);
+      const k = sel.length === 2 ? Math.min(kFit, hMin * 1.15 / bh) : Math.min(kFit, K * 1.35);
       const gx = b.x * W + (cw - bw * k) / 2;          // garment box inside the board
-      const gy = b.y * H + (ch - bh * k) / 2;
+      /* a flat item sits on the bottom of its cell, so the sneakers land in the corner next to
+         the trousers' hem instead of floating in the middle of a big empty box */
+      const gy = flat ? b.y * H + ch - bh * k - ch * 0.05 : b.y * H + (ch - bh * k) / 2;
       const cv = document.createElement('canvas');
       cv.className = 'piece'; cv.width = FR.w; cv.height = FR.h;
       cv.style.width = (FR.w * k) + 'px'; cv.style.height = (FR.h * k) + 'px';
