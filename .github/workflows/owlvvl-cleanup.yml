@@ -7,24 +7,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Clean old test products from repo
-        env:
-          KEY: ${{ secrets.EASYORDERS_API_KEY }}
+      - name: Patch sync and clean old test products
         run: |
           python3 - <<'PY'
-          import json,os,re,sys,urllib.request
-          API='https://api.easy-orders.net/api/v1/external-apps/products?page=1&limit=100'
-          r=urllib.request.Request(API,headers={'Api-Key':os.environ['KEY'],'Accept':'application/json'})
-          with urllib.request.urlopen(r,timeout=60) as x: d=json.load(x)
-          items=d if isinstance(d,list) else (d.get('data') or d.get('products') or [])
-          if isinstance(items,dict): items=items.get('data') or []
-          print('fetched',len(items))
-          for p in items:
-              if 'owlvvl' in str(p.get('slug')):
-                  print(p.get('slug'),{k:p.get(k) for k in p if k not in ('description','images','variants','thumb')})
-          slugs=[p.get('slug') for p in items]
-          if any(s in slugs for s in ('owlvvl-test-hoodie','owlvvl-test-jacket')):
-              print('OLD STILL FETCHED - repo untouched'); sys.exit(1)
+          import json,os,re
+          # patch sync.py: exclude hidden + old test slugs in fetch_products
+          s=open('am8-sync/sync.py',encoding='utf-8').read()
+          if 'EXCLUDE_SLUGS' not in s:
+              old="    return items\n"
+              new=("    EXCLUDE_SLUGS={'owlvvl-test-hoodie','owlvvl-test-jacket'}\n"
+                   "    kept=[p for p in items if not p.get('hidden') and not p.get('is_hidden') and p.get('slug') not in EXCLUDE_SLUGS]\n"
+                   "    print(f'excluded hidden/old-test: {len(items)-len(kept)}')\n"
+                   "    return kept\n")
+              assert old in s, 'return items not found'
+              s=s.replace(old,new,1)
+              open('am8-sync/sync.py','w',encoding='utf-8').write(s)
+              print('sync.py patched')
+          else:
+              print('sync.py already patched')
+          # clean am8.js PRODUCTS/TRYON
           src=open('am8.js',encoding='utf-8').read()
           m=re.search(r'const PRODUCTS = (\[.*?\]);',src,re.S)
           prods=json.loads(m.group(1)); print('PRODUCTS before',len(prods))
@@ -42,7 +43,7 @@ jobs:
         run: |
           git config user.name 'am8-sync'
           git config user.email 'actions@github.com'
-          git add am8.js assets/tryon
+          git add am8.js assets/tryon am8-sync/sync.py
           git diff --cached --stat
-          git commit -m 'Remove old OWLVVL test products and try-on assets' || echo 'nothing to commit'
+          git commit -m 'Exclude hidden/old OWLVVL test products; remove their try-on assets' || echo 'nothing to commit'
           git push
