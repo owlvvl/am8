@@ -235,9 +235,9 @@ def main():
                     changed.append(slug + " gallery")
             if imgs and str(p.get('img','')).startswith('http') and CAT_TYPE.get(p.get('cat')) in ('top','jacket') and not re.search(rf"(?m)^\s*{p['i']}:\s*\{{[^}}]*worn:", src):
                         worn = make_worn(imgs[0], slug)
-                if worn:
-                    src = re.sub(rf"(?m)^(\s*{p['i']}:\s*\{{ file: abs\('[^']+'\), )", rf"\1worn: abs('{worn}'), ", src, count=1)
-                    changed.append(slug + ' worn')
+                    if worn:
+                        src = re.sub(rf"(?m)^(\s*{p['i']}:\s*\{{ file: abs\('[^']+'\), )", rf"\1worn: abs('{worn}'), ", src, count=1)
+                        changed.append(slug + ' worn')
             # Retry try-on for any product still missing a layer: if the first
             # sync skipped it (bad last image), fixing the gallery in the store
             # is enough — the next sync builds the layer. No manual step.
