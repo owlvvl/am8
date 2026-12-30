@@ -806,3 +806,10 @@ section,footer{max-width:1280px;margin-inline:auto}
 .footnote{opacity:.75;font-size:13px;text-align:center;margin:6px 0 0}
 /* speed: skip offscreen section rendering */
 #cats,#info{content-visibility:auto;contain-intrinsic-size:auto 720px}
+
+/* review refine: black pieces read on dark board, category images uncropped, warnings wrap */
+img.sb-piece{filter:drop-shadow(0 0 1.5px rgba(255,255,255,.45)) drop-shadow(0 10px 14px rgba(0,0,0,.55))}
+#catGrid img,.catgrid img,.cats .cat img{object-fit:contain!important;background:#efe9dd;padding:8px;box-sizing:border-box}
+.sizenote.warn{max-width:100%;box-sizing:border-box;white-space:normal}
+.wornrow{flex-wrap:wrap}
+.styleboard .sb-tag{max-width:38%}
