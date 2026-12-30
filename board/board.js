@@ -258,7 +258,7 @@
     const headH = head ? head.offsetHeight : 31;
     const top = (headH + 22) / H;
     const bot = (footH + TAG_GAP + tagH + 18) / H;
-    return { top: top, bot: bot, tagH: tagH };
+    return { top: top, bot: bot, tagH: tagH, footH: footH };
   }
 
   function layout() {
@@ -306,7 +306,11 @@
     const by0 = Math.min.apply(null, items.map(it => it.slot.y + (it.slot.h - it.h) / 2));
     const by1 = Math.max.apply(null, items.map(it => it.slot.y + (it.slot.h + it.h) / 2));
     const dx = W / 2 - (bx0 + bx1) / 2;
-    const dy = (y0 + y1) / 2 - (by0 + by1) / 2;
+    let dy = (y0 + y1) / 2 - (by0 + by1) / 2;
+    /* the tag row hangs below the last slot: never let it reach the footer band */
+    const slotBottom = Math.max.apply(null, slots.map(sl => sl.y + sl.h));
+    dy = Math.min(dy, (H - bd.footH - 8 - bd.tagH - TAG_GAP) - slotBottom);
+    dy = Math.max(dy, y0 - by0);
 
     let total = 0;
     items.forEach(it => {
