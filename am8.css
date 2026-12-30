@@ -733,7 +733,8 @@ img{max-width:100%}
 
 /* ===== لوحة الستايلينج: كارت ثابت (sticky) بعرض الشاشة، والمحتوى بيتحرك تحته لحد آخر القسم ===== */
 #fit{background:#fff}
-#fit .tryon{position:relative;min-height:165vh;padding-bottom:62vh}
+#fit .tryon{position:relative}
+#fit::after{content:'';display:block;height:56vh}
 .sb-head{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;
   padding:14px 4.8% 0;box-sizing:border-box;font-size:11px;letter-spacing:.02em;color:#141009}
 .sb-mark{font-weight:900;letter-spacing:.16em}
