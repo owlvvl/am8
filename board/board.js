@@ -102,17 +102,21 @@
     cx.drawImage(im, 0, 0);
     const full = cx.getImageData(0, 0, W, H).data;
 
-    /* product shot = the garment on a white studio area. lifestyle shot = worn, on a wood floor. */
+    /* product shot = the garment on a white studio area. lifestyle shot = worn, on a wood floor.
+       The threshold is relative to the card's own tone, so a colour-managed decode cannot flip it. */
+    const cardMin = Math.min(full[0], full[1], full[2]);
+    const thr = cardMin + 9;
     let bright = 0;
-    for (let j = 0; j < full.length; j += 4) if (Math.min(full[j], full[j + 1], full[j + 2]) >= 238) bright++;
+    for (let j = 0; j < full.length; j += 4) if (Math.min(full[j], full[j + 1], full[j + 2]) >= thr) bright++;
     const isProduct = bright / (W * H) >= 0.05;
+    window.__cutInfo = window.__cutInfo || [];
 
     let x0 = 0, y0 = 0, x1 = W - 1, y1 = H - 1;
     if (isProduct) {
       x0 = W; y0 = H; x1 = 0; y1 = 0;
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
         const j = (y * W + x) * 4;
-        if (Math.min(full[j], full[j + 1], full[j + 2]) >= 238) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        if (Math.min(full[j], full[j + 1], full[j + 2]) >= thr) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
       }
     } else {
       x0 = W; y0 = H; x1 = 0; y1 = 0;
@@ -131,12 +135,20 @@
     const d = ox.getImageData(0, 0, cw, ch), px = d.data;
     const n = cw * ch;
 
+    /* the photo's own background level, measured on the crop's border ring */
+    let bgv = 255;
+    if (isProduct) {
+      let sum = 0, cnt = 0;
+      for (let x = 0; x < cw; x++) for (const y of [0, 1, ch - 2, ch - 1]) { const j = (y * cw + x) * 4; sum += Math.min(px[j], px[j + 1], px[j + 2]); cnt++; }
+      for (let y = 0; y < ch; y++) for (const x of [0, 1, cw - 2, cw - 1]) { const j = (y * cw + x) * 4; sum += Math.min(px[j], px[j + 1], px[j + 2]); cnt++; }
+      bgv = sum / cnt;
+    }
     let alpha;
     if (isProduct) {
       alpha = new Float32Array(n);
       const m = new Uint8Array(n);
       for (let i = 0, j = 0; i < n; i++, j += 4) {
-        alpha[i] = smoothstep(255 - Math.min(px[j], px[j + 1], px[j + 2]), 14, 34);
+        alpha[i] = smoothstep(bgv - Math.min(px[j], px[j + 1], px[j + 2]), 8, 28);
         m[i] = alpha[i] > 0.5 ? 1 : 0;
       }
       for (let x = 0; x < cw; x++) { m[x] = 0; m[(ch - 1) * cw + x] = 0; }
@@ -157,6 +169,7 @@
       for (let i = 0; i < n; i++) alpha[i] = (k[i] || holes[i]) ? 1 : 0;
     }
     for (let i = 0, j = 3; i < n; i++, j += 4) px[j] = (alpha[i] * 255) | 0;
+    window.__cutInfo.push({ product: isProduct, brightFrac: +(bright / (W * H)).toFixed(3), thr: thr, bgv: Math.round(bgv), cw: cw, ch: ch, alphaFrac: +(Array.prototype.reduce.call(alpha, (a, v) => a + (v > 0.5 ? 1 : 0), 0) / n).toFixed(3) });
     return d;
   }
 
