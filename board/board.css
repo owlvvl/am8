@@ -60,6 +60,7 @@ body { font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif
 .footrow {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 4;
   display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
+  direction: ltr;
   padding: 0 19px 12px; pointer-events: none;
 }
 .tot { display: flex; flex-direction: column; }
