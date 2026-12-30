@@ -83,5 +83,12 @@ def quality_gate(photo):
     h,w = a.shape
     edge = max(a[0].mean(), a[-1].mean(), a[:,0].mean(), a[:,-1].mean())
     cover = a.mean()
-    ok = edge < 0.02 and 0.08 < cover < 0.92
-    return ok, {'edge_touch': round(float(edge),3), 'coverage': round(float(cover),3)}
+    # A framed photo (or a collage tile) leaves a solid rectangle behind: the kept
+    # region fills its own bounding box almost completely. A real cut-out garment
+    # never does. Measured on the 26 curated photos: single-garment shots top out
+    # at 0.886, framed/model shots start at 0.991.
+    ys,xs = np.where(a)
+    fill = float(a[ys.min():ys.max()+1, xs.min():xs.max()+1].mean()) if len(ys) else 0.0
+    ok = edge < 0.02 and 0.08 < cover < 0.92 and fill < 0.95
+    return ok, {'edge_touch': round(float(edge),3), 'coverage': round(float(cover),3),
+                'bbox_fill': round(fill,3)}

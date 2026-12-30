@@ -17,9 +17,10 @@ Rules:
   listed in the run log for a human decision.
 - Unknown category slug: product is skipped and logged (never breaks site).
 """
-import json, os, re, sys, tempfile, urllib.request
+import json, os, re, sys, tempfile, urllib.error, urllib.request
 
 API = "https://api.easy-orders.net/api/v1/external-apps/products"
+CATS_API = "https://api.easy-orders.net/api/v1/external-apps/categories"
 ROOT = os.environ.get("AM8_DIR", "am8")          # folder containing am8.js
 JS = os.path.join(ROOT, "am8.js")
 TRYON_DIR = os.path.join(ROOT, "assets", "tryon")
@@ -31,13 +32,26 @@ CAT_TYPE = {  # category slug -> try-on slot type
 Z = {"shoes": 1, "bottom": 2, "top": 3, "suit": 3, "jacket": 4}
 
 
+def api_get(url, key):
+    req = urllib.request.Request(url, headers={"Api-Key": key, "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.load(r)
+
+
 def fetch_products(key):
     items, page = [], 1
+    join = "Variations.Props,Variants.VariationProps,Categories"
     while page <= 20:
-        url = f"{API}?join=Variations.Props,Variants.VariationProps&page={page}&limit=100"
-        req = urllib.request.Request(url, headers={"Api-Key": key, "Accept": "application/json"})
-        with urllib.request.urlopen(req, timeout=60) as r:
-            data = json.load(r)
+        url = f"{API}?join={join}&page={page}&limit=100"
+        try:
+            data = api_get(url, key)
+        except urllib.error.HTTPError as e:
+            if e.code != 400 or "Categories" not in join:
+                raise
+            # this key/tier refuses the Categories relation: fall back to ids only
+            print("categories relation refused by the API, retrying without it")
+            join = "Variations.Props,Variants.VariationProps"
+            continue
         batch = data if isinstance(data, list) else (data.get("data") or data.get("products") or [])
         if isinstance(batch, dict):
             batch = batch.get("data") or []
@@ -77,9 +91,33 @@ def images_of(p):
     return [u if u.startswith("http") else "https://" + u.lstrip("/") for u in imgs]
 
 
-def cat_slug_of(p, known):
+_cat_slugs = None
+def category_slugs(key):
+    """id -> slug for the store's categories, fetched once per run."""
+    global _cat_slugs
+    if _cat_slugs is None:
+        _cat_slugs = {}
+        if key:
+            try:
+                data = api_get(CATS_API, key)
+                batch = data if isinstance(data, list) else (data.get("data") or data.get("categories") or [])
+                for c in batch:
+                    if isinstance(c, dict) and c.get("id") and c.get("slug"):
+                        _cat_slugs[c["id"]] = c["slug"]
+            except Exception as e:
+                print(f"categories lookup failed: {type(e).__name__}: {e}")
+    return _cat_slugs
+
+
+def cat_slug_of(p, known, ids=None):
     for c in (p.get("categories") or []):
         s = c if isinstance(c, str) else (c.get("slug") or c.get("name"))
+        s = "HOODIE" if s in ("HOOSIE", "HOODIES") else s
+        if s in known:
+            return s
+    for cid in (p.get("category_ids") or []):
+        s = (ids or {}).get(cid)
+        s = "HOODIE" if s in ("HOOSIE", "HOODIES") else s
         if s in known:
             return s
     return None
@@ -117,12 +155,12 @@ def make_tryon(last_img_url, typ, slug):
 
 def main():
     fixture = os.environ.get("AM8_FIXTURE")
+    key = os.environ.get("EASYORDERS_API_KEY", "").strip()
     if fixture:
         remote = json.load(open(fixture))
         if isinstance(remote, dict):
             remote = remote.get("data") or []
     else:
-        key = os.environ.get("EASYORDERS_API_KEY", "").strip()
         if not key:
             print("EASYORDERS_API_KEY secret is missing - nothing synced."); return 0
         remote = fetch_products(key)
@@ -173,7 +211,7 @@ def main():
                         src = src.replace("const TRYON = {\n", "const TRYON = {\n" + entry, 1)
                         tryon_keys.add(p["i"]); changed.append(slug + " tryon")
             continue
-        cat = cat_slug_of(rp, known_cats)
+        cat = cat_slug_of(rp, known_cats, category_slugs(key))
         imgs = images_of(rp)
         if not cat:
             skipped.append((slug, "unknown category")); continue
