@@ -44,69 +44,119 @@
     for (let i = 0; i < m.length; i++) if (!m[i] && !out[i]) m[i] = 1;
   }
 
+  function floodOut(m, w, h) {
+    const out = new Uint8Array(w * h), q = [];
+    const seed = i => { if (!m[i] && !out[i]) { out[i] = 1; q.push(i); } };
+    for (let x = 0; x < w; x++) { seed(x); seed((h - 1) * w + x); }
+    for (let y = 0; y < h; y++) { seed(y * w); seed(y * w + w - 1); }
+    while (q.length) {
+      const i = q.pop(), x = i % w, y = (i - x) / w;
+      if (x > 0 && !m[i - 1] && !out[i - 1]) { out[i - 1] = 1; q.push(i - 1); }
+      if (x < w - 1 && !m[i + 1] && !out[i + 1]) { out[i + 1] = 1; q.push(i + 1); }
+      if (y > 0 && !m[i - w] && !out[i - w]) { out[i - w] = 1; q.push(i - w); }
+      if (y < h - 1 && !m[i + w] && !out[i + w]) { out[i + w] = 1; q.push(i + w); }
+    }
+    return out;
+  }
+  function holesOf(m, w, h) {
+    const out = floodOut(m, w, h), r = new Uint8Array(w * h);
+    for (let i = 0; i < m.length; i++) if (!out[i] && !m[i]) r[i] = 1;
+    return r;
+  }
+  function close1(m, w, h) {
+    const a = new Uint8Array(m), b = new Uint8Array(m);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      if ((y > 0 && m[i - w]) || (y < h - 1 && m[i + w]) || (x > 0 && m[i - 1]) || (x < w - 1 && m[i + 1])) a[i] = 1;
+    }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      b[i] = ((y === 0 || m[i - w]) && (y === h - 1 || m[i + w]) && (x === 0 || m[i - 1]) && (x === w - 1 || m[i + 1])) ? 1 : 0;
+    }
+    return b;
+  }
+  function comps(m, w, h, minH, minArea) {
+    const seen = new Uint8Array(w * h), keep = new Uint8Array(w * h), stack = [];
+    for (let i = 0; i < w * h; i++) {
+      if (!m[i] || seen[i]) continue;
+      stack.length = 0; stack.push(i); seen[i] = 1;
+      const comp = []; let minY = h, maxY = 0;
+      while (stack.length) {
+        const k = stack.pop(); comp.push(k);
+        const x = k % w, y = (k - x) / w;
+        if (y < minY) minY = y; if (y > maxY) maxY = y;
+        if (x > 0 && m[k - 1] && !seen[k - 1]) { seen[k - 1] = 1; stack.push(k - 1); }
+        if (x < w - 1 && m[k + 1] && !seen[k + 1]) { seen[k + 1] = 1; stack.push(k + 1); }
+        if (y > 0 && m[k - w] && !seen[k - w]) { seen[k - w] = 1; stack.push(k - w); }
+        if (y < h - 1 && m[k + w] && !seen[k + w]) { seen[k + w] = 1; stack.push(k + w); }
+      }
+      if (maxY - minY > minH && comp.length > minArea) comp.forEach(k => { keep[k] = 1; });
+    }
+    return keep;
+  }
+
   function cutFrom(im) {
     const W = im.naturalWidth || im.width, H = im.naturalHeight || im.height;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const cx = cv.getContext('2d', { willReadFrequently: true });
     cx.drawImage(im, 0, 0);
-    const d = cx.getImageData(0, 0, W, H), px = d.data;
-    let white = 0;
-    for (let j = 0; j < px.length; j += 4) if (px[j] > 240 && px[j + 1] > 240 && px[j + 2] > 238) white++;
-    const product = white / (W * H) > 0.25;
-    const alpha = new Float32Array(W * H);
-    if (product) {
-      for (let i = 0, j = 0; i < W * H; i++, j += 4) alpha[i] = smoothstep(255 - Math.min(px[j], px[j + 1], px[j + 2]), 8, 26);
-      const m = new Uint8Array(W * H);
-      for (let i = 0; i < W * H; i++) m[i] = alpha[i] > 0.5 ? 1 : 0;
-      fillEnclosed(m, W, H);
-      for (let i = 0; i < W * H; i++) if (m[i] && alpha[i] < 0.5) alpha[i] = 1;
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {           /* 1.5 px ramp */
-        const i = y * W + x;
-        if (alpha[i] > 0.5) {
-          let mn = alpha[i];
-          if (x > 0) mn = Math.min(mn, alpha[i - 1]);
-          if (x < W - 1) mn = Math.min(mn, alpha[i + 1]);
-          if (y > 0) mn = Math.min(mn, alpha[i - W]);
-          if (y < H - 1) mn = Math.min(mn, alpha[i + W]);
-          alpha[i] = 0.55 + 0.45 * mn;
-        }
+    const full = cx.getImageData(0, 0, W, H).data;
+
+    /* product shot = the garment on a white studio area. lifestyle shot = worn, on a wood floor. */
+    let bright = 0;
+    for (let j = 0; j < full.length; j += 4) if (Math.min(full[j], full[j + 1], full[j + 2]) >= 238) bright++;
+    const isProduct = bright / (W * H) >= 0.05;
+
+    let x0 = 0, y0 = 0, x1 = W - 1, y1 = H - 1;
+    if (isProduct) {
+      x0 = W; y0 = H; x1 = 0; y1 = 0;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const j = (y * W + x) * 4;
+        if (Math.min(full[j], full[j + 1], full[j + 2]) >= 238) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
       }
     } else {
-      const m = new Uint8Array(W * H);
-      for (let i = 0, j = 0; i < W * H; i++, j += 4) {
-        const r = px[j], g = px[j + 1], b = px[j + 2];
+      x0 = W; y0 = H; x1 = 0; y1 = 0;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        const j = (y * W + x) * 4, r = full[j], g = full[j + 1], b = full[j + 2];
         const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
-        m[i] = ((mx ? (mx - mn) / mx : 0) < 0.20 && mx > 105) ? 1 : 0;
-      }
-      const seen = new Uint8Array(W * H), keep = new Uint8Array(W * H), stack = [];
-      for (let i = 0; i < W * H; i++) {
-        if (!m[i] || seen[i]) continue;
-        stack.length = 0; stack.push(i); seen[i] = 1;
-        const comp = []; let minY = H, maxY = 0;
-        while (stack.length) {
-          const k = stack.pop(); comp.push(k);
-          const x = k % W, y = (k - x) / W;
-          if (y < minY) minY = y; if (y > maxY) maxY = y;
-          if (x > 0 && m[k - 1] && !seen[k - 1]) { seen[k - 1] = 1; stack.push(k - 1); }
-          if (x < W - 1 && m[k + 1] && !seen[k + 1]) { seen[k + 1] = 1; stack.push(k + 1); }
-          if (y > 0 && m[k - W] && !seen[k - W]) { seen[k - W] = 1; stack.push(k - W); }
-          if (y < H - 1 && m[k + W] && !seen[k + W]) { seen[k + W] = 1; stack.push(k + W); }
-        }
-        if (maxY - minY > H * 0.13 && comp.length > W * H * 0.004) comp.forEach(k => { keep[k] = 1; });
-      }
-      fillEnclosed(keep, W, H);
-      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {           /* 1.5 px ramp */
-        const i = y * W + x;
-        if (!keep[i]) { alpha[i] = 0; continue; }
-        let mn = 1;
-        if (x > 0 && !keep[i - 1]) mn = 0;
-        if (x < W - 1 && !keep[i + 1]) mn = 0;
-        if (y > 0 && !keep[i - W]) mn = 0;
-        if (y < H - 1 && !keep[i + W]) mn = 0;
-        alpha[i] = mn ? 1 : 0.55;
+        if (mx > 0 && (mx - mn) / mx > 0.35) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
       }
     }
-    for (let i = 0, j = 3; i < W * H; i++, j += 4) px[j] = (alpha[i] * 255) | 0;
+    const cw = x1 - x0 + 1, ch = y1 - y0 + 1;
+    if (cw < 60 || ch < 60) return null;
+
+    const out = document.createElement('canvas'); out.width = cw; out.height = ch;
+    const ox = out.getContext('2d', { willReadFrequently: true });
+    ox.drawImage(cv, x0, y0, cw, ch, 0, 0, cw, ch);
+    const d = ox.getImageData(0, 0, cw, ch), px = d.data;
+    const n = cw * ch;
+
+    let alpha;
+    if (isProduct) {
+      alpha = new Float32Array(n);
+      const m = new Uint8Array(n);
+      for (let i = 0, j = 0; i < n; i++, j += 4) {
+        alpha[i] = smoothstep(255 - Math.min(px[j], px[j + 1], px[j + 2]), 14, 34);
+        m[i] = alpha[i] > 0.5 ? 1 : 0;
+      }
+      for (let x = 0; x < cw; x++) { m[x] = 0; m[(ch - 1) * cw + x] = 0; }
+      for (let y = 0; y < ch; y++) { m[y * cw] = 0; m[y * cw + cw - 1] = 0; }
+      const holes = holesOf(m, cw, ch);
+      for (let i = 0; i < n; i++) if (holes[i]) alpha[i] = 1;
+    } else {
+      const m = new Uint8Array(n);
+      for (let i = 0, j = 0; i < n; i++, j += 4) {
+        const r = px[j], g = px[j + 1], b = px[j + 2];
+        const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+        m[i] = ((mx ? (mx - mn) / mx : 0) < 0.30 && mx > 105) ? 1 : 0;
+      }
+      let k = comps(m, cw, ch, ch * 0.13, n * 0.004);
+      k = close1(close1(k, cw, ch), cw, ch);
+      const holes = holesOf(k, cw, ch);
+      alpha = new Float32Array(n);
+      for (let i = 0; i < n; i++) alpha[i] = (k[i] || holes[i]) ? 1 : 0;
+    }
+    for (let i = 0, j = 3; i < n; i++, j += 4) px[j] = (alpha[i] * 255) | 0;
     return d;
   }
 
