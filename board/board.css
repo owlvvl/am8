@@ -37,6 +37,7 @@ body { font-family: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif
   filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .45));
 }
 .guide { position: absolute; display: none; pointer-events: none; overflow: visible; }
+.guide g { stroke: rgba(255, 88, 0, .32); stroke-width: 4; }   /* faint: CSS wins over the SVG presentation attributes */
 body.guide-on .guide { display: block; }
 .empty-hint {
   position: absolute; inset: auto 0 40% 0; text-align: center;
