@@ -871,3 +871,14 @@ footer a[href*="owlvvl.github.io"]{text-decoration:none;font-weight:700}
 .cat img{object-fit:contain!important;background:#efe9dd;padding:8px;box-sizing:border-box}
 .cat small,.cat .cnt,.cat .count{font-size:13px!important;font-weight:800;opacity:1!important;color:#ffb37a}
 }
+
+/* owner final: mobile board is a fixed 1:1 square on top; selection scrolls below it */
+@media(max-width:800px){
+#fit{background:transparent!important}
+#fit .shead h2,#fit .shead p{color:#f6f2ea!important}
+#styleBoard.styleboard{position:sticky!important;top:56px!important;z-index:40!important;width:min(100%,54svh)!important;max-width:min(100%,54svh)!important;aspect-ratio:1/1!important;margin-inline:auto!important;border-radius:18px!important;background:#fff!important;box-shadow:0 14px 34px rgba(0,0,0,.35)!important}
+.wornmain{min-width:0}
+.wornmain b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+.wornmain .fitsizes{flex-wrap:wrap!important;overflow:visible!important;justify-content:flex-start}
+.wornmain .sizenote,.wornmain .sizenote.warn{white-space:normal!important}
+}
