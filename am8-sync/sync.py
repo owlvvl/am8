@@ -236,7 +236,7 @@ def main():
             if imgs and str(p.get('img','')).startswith('http') and CAT_TYPE.get(p.get('cat')) in ('top','jacket') and not re.search(rf"(?m)^\s*{p['i']}:\s*\{{[^}}]*worn:", src):
                     worn = make_worn(imgs[0], slug)
                     if worn:
-                        src = re.sub(rf"(?m)^(\s*{p['i']}:\s*\{{ file: abs\('[^']+'\), )", rf"\1worn: abs('{worn}'), ", src, count=1)
+                        src = re.sub(rf"(?m)^(\s*{p['i']}:\s*\{{ file: abs\('[^']+'\), )", rf"\1worn: abs('{worn}'), hem: {50.1 if CAT_TYPE.get(p.get('cat')) == 'jacket' else 50.7}, ", src, count=1)
                         changed.append(slug + ' worn')
             # Retry try-on for any product still missing a layer: if the first
             # sync skipped it (bad last image), fixing the gallery in the store
@@ -247,7 +247,7 @@ def main():
                     layer = make_tryon(imgs[-1], typ, slug)
                     worn = make_worn(imgs[0], slug) if typ in ('top', 'jacket') else None
                     if layer or worn:
-                        entry = (f"  {p['i']}: {{ file: abs('{layer or worn}'), " + (f"worn: abs('{worn}'), " if worn else "") + f"type: '{typ}', z: {Z[typ]} }},\n")
+                        entry = (f"  {p['i']}: {{ file: abs('{layer or worn}'), " + (f"worn: abs('{worn}'), hem: {50.1 if typ == 'jacket' else 50.7}, " if worn else "") + f"type: '{typ}', z: {Z[typ]} }},\n")
                         src = src.replace("const TRYON = {\n", "const TRYON = {\n" + entry, 1)
                         tryon_keys.add(p["i"]); changed.append(slug + " tryon")
             continue
@@ -267,7 +267,7 @@ def main():
             layer = make_tryon(imgs[-1], typ, slug)
             worn = make_worn(imgs[0], slug) if typ in ('top', 'jacket') else None
             if layer or worn:
-                entry = (f"  {p['i']}: {{ file: abs('{layer or worn}'), " + (f"worn: abs('{worn}'), " if worn else "") + f"type: '{typ}', z: {Z[typ]} }},\n")
+                entry = (f"  {p['i']}: {{ file: abs('{layer or worn}'), " + (f"worn: abs('{worn}'), hem: {50.1 if typ == 'jacket' else 50.7}, " if worn else "") + f"type: '{typ}', z: {Z[typ]} }},\n")
                 src = src.replace("const TRYON = {\n", "const TRYON = {\n" + entry, 1)
 
     store_slugs = {rp.get("slug") for rp in remote}
