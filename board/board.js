@@ -123,9 +123,15 @@
       total += p.price;
       const b = boxes[i], bw = p.bbox[2], bh = p.bbox[3];
       const cw = b.w * W, ch = b.h * H;
-      /* keep the true relative scale, but let a roomy piece grow at most 1.35x the most
-         constrained one, so a lone tall garment doesn't dwarf its neighbour */
-      const k = Math.min(Math.min(cw * 0.90 / bw, ch * 0.90 / bh), K * 1.35);
+      /* one common scale keeps the garments true to each other. A roomy piece may grow a
+         little, but a two-piece board is capped harder so a top and a bottom read as equal
+         weight instead of one swallowing the other. A flat item (a pair of sneakers) is sized
+         to its own cell instead, so it never sits small inside an empty box. */
+      const flat = bh / bw < 0.62;
+      const cap = sel.length === 2 ? 1.05 : 1.35;
+      const k = flat
+        ? Math.min(cw * 0.96 / bw, ch * 0.96 / bh)
+        : Math.min(Math.min(cw * 0.90 / bw, ch * 0.90 / bh), K * cap);
       const gx = b.x * W + (cw - bw * k) / 2;          // garment box inside the board
       const gy = b.y * H + (ch - bh * k) / 2;
       const cv = document.createElement('canvas');
@@ -137,17 +143,31 @@
       cv.style.transform = 'rotate(' + TILT[i % TILT.length] + 'deg)';
       stage.appendChild(cv);
       paint(cv, p);
-      /* the tag, hung on the garment's upper edge */
+      /* the tag: a small label hung off the garment's OUTER edge, so the left-hand piece hangs
+         its tag to the left and the right-hand piece to the right. They can never meet in the
+         middle. The name is shortened until the label fits; the label never grows. */
+      const side = (b.x + b.w / 2) < 0.5 ? 'L' : 'R';
       const tag = document.createElement('div');
-      tag.className = 'tag';
-      tag.innerHTML = '<b>' + p.name + '</b><i>' + p.price + ' ج.م</i>';
-      tag.style.top = (gy + Math.max(0, bh * k * 0.10)) + 'px';
-      let tl = gx + bw * k * 0.52;
-      tag.style.left = tl + 'px';
+      tag.className = 'tag' + (side === 'L' ? ' hang-l' : ' hang-r');
       stage.appendChild(tag);
-      const tw = tag.offsetWidth;
-      if (tl + tw > W - 8) tag.style.left = Math.max(6, W - 8 - tw) + 'px';
-      if (tl + tw > W - 8 && gx + bw * k < W - 8 - tw) tag.style.left = (gx + bw * k - tw * 0.35) + 'px';
+      let nm = p.name;
+      const maxW = Math.max(44, W * 0.20);
+      const setTxt = () => { tag.innerHTML = '<b>' + nm + '</b><i>' + p.price + ' ج.م</i>'; };
+      setTxt();
+      for (let g = 0; g < 14 && tag.offsetWidth > maxW; g++) {
+        if (nm.indexOf(' ') > 0) nm = nm.slice(0, nm.lastIndexOf(' '));
+        else if (nm.length > 2) nm = nm.slice(0, -1);
+        else break;
+        setTxt();
+      }
+      const tw = tag.offsetWidth, th = tag.offsetHeight;
+      const anchor = gx + bw * k * (side === 'L' ? 0.06 : 0.94);
+      let tleft = side === 'L' ? anchor - tw : anchor;
+      tleft = Math.max(5, Math.min(tleft, W - 5 - tw));
+      let ttop = gy + bh * k * 0.08;
+      ttop = Math.max(34, Math.min(ttop, H - 20 - th));
+      tag.style.left = tleft + 'px';
+      tag.style.top = ttop + 'px';
     });
     document.getElementById('total').textContent = total + ' ج.م';
     document.getElementById('count').textContent = sel.length ? sel.length + ' قطع' : 'لوحة فاضية';
