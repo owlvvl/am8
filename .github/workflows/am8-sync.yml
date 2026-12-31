@@ -24,9 +24,18 @@ jobs:
       - name: Publish if changed
         run: |
           if [ -n "$(git status --porcelain am8.js assets)" ]; then
+            # Bump the ?v= on the am8.css/am8.html/am8.js URLs in index.html so a
+            # visitor whose page is fetched fresh never runs the previous am8.js.
+            # The value is the git blob id of the three versioned files, so it
+            # changes exactly when one of them changes and is known before the
+            # commit is made - index.html rides in the same commit, one deploy.
+            V=$(cat am8.css am8.html am8.js | git hash-object --stdin | cut -c1-10)
+            sed -i -E "s/(am8\.js\?v=)[A-Za-z0-9._-]+/\1${V}/; s/(var V=\"\?v=)[A-Za-z0-9._-]+\"/\1${V}\"/" index.html
+            grep -q "am8\.js?v=${V}" index.html
+            grep -q "var V=\"?v=${V}\"" index.html
             git config user.name "AM8 sync"
             git config user.email "sync@owlvvl.github.io"
-            git add am8.js assets
+            git add am8.js assets index.html
             git commit -m "AM8 auto sync: products/try-on from EasyOrders"
             git push
           else
