@@ -635,8 +635,8 @@ function loadCutout(src) {
         for (let y = 0; y < h; y++) { stack.push(y * w, y * w + w - 1); }
         while (stack.length) {
           const p = stack.pop(); if (seen[p]) continue; seen[p] = 1;
-          const o = p * 4, d = dist(o); if (d > 46) continue;
-          px[o + 3] = d <= 18 ? 0 : Math.min(255, (d - 18) / 28 * 255);
+          const o = p * 4, d = dist(o); if (d > 24) continue;
+          px[o + 3] = d <= 8 ? 0 : Math.min(255, (d - 8) / 16 * 255);
           const x = p % w, y = (p / w) | 0;
           if (x > 0) stack.push(p - 1); if (x < w - 1) stack.push(p + 1);
           if (y > 0) stack.push(p - w); if (y < h - 1) stack.push(p + w);
@@ -664,7 +664,7 @@ function sbTrim(src) {
         const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
         const cx = cv.getContext('2d', { willReadFrequently: true });
         cx.drawImage(im, 0, 0);
-        const d = cx.getImageData(0, 0, w, h), px = d.data; if (px[3] > 12 && px[0] > 235 && px[1] > 235 && px[2] > 235) { const bg = [px[0], px[1], px[2]]; const seen = new Uint8Array(w * h), stack = []; for (let x = 0; x < w; x++) stack.push(x, (h - 1) * w + x); for (let y = 0; y < h; y++) stack.push(y * w, y * w + w - 1); while (stack.length) { const p = stack.pop(); if (seen[p]) continue; seen[p] = 1; const o = p * 4, dist = Math.hypot(px[o] - bg[0], px[o + 1] - bg[1], px[o + 2] - bg[2]); if (dist > 42) continue; px[o + 3] = dist <= 16 ? 0 : Math.min(255, (dist - 16) / 26 * 255); const x = p % w, y = (p / w) | 0; if (x > 0) stack.push(p - 1); if (x < w - 1) stack.push(p + 1); if (y > 0) stack.push(p - w); if (y < h - 1) stack.push(p + w); } cx.putImageData(d, 0, 0); }
+        const d = cx.getImageData(0, 0, w, h), px = d.data; if (px[3] > 12 && px[0] > 235 && px[1] > 235 && px[2] > 235) { const bg = [px[0], px[1], px[2]]; const seen = new Uint8Array(w * h), stack = []; for (let x = 0; x < w; x++) stack.push(x, (h - 1) * w + x); for (let y = 0; y < h; y++) stack.push(y * w, y * w + w - 1); while (stack.length) { const p = stack.pop(); if (seen[p]) continue; seen[p] = 1; const o = p * 4, dist = Math.hypot(px[o] - bg[0], px[o + 1] - bg[1], px[o + 2] - bg[2]); if (dist > 20) continue; px[o + 3] = dist <= 16 ? 0 : Math.min(255, (dist - 16) / 26 * 255); const x = p % w, y = (p / w) | 0; if (x > 0) stack.push(p - 1); if (x < w - 1) stack.push(p + 1); if (y > 0) stack.push(p - w); if (y < h - 1) stack.push(p + w); } cx.putImageData(d, 0, 0); }
         let x0 = w, y0 = h, x1 = -1, y1 = -1;
         for (let y = 0; y < h; y++) {
           const r = y * w;
@@ -686,10 +686,10 @@ function sbTrim(src) {
 function sbSrc(i) {
   const p = PRODUCTS[i];
   /* one matte per product, written by the shop's own pipeline; the photo is only a fallback */
-  const base = String(p.img).split('?')[0].split('/').pop().replace(/\.[a-z]+$/i, '').replace(/-new$/, '');
-  if (/-new\./.test(p.img)) return abs(p.img); return abs('assets/cut/' + base + '.webp');
+  /* board image is always the product's own current photo; never an index-bound cutout */
+  return abs(p.img);
 }
-function sbFallback(i) { return abs(TRYON[i] && TRYON[i].file ? TRYON[i].file : PRODUCTS[i].img); }
+function sbFallback(i) { return abs(PRODUCTS[i].img); }
 function sbList() {
   const out = [];
   if (worn.suit != null) out.push({ i: worn.suit, zone: 'suit' });
