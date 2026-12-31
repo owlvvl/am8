@@ -918,3 +918,6 @@ footer a[href*="owlvvl.github.io"]{text-decoration:none;font-weight:700}
 .pg-boardbtn{background:#f6f2ea;color:#171310}
 .pg-empty{padding:50px 0;color:#b9ac9a;font-weight:700}
 @media(max-width:800px){#am8Page{padding:18px 14px 110px}.pg-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.pg-card b{font-size:14px}.pg-product{grid-template-columns:1fr;gap:20px}.pg-photo{padding:14px}.pg-actions .pg-btn{flex:1 1 100%}}
+
+.pg-back,.pg-cat{color:#e04e00}.pg-sub,.pg-empty{color:#7a7166}.pg-bigprice{color:#e04e00}.pg-sizebtns button.on{background:#FF5800;border-color:#FF5800}.pg-add{background:#FF5800}.pg-boardbtn{background:#171310;color:#f4f0e8}
+
