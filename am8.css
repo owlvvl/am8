@@ -964,6 +964,6 @@ footer{margin-top:0!important;padding-top:18px!important}
 @media(max-width:800px){.am8-powered{padding-bottom:calc(78px + env(safe-area-inset-bottom))!important}}
 
 .trypiece .wear{display:none!important}.trypiece small{display:block!important}
-@media(max-width:800px){:host{padding-bottom:0!important}footer{padding-bottom:calc(78px + env(safe-area-inset-bottom))!important}}
+@media(max-width:800px){:host{padding-bottom:0!important}footer{padding-bottom:8px!important}.am8-powered{margin-top:-6px!important}}
 
 
