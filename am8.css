@@ -921,3 +921,5 @@ footer a[href*="owlvvl.github.io"]{text-decoration:none;font-weight:700}
 
 .pg-back,.pg-cat{color:#e04e00}.pg-sub,.pg-empty{color:#7a7166}.pg-bigprice{color:#e04e00}.pg-sizebtns button.on{background:#FF5800;border-color:#FF5800}.pg-add{background:#FF5800}.pg-boardbtn{background:#171310;color:#f4f0e8}
 
+
+#am8Page .pg-add{background:#FF5800!important;color:#171310!important}#am8Page .pg-sizebtns button.on{background:#FF5800!important;border-color:#FF5800!important;color:#171310!important}#am8Page .pg-boardbtn{background:#f4f0e8!important;color:#171310!important}#am8Page .pg-wa{background:#22c55e!important;color:#0b1f12!important}#am8Page .pg-back,#am8Page .pg-cat{color:#ff7a2f!important}#am8Page .pg-sub,#am8Page .pg-empty{color:#b9ac99!important}#am8Page .pg-bigprice{color:#ff7a2f!important}
