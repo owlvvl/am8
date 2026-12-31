@@ -1,4 +1,3 @@
-/* am8 version workflow test 2026-12-31 - harmless, reverted next commit */
 (function(root){
 'use strict';
 
