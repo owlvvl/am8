@@ -1,0 +1,66 @@
+name: AM8 asset version
+
+# Keeps the ?v= on the am8.css / am8.html / am8.js URLs in index.html in step with those
+# files whenever a person edits them by hand. The hourly product sync does the same bump
+# inline; this covers every other push. Same formula as the sync, so the two always agree:
+# the git blob id of the three files concatenated, first 10 characters.
+#
+# Loop-proof by construction:
+#   - the only file it ever commits is index.html, which is not in the trigger paths, so
+#     its own push cannot start another run;
+#   - a push made with the workflow token does not start workflows at all;
+#   - the job also skips any run whose actor is github-actions[bot];
+#   - it shares the sync's concurrency group, so a bump and a sync never push at once.
+on:
+  push:
+    branches: [main]
+    paths:
+      - am8.js
+      - am8.css
+      - am8.html
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency: am8-sync
+
+jobs:
+  bump:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Bump ?v= in index.html if it is stale
+        run: |
+          set -euo pipefail
+          V=$(cat am8.css am8.html am8.js | git hash-object --stdin | cut -c1-10)
+          echo "version of this tree: $V"
+
+          # Fail loudly if index.html no longer has the two places we rewrite,
+          # instead of silently doing nothing.
+          grep -qF 'am8.js?v=' index.html
+          grep -qF 'var V="?v=' index.html
+
+          sed -i -E "s/(am8\.js\?v=)[A-Za-z0-9._-]+/\1${V}/; s/(var V=\"\?v=)[A-Za-z0-9._-]+\"/\1${V}\"/" index.html
+          grep -qF "am8.js?v=${V}" index.html
+          grep -qF "var V=\"?v=${V}\"" index.html
+
+          if git diff --quiet -- index.html; then
+            echo "index.html already carries $V - nothing to commit"
+            exit 0
+          fi
+
+          git config user.name "AM8 version"
+          git config user.email "version@owlvvl.github.io"
+          git add index.html
+          git commit -m "AM8 asset version: ${V}"
+          if ! git push; then
+            sleep 10
+            git pull --rebase --autostash
+            git push
+          fi
+          echo "pushed $(git rev-parse --short HEAD)"
