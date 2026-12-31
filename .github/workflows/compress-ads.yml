@@ -1,0 +1,34 @@
+name: Compress ad images
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  compress:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow
+      - name: Resize and compress advertising images
+        run: |
+          python - <<'PY'
+          import glob, os
+          from PIL import Image
+          for path in sorted(glob.glob('assets/media-*.webp')):
+              before=os.path.getsize(path)
+              im=Image.open(path).convert('RGB')
+              if im.width>1200:
+                  im=im.resize((1200, round(im.height*1200/im.width)), Image.LANCZOS)
+              im.save(path,'WEBP',quality=70,method=6)
+              print(path, before, '->', os.path.getsize(path), im.size)
+          PY
+      - name: Commit compressed images
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/media-*.webp
+          git diff --cached --quiet || git commit -m 'Compress advertising images to 1200px quality 70'
+          git push
