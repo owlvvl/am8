@@ -945,3 +945,8 @@ footer .powered{margin-top:10px!important;padding-top:12px!important}
 .sizechart th{background:#171310;color:#f4f0e8}
 .sizechart .shoesize{margin:12px 0 0;font-weight:700;color:#7a7166}
 #info .sizechart{max-width:860px;margin-inline:auto}
+
+.am8-powered{padding:10px 12px 16px!important;margin-top:0!important}
+@media(max-width:800px){.am8-powered{padding-bottom:calc(84px + env(safe-area-inset-bottom))!important}footer{padding-bottom:14px!important}}
+
+
