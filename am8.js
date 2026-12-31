@@ -973,7 +973,7 @@ function recommendSize(height, weight, pref) {
 }
 function recommendWaist(waist) {
   if (waist == null || isNaN(waist)) return null;
-  return String(Math.ceil(waist / 2) * 2);
+  const wcm=waist>50?waist/2.54:waist;return String(Math.ceil(wcm / 2) * 2);
 }
 function applyRecommendation(rec, waistRec) {
   PRODUCTS.forEach(p => {
@@ -1025,7 +1025,7 @@ $('#sizeGo').onclick = () => {
   let ok = true;
   $('#errHeight').textContent = (isNaN(h) || h < 150 || h > 205) ? (ok = false, 'اكتب طول من 150 لـ205 سم') : '';
   $('#errWeight').textContent = (isNaN(w) || w < 45 || w > 120) ? (ok = false, 'اكتب وزن من 45 لـ120 كجم') : '';
-  $('#errWaist').textContent = (waist != null && (isNaN(waist) || waist < 20 || waist > 60)) ? (ok = false, 'اكتب مقاس وسط صحيح أو سيبه فاضي') : '';
+  $('#errWaist').textContent = (waist != null && (isNaN(waist) || waist < 20 || waist > 120)) ? (ok = false, 'اكتب مقاس وسط صحيح أو سيبه فاضي') : '';
   if (!ok) return;
   const rec = recommendSize(h, w, sizePref);
   const waistRec = recommendWaist(waist);
