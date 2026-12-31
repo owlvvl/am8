@@ -1,0 +1,42 @@
+name: Localize hoodie images
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  localize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install Pillow requests
+      - name: Download compress and relink hoodie images
+        run: |
+          python - <<'PY'
+          import re, io, os, requests
+          from PIL import Image
+          src=open('am8.js',encoding='utf-8').read()
+          pairs=re.findall(r'"slug":\s*"(hoodie-[a-z-]+)"[^}]*?"img":\s*"(https://files\.easy-orders\.net/[^"]+)"',src)
+          print('found',len(pairs))
+          assert len(pairs)==19, pairs
+          os.makedirs('assets/products',exist_ok=True)
+          for slug,url in pairs:
+              r=requests.get(url,timeout=60); r.raise_for_status()
+              im=Image.open(io.BytesIO(r.content)).convert('RGB')
+              if im.width>1000: im=im.resize((1000,int(im.height*1000/im.width)),Image.LANCZOS)
+              out=f'assets/products/{slug}.webp'
+              im.save(out,'WEBP',quality=80,method=6)
+              print(slug,im.size,os.path.getsize(out))
+              src=src.replace(url,out)
+          assert 'files.easy-orders.net' not in src
+          open('am8.js','w',encoding='utf-8').write(src)
+          PY
+      - name: Commit
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email github-actions[bot]@users.noreply.github.com
+          git add am8.js assets/products/hoodie-*.webp
+          git diff --cached --quiet || git commit -m 'Localize 19 hoodie images into assets/products'
+          git push
