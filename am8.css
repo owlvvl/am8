@@ -962,3 +962,8 @@ footer .powered{margin-top:10px!important;padding-top:12px!important}
 footer{margin-top:0!important;padding-top:18px!important}
 .am8-powered{padding:8px 12px 12px!important}
 @media(max-width:800px){.am8-powered{padding-bottom:calc(78px + env(safe-area-inset-bottom))!important}}
+
+.trypiece .wear{display:none!important}.trypiece small{display:block!important}
+@media(max-width:800px){:host{padding-bottom:0!important}footer{padding-bottom:calc(78px + env(safe-area-inset-bottom))!important}}
+
+
