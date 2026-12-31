@@ -602,9 +602,9 @@ Object.keys(TRYON).forEach(k=>{if(!PRODUCTS[+k]||EXCLUDED_SLUGS.has(PRODUCTS[+k]
   { type: 'suit',   label: 'سوت كامل' }
 ].filter(t => Object.values(TRYON).some(x => x.type === t.type));
 let tryTab = TRY_TABS[0].type;
-const worn = { bottom: PRODUCTS.findIndex(p=>p.cat==='SWEATPANTS'), top: PRODUCTS.findIndex(p=>p.cat==='Shirts'), jacket: PRODUCTS.findIndex(p=>p.cat==='JACKET'&&/مستورد/.test(p.name)), shoes: PRODUCTS.findIndex(p=>p.cat==='shoes'&&/بيض/.test(p.name)), suit: null };
+const worn = { bottom: PRODUCTS.findIndex(p=>p.cat==='SWEATPANTS'), top: PRODUCTS.findIndex(p=>p.cat==='Shirts'), jacket: (j=>j<0?null:j)(PRODUCTS.findIndex(p=>p.cat==='JACKET'&&/مستورد/.test(p.name))), shoes: PRODUCTS.findIndex(p=>p.cat==='shoes'&&/بيض/.test(p.name)), suit: null };
 /* إلغاء قطعة أو «اقلع الكل» يفضّي الخانة فعلاً — مفيش قطعة إجبارية على اللوحة */
-const PI=(cat,re)=>PRODUCTS.findIndex(p=>p.cat===cat&&re.test(p.name)); const READY_OUTFITS = [
+const PI=(cat,re)=>{const i=PRODUCTS.findIndex(p=>p.cat===cat&&re.test(p.name));return i<0?null:i;}; const READY_OUTFITS = [
   { id: 'outing', name: 'خروجة', note: 'وايد ليج + قطيفة + جلد', pieces: { bottom: PI('PANTS',/وايد ليج/), top: PI('Shirts',/قطيفه/), jacket: PI('JACKET',/جلد مستورد/), shoes: PI('shoes',/بيض/) } },
   { id: 'uni', name: 'جامعة', note: 'شروال + هودي خفيف', pieces: { bottom: PI('SWEATPANTS',/رقم 3/), top: PI('HOODIE',/ربع سوست[ةه]/), jacket: PI('JACKET',/جبردين سوفت/), shoes: PI('shoes',/بيض/) } },
   { id: 'winter', name: 'شتاء تقيل', note: 'هودي + بافر منفوخ', pieces: { bottom: PI('SWEATPANTS',/STWD/), top: PI('HOODIE',/سوست[ةه] كامل[ةه]/), jacket: PI('JACKET',/بافر/), shoes: PI('shoes',/اسود/) } }
