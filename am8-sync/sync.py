@@ -373,7 +373,7 @@ def main():
             skipped.append((slug, "no images")); continue
         p = {"name": rp.get("name") or slug, "price": price, "slug": slug,
              "img": imgs[0], "cat": cat, "w": 720, "h": 864,
-             "catname": known_cats[cat], "i": max([q.get("i", -1) for q in products] + [-1]) + 1  # never reuse an existing index/type slot, "cut": False,
+             "catname": known_cats[cat], "i": max([q.get("i", -1) for q in products] + [-1]) + 1  "cut": False,
              "sizes": sizes, "gallery": imgs}
         products.append(p); by_slug[slug] = p; added.append(slug)
         typ = CAT_TYPE.get(cat)
